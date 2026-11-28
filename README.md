@@ -176,7 +176,7 @@ Alt+Z (masquer l'interface) cache aussi la bande : le traducteur ne reçoit plus
 - Traductions de Google Traduction : correctes sur les phrases simples, approximatives sur l'argot et les abréviations.
 - Un message reste 0,4 s dans la bande : lors d'une très grosse rafale, un message peut être perdu. Au-delà d'environ 280 octets, il est coupé.
 - Le texte des messages à traduire et ce que tu écris dans la case du bas est envoyé à Google Traduction, ou à un service de traduction de secours quand Google ne répond pas. Avec le bouton ✓ ABC, ta phrase est envoyée au correcteur LanguageTool. Rien d'autre ne quitte ton ordinateur.
-- L'addon n'utilise que des fonctions normales de WoW, et le traducteur ne fait que lire une partie de ton propre écran ; il ne touche ni au clavier ni à la souris et n'envoie rien dans le tchat. Ce n'est toutefois pas une méthode prévue par Blizzard, et Blizzard ne vérifie ni ne confirme les logiciels tiers (réponse du support, novembre 2026). Projet non officiel, fourni tel quel, sans garantie : utilisation sous ta responsabilité.
+- L'addon n'utilise que des fonctions normales de WoW, et le traducteur ne fait que lire une partie de ton propre écran ; il ne touche ni au clavier ni à la souris et n'envoie rien dans le tchat. Ce n'est toutefois pas une méthode prévue par Blizzard, et Blizzard ne vérifie ni ne confirme les logiciels tiers (réponse du support, novembre 2026 : [voir ma demande et la réponse complète](ticket-blizzard.md)). Projet non officiel, fourni tel quel, sans garantie : utilisation sous ta responsabilité.
 
 ## Désinstallation
 
