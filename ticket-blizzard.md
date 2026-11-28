@@ -1,6 +1,6 @@
 # Ma demande au support de Blizzard (novembre 2026)
 
-Avant que plus de joueurs utilisent l'outil, j'ai demandé au support de Blizzard si ce fonctionnement posait un problème vis-à-vis des conditions d'utilisation. Voici la demande et la réponse, recopiées **mot pour mot**. J'ai seulement retiré le nom de l'agent du support.
+Avant que plus de joueurs utilisent l'outil, j'ai demandé au support de Blizzard si ce fonctionnement posait un problème vis-à-vis des conditions d'utilisation. Voici la demande et la réponse, recopiées **mot pour mot**, sans aucune modification.
 
 - Ticket : **EU107154134**
 - Réponse reçue le **20 novembre 2026**
@@ -36,7 +36,7 @@ Avant que plus de joueurs utilisent l'outil, j'ai demandé au support de Blizzar
 
 > Bonjour Yohann,
 >
-> Merci beaucoup d'avoir pris le temps de nous contacter et pour votre souci de transparence envers la communauté. Je suis le Maître de Jeu [nom retiré], et c'est un plaisir de vous répondre aujourd'hui ! (˶ᵔ ᵕ ᵔ˶)
+> Merci beaucoup d'avoir pris le temps de nous contacter et pour votre souci de transparence envers la communauté. Je suis le Maître de Jeu Ciefiosaer, et c'est un plaisir de vous répondre aujourd'hui ! (˶ᵔ ᵕ ᵔ˶)
 >
 > Nous apprécions votre démarche ; toutefois, veuillez noter que l'assistance clientèle de Blizzard n'aide pas à la création, à l'utilisation ou à la configuration d'addons, et nous ne sommes pas en mesure de vérifier ni de confirmer si un logiciel tiers (y compris un addon) respecte les conditions d'utilisation.
 >
@@ -47,7 +47,7 @@ Avant que plus de joueurs utilisent l'outil, j'ai demandé au support de Blizzar
 > Merci encore pour votre compréhension et votre passion pour World of Warcraft ! N'hésitez pas à revenir vers nous si vous avez d'autres questions.
 >
 > Cordialement,
-> GM [nom retiré] ౨ৎ ✧˖°
+> GM Ciefiosaer ౨ৎ ✧˖°
 
 ---
 
