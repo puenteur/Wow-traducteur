@@ -42,7 +42,7 @@ try:
 except ImportError:  # pas sous Windows
     winsound = None
 
-VERSION = "2.0.4"
+VERSION = "2.0.5"
 # Verification de mise a jour : le fichier version.txt du depot contient le numero de la derniere version.
 VERSION_URL = "https://raw.githubusercontent.com/puenteur/Wow-traducteur/main/version.txt"
 KOFI_URL = "https://ko-fi.com/puenteur"
@@ -66,7 +66,8 @@ enchanting engineering cooking fishing mining herbalism skinning jewelcrafting i
 # Nouveautes affichees une fois dans la fenetre apres une mise a jour (pas au premier lancement).
 NEWS = {
     "fr": ["WoW Traducteur %s" % VERSION,
-           "- Nouveau en %s : option \u00ab Ne pas traduire \u00bb dans les R\u00e9glages pour laisser certaines langues sans traduction ; chuchotements bien visibles (mot \u00ab Chuchotement \u00bb et bande de fond) ; la fen\u00eatre revient bien apr\u00e8s un passage sur le bureau de Windows ; le cache-bande reste en place quand une info-bulle du jeu passe sur la bande ; la fiche d\u2019un objet ne cache plus la bande de cases ; messages en MAJUSCULES mieux traduits ; noms d\u2019objets entre crochets gard\u00e9s tels quels ; meilleures traductions : \u00ab Crazy \u00bb = c\u2019est dingue, \u00ab sum \u00bb = invocation, parchemin, farmer, h\u00f4tel des ventes, \u00ab /w offer \u00bb, travailleur du cuir, couturier, \u00ab no only \u00bb, portail pour Darnassus, Arme flamboyante, crochetage, Forgefer, kills, retail, \u00ab w8 \u00bb, \u00ab bsoir \u00bb." % VERSION,
+           "- Nouveau en %s : avertissement au premier lancement qui explique comment marche l\u2019outil, avec un bouton pour lire ma demande au support de Blizzard et leur r\u00e9ponse ; ChatFR : cases s\u00e9par\u00e9es pour l\u2019exp\u00e9rience, la r\u00e9putation et les comp\u00e9tences ; fen\u00eatre des R\u00e9glages toujours au milieu de l\u2019\u00e9cran ; ic\u00f4nes de pi\u00e8ces aussi dans les offres de service (\u00ab 3g or free \u00bb) ; un mot seul mal tap\u00e9 n\u2019est plus traduit au hasard ; meilleures traductions : Arme flamboyante, \u00ab LFW portals \u00bb, invocation, Clairi\u00e8res de Tirisfal, Morbent Fel, \u00ab go+1 \u00bb, CD (temps de recharge), barre d\u2019arcanite, \u00ab LFW \u00bb seul. Mets aussi ChatFR \u00e0 jour." % VERSION,
+           "- 2.0.4 : option \u00ab Ne pas traduire \u00bb dans les R\u00e9glages pour laisser certaines langues sans traduction ; chuchotements bien visibles (mot \u00ab Chuchotement \u00bb et bande de fond) ; la fen\u00eatre revient bien apr\u00e8s un passage sur le bureau de Windows ; le cache-bande reste en place quand une info-bulle du jeu passe sur la bande ; la fiche d\u2019un objet ne cache plus la bande de cases ; messages en MAJUSCULES mieux traduits ; noms d\u2019objets entre crochets gard\u00e9s tels quels ; meilleures traductions : \u00ab Crazy \u00bb = c\u2019est dingue, \u00ab sum \u00bb = invocation, parchemin, farmer, h\u00f4tel des ventes, \u00ab /w offer \u00bb, travailleur du cuir, couturier, \u00ab no only \u00bb, portail pour Darnassus, Arme flamboyante, crochetage, Forgefer, kills, retail, \u00ab w8 \u00bb, \u00ab bsoir \u00bb.",
            "- 2.0.3 : bande de cases d\u00e9pla\u00e7able dans un des 4 coins de l\u2019\u00e9cran (/cfr pont coin ou r\u00e9glages de ChatFR) ; r\u00e9glages de ChatFR ouverts une fois au premier lancement, sans les options de l\u2019ancienne fen\u00eatre mot \u00e0 mot ; plus de place pour \u00e9crire quand tu r\u00e9ponds en priv\u00e9 ; su\u00e9dois, danois et norv\u00e9gien courts bien reconnus, et plus de fausse traduction pour le charabia ; prix coll\u00e9 \u00e0 un objet (\u00ab WTS [Objet]3g \u00bb) bien compris ; meilleures traductions : \u00ab /w me \u00bb = chuchote-moi, \u00ab ty bbye \u00bb, \u00ab cyaa \u00bb, \u00ab rerun \u00bb, \u00ab summ \u00bb = invocation, \u00ab rez \u00bb, \u00ab need repair \u00bb, \u00ab last spot \u00bb, \u00ab questing \u00bb, \u00ab LF tail \u00bb = couturier, Rouleau de lin, enchanteur, \u00ab twink \u00bb, \u00ab 29 male \u00bb, pr\u00eatre Sacr\u00e9, \u00ab rog \u00bb = voleur, \u00ab watep \u00bb = eau, \u00ab hon hon hon \u00bb, argot russe (\u00ab \u043f\u0430\u0442\u0438 \u00bb, \u00ab \u0445\u0435\u043b\u043f\u0430\u043d\u0438\u0442\u0435 \u00bb) et n\u00e9erlandais (\u00ab toedels \u00bb). Mets aussi ChatFR \u00e0 jour.",
            "- 2.0.2 : total de l\u2019argent du courrier qui s\u2019affiche maintenant \u00e0 chaque fois ; messages avec plusieurs liens ([Qu\u00eate][Objet]...) de nouveau traduits ; fen\u00eatre des nouveaut\u00e9s plus lisible (un titre par version, une puce par nouveaut\u00e9) ; fiche du joueur aussi pour les membres de guilde cit\u00e9s dans un message du jeu ; meilleures traductions : \u00ab pg \u00bb = pas grave, \u00ab LFW \u00bb = propose ses services, \u00ab wtbuy \u00bb, \u00ab port \u00bb = portail, \u00ab fiery \u00bb = Arme flamboyante, vitesse des bottes, \u00ab /w me \u00bb = chuchote-moi, \u00ab 1g a go \u00bb, \u00ab vend \u00bb = vendre au marchand, \u00ab doomer \u00bb. Mets aussi ChatFR \u00e0 jour.",
            "- 2.0.1 : bouton \u00ab Bug \u00bb pour signaler un probl\u00e8me par mail ; clic sur un pseudo = r\u00e9ponse dans le canal de son message (guilde /g, groupe /p, Commerce /2..., clic droit = chuchotement), en fran\u00e7ais si son message l'\u00e9tait ; \u00ab [FR] (Guilde) \u00bb \u00e0 la couleur du canal ; traductions en gras ; un seul traducteur ouvert \u00e0 la fois ; liens Wowhead vers la page exacte de l'objet (section Forever) ; derniers coups re\u00e7us au survol de \u00ab Vous avez succomb\u00e9 \u00bb (si le jeu le permet) ; total de l'argent r\u00e9cup\u00e9r\u00e9 au courrier ; le traducteur et la bande s'effacent quand la carte en grand ou une grande fen\u00eatre du jeu passe sur le tchat ; fiche du joueur au survol de son pseudo (option, d\u00e9sactiv\u00e9e par d\u00e9faut) ; meilleures traductions (fran\u00e7ais pris pour de l'anglais, \u00ab oom \u00bb, \u00ab chill \u00bb, \u00ab mage \u00bb, \u00ab bro \u00bb, \u00ab w/me \u00bb, \u00ab Stockade run \u00bb, eau de mage, armes de lanceur de sorts, guilde pour monter de niveau, IF / Darna, fautes de frappe...). Mets aussi ChatFR \u00e0 jour.",
@@ -85,7 +86,8 @@ NEWS = {
            "- Fen\u00eatre des nouveaut\u00e9s apr\u00e8s chaque mise \u00e0 jour (celle-ci !).",
            "- Meilleures traductions : lfg/lfm, wts/wtb, Deadmines, jargon russe (\u041b\u0424\u0413), mots coll\u00e9s aux liens, petits messages en espagnol ou en letton, moins d'appels inutiles \u00e0 Google."],
     "en": ["WoW Traducteur %s" % VERSION,
-           "- New in %s: \"Don't translate\" option in Settings to leave some languages untranslated; whispers easy to spot (the word \"Whisper\" and a background band); the window comes back properly after a trip to the Windows desktop; the strip cover stays in place when a game tooltip passes over the strip; an item card no longer hides the strip of squares; ALL CAPS messages translated better; item names in brackets kept as they are; better translations: \"Crazy\", \"sum\" = summon, scrolls, farming, auction house, \"/w offer\", leatherworker, tailor, \"no only\", portal to Darnassus, Fiery Weapon, lockpicking, Ironforge, kills, retail, \"w8\"." % VERSION,
+           "- New in %s: notice at first launch explaining how the tool works, with a button to read my request to Blizzard support and their answer; ChatFR: separate boxes for experience, reputation and skills; Settings window always in the middle of the screen; coin icons in service offers too (\"3g or free\"); a single mistyped word is no longer translated at random; better translations: Fiery Weapon, \"LFW portals\", summon, Tirisfal Glades, Morbent Fel, \"go+1\", CD (cooldown), arcanite bar, \"LFW\" alone. Update ChatFR too." % VERSION,
+           "- 2.0.4: \"Don't translate\" option in Settings to leave some languages untranslated; whispers easy to spot (the word \"Whisper\" and a background band); the window comes back properly after a trip to the Windows desktop; the strip cover stays in place when a game tooltip passes over the strip; an item card no longer hides the strip of squares; ALL CAPS messages translated better; item names in brackets kept as they are; better translations: \"Crazy\", \"sum\" = summon, scrolls, farming, auction house, \"/w offer\", leatherworker, tailor, \"no only\", portal to Darnassus, Fiery Weapon, lockpicking, Ironforge, kills, retail, \"w8\".",
            "- 2.0.3: strip of squares can go in any of the 4 screen corners (/cfr bridge corner or ChatFR settings); ChatFR settings open once on first launch, without the options of the old word-by-word window; more room to type when you reply in a whisper; short Swedish, Danish and Norwegian messages recognised, and no more fake translation of gibberish; price stuck to an item (\"WTS [Item]3g\") understood; better translations: \"/w me\", \"ty bbye\", \"cyaa\", \"rerun\", \"summ\", \"rez\", \"need repair\", \"last spot\", \"questing\", \"LF tail\", linen bolts, enchanter, \"twink\", \"29 male\", Holy priest, \"rog\", \"watep\", \"hon hon hon\", Russian and Dutch slang. Update ChatFR too.",
            "- 2.0.2: the mailbox money total now shows every time; messages with several links ([Quest][Item]...) translated again; clearer What's new window (one title per version, one bullet per change); player card also for guild members named in a game message; better translations: \"pg\" (French \"no big deal\"), \"LFW\", \"wtbuy\", \"port\" = portal, \"fiery\" = Fiery Weapon, boots speed, \"/w me\", \"1g a go\", \"vend\", \"doomer\". Update ChatFR too.",
            "- 2.0.1: \"Bug\" button to report a problem by email; click a name = reply in the channel of their message (guild /g, party /p, Trade /2..., right-click = whisper), in French if their message was; \"[FR] (Guild)\" in the channel color; translations in bold; only one translator open at a time; Wowhead links to the exact item page (Forever section); last hits taken when hovering \"You died\" (if the game allows it); total money collected from the mailbox; the translator and the strip step aside when the big map or a large game window covers the chat; player card when hovering a name (option, off by default); better translations (French taken for English, \"oom\", \"chill\", \"mage\", \"bro\", \"w/me\", \"Stockade run\", mage water, caster weapons, leveling guild, IF / Darna, typos...). Update ChatFR too.",
@@ -1230,6 +1232,9 @@ def load_config():
     return cfg
 
 
+RISK_NOTICE_VER = 4   # a augmenter si le texte de l'avertissement change (il se reaffiche une fois)
+
+
 def save_config(cfg):
     try:
         with open(CONFIG_PATH, "w", encoding="utf-8") as f:
@@ -1769,9 +1774,13 @@ LEX_PROFS = {"leatherworker": "travailleur du cuir", "leatherworkers": "travaill
              # "the new retail" = la version actuelle de WoW (Google : "commerce de detail")
              "retail": "retail",
              # "tethis anyone?" : le raptor Tethis (Google : "ca, ca veut dire quelqu'un ?")
-             "tethis": "T\u00e9this"}
+             "tethis": "T\u00e9this",
+             "arcanite bar": "barre d'arcanite", "arcanite bars": "barres d'arcanite",
+             # "morbant fell anyone?" : Morbent Fel (Google : "quelqu'un est tombe morbant ?")
+             "morbent fel": "Morbent Fel", "morbant fel": "Morbent Fel", "morbent": "Morbent Fel"}
 LEX_ENCHANTS = {"fiery weapon": "Arme flamboyante", "fiery weapons": "Arme flamboyante", "crusader": "Croisé",
                 "cursader": "Crois\u00e9", "crusdaer": "Crois\u00e9", "fiery": "Arme flamboyante",
+                "firey weapon": "Arme flamboyante", "firey": "Arme flamboyante",   # Google : "arme a feu"
                 "stamina": "Endurance", "stam": "Endurance",
                 # "/w me" : le jeu dit "chuchoter" (Google : "murmure-moi")
                 "whisper me": "chuchote-moi", "whisper him": "chuchote-lui", "whisper her": "chuchote-lui",
@@ -1795,6 +1804,8 @@ _PLACE_NOT_BEFORE = {"dm": r"(?!\s*(?:me|him|her|them|u|you|pls|plz)\b)"}
 
 
 LEX_PLACES_FOREIGN = {
+    # fautes de frappe ("trisfal glades" -> "clairieres de Trisfal")
+    'trisfal glades': 'Clairi\u00e8res de Tirisfal', 'trisfal': 'Clairi\u00e8res de Tirisfal',
     # noms allemands et espagnols ("TODESMINE" = Mortemines)
     'todesminen': 'Mortemines', 'todesmine': 'Mortemines', 'burg schattenfang': "Donjon d'Ombrecroc",
     'das verlies': 'La Prison', 'verlies': 'La Prison', 'h\u00f6hlen des wehklagens': 'Cavernes des lamentations',
@@ -2745,6 +2756,7 @@ LEX_FULL = {
     "go": "on y va", "lets go": "allez, on y va", "let's go": "allez, on y va",
     "inv": "invite-moi", "inv pls": "invite-moi stp", "inv plz": "invite-moi stp", "invite": "invite-moi",
     "inv me": "invite-moi", "pls inv": "invite-moi stp", "plz inv": "invite-moi stp",
+    "lfw": "je propose mes services",   # "LFW [Armorsmith][...]" restait sans traduction
     "lfg": "cherche groupe", "lfm": "cherche du monde", "lfr": "cherche un raid", "lf1m": "cherche 1 joueur",
     "lf2m": "cherche 2 joueurs", "lf3m": "cherche 3 joueurs", "lf tank": "cherche un tank",
     "lf heal": "cherche un soigneur", "lf healer": "cherche un soigneur", "lf dps": "cherche des DPS",
@@ -2794,6 +2806,7 @@ LEX_EXPAND = {
     "pt": "group", "grp": "group",
     "any1": "anyone", "some1": "someone", "every1": "everyone",
     "mats": "materials", "mat": "material",
+    "cd": "cooldown",                # "WTB Arcanite bar CD" : Google donnait "le CD de la barre"
     "lfw": "offering my services",   # "LFW your mats" : Google donnait "recherche travail vos materiaux"
     "wep": "weapon", "weap": "weapon",   # "Enchanter in SW LFW. Got FIERY WEP."
     "macrod": "done with a macro", "macroed": "done with a macro",
@@ -2815,7 +2828,14 @@ EN_JARGON = {k for k in LEX_EXPAND if re.fullmatch(r"[a-z]+", k) and k not in SU
 # devenir "cherche plus de Hogger", ni "whisp for inv" "fouette pour inviter".
 LEX_PHRASES = [
     # "LF fiery enchanter" = enchanteur pour Arme flamboyante (Google : "le fougueux enchanteur")
-    (r"\bfiery\s+(enchanter|ench)\b", r"\1 for fiery"),
+    (r"\b(fi(?:er|re)y(?:\s+weap(?:on)?s?)?)\s+(enchanter|ench)\b", r"\2 for \1"),
+    # "LFW portals, good water" = je propose portails (Google : "offrant mes portails de services")
+    (r"\blfw\s+(?=(?:portals?|ports?|summons?|water|food|tps?)\b)", "offering "),
+    # "WTB summon service to trisfal" = invocation (Google : "une convocation pour servir")
+    (r"\bsummon\s+service\b", "summon"),
+    # "[Mai'Zoth] go+1" = on y va, il en manque 1 (Google : "aller+1")
+    (r"\bgo\s*\+\s*(\d)\b", r"going, need \1 more"),
+
     # "LF 125 PICK LOCK" = crochetage
     (r"\bpick\s*lock(?:ing)?\b", "lockpicking"),
     # "WTB darna port" = portail pour Darnassus (Google : "le port Darnassus")
@@ -3109,7 +3129,8 @@ def lexicon_expand(text):
         text = re.sub(r"(?i)\btip\b", "gratuity", text)
     text = _Q_END_RE.sub(lambda m: m.group(0) if re.search(
         r"(?i)\b(?:anyone|anybody|someone|who|u|you|we|i|pls|plz)$", text[:m.start()]) else " quest", text)
-    if _TRADE_RE.search(text):
+    # prix aussi dans une offre de service ("[Enchant...] 3g or free with your mats" : pas d'icone d'or)
+    if _TRADE_RE.search(text) or _SERVICE_RE.search(text):
         text = _PRICE_RE.sub(lambda m: "%s %s" % (m.group(1), _PRICE_UNIT[m.group(2).lower()]), text)
         # "WTS [Objet]3g" : prix colle au lien -> "pour 3 gold" (Google donnait "vendre de l'or [Objet] 3")
         text = re.sub(r"(?i)(Zl\d+x)\s+(\d+\s(?:gold|silver|copper))\b", r"\1 for \2", text)
@@ -3133,6 +3154,10 @@ def is_coin_only(text):
 # Mots de jeu que Google traduit dans leur sens courant. (mot du message, langue du message, remplacements
 # dans la traduction). Islandais "gildi" = guilde (pas "valeur") ; "unstuck" = se debloquer (pas "se decoller").
 WORD_FIXES = [
+    # "Arcanite bar CD" : on garde le mot des joueurs, "CD", avec l'explication
+    (r"(?i)\bcds?\b", "en", [("temps de recharge", "CD (temps de recharge)")]),
+    # "summon" = invocation (Google : "convocation")
+    (r"(?i)\bsumm?on", "en", [("convocation", "invocation"), ("convoquer", "invoquer"), ("convoque", "invoque")]),
     # "credit for kills" : un kill de monstre (Google : "meurtres")
     (r"(?i)\bkills?\b", "en", [("meurtres", "kills"), ("meurtre", "kill")]),
     # "farming for silk" = farmer (jargon de joueur) ; Google : "je cultive pour la soie"
@@ -3283,6 +3308,8 @@ class App:
         self.root.after(300, lambda: self.set_noactivate(True))
         self.show_welcome()                          # tout en haut, avant les messages
         self.root.after(1500, self.show_news)
+        if self.cfg.get("risk_ack") != RISK_NOTICE_VER:   # avertissement, une fois par version du texte
+            self.root.after(900, self.show_risk_notice)
         self.root.after(30000, self._svc_tick)       # historique des services : enregistre toutes les 30 s
         if os.environ.get("WOWTRAD_UPDATED"):        # relance juste apres une mise a jour en un clic
             self.root.after(300, self.show_updated)
@@ -4472,6 +4499,103 @@ class App:
         desc.focus_set()
 
     # ---- reglages --------------------------------------------------------
+    def show_risk_notice(self):
+        """Avertissement affiche une seule fois au premier lancement (rien dans le jeu)."""
+        T = self.T
+        P = T["panel"]
+        w = tk.Toplevel(self.root)
+        w.title(_("A savoir avant d'utiliser WoW Traducteur"))
+        w.configure(bg=P)
+        w.attributes("-topmost", True)
+        w.resizable(False, False)
+        self._color_titlebar(w)
+        if UI == "en":
+            head = "\u26a0 Before you use it: how it works"
+            body = ("1. The ChatFR addon runs inside the game, like any addon. It receives the chat messages "
+                    "the same way other addons do, and shows them as a small strip of coloured squares "
+                    "in a corner of the screen.\n\n"
+                    "2. WoW Traducteur is a separate Windows program. It takes a picture of that strip on the "
+                    "screen, the same way a capture program like OBS or Discord screen sharing does, reads the text back, sends it to an online translation service (Google Translate...) "
+                    "and shows the translation in its own window.\n\n"
+                    "3. To reply, you type in WoW Traducteur. It translates your sentence and copies it. "
+                    "Then you press Enter, Ctrl+V, Enter in the game yourself.\n\n"
+                    "WoW Traducteur does not touch the game's memory, does not attach to the game, does not change "
+                    "any game file and never sends keys: it only looks at part of the screen. Chat messages are "
+                    "sent to the translation service.\n\n"
+                    "The ChatFR addon follows Blizzard's rules for addons: free, no ads or donation requests "
+                    "in the game, and it only uses the game's official functions. For the translator, I chose "
+                    "to keep it as simple as possible: reading the screen, never acting in the game.\n\n"
+                    "Blizzard's rules forbid unauthorized third-party software, and Blizzard neither approves "
+                    "nor forbids this kind of tool (answer from their support). A risk of sanction therefore "
+                    "cannot be ruled out. Use at your own risk.\n\n"
+                    "The \"See my request to Blizzard\" button opens a copy of the request I, the developer, sent "
+                    "to Blizzard support (ticket EU107154134) and their full answer, word for word.")
+            btn = "I understand"
+            btn2 = "See my request to Blizzard"
+        else:
+            head = "\u26a0 \u00c0 savoir avant d'utiliser : comment \u00e7a marche"
+            body = ("1. L'addon ChatFR fonctionne dans le jeu, comme n'importe quel addon. Il re\u00e7oit les "
+                    "messages du tchat de la m\u00eame fa\u00e7on que les autres addons, puis il les affiche sous "
+                    "forme d'une petite bande de cases color\u00e9es dans un coin de l'\u00e9cran.\n\n"
+                    "2. WoW Traducteur est un programme Windows \u00e0 part. Il prend une image de cette bande "
+                    "\u00e0 l'\u00e9cran, de la m\u00eame mani\u00e8re qu'un logiciel de capture comme OBS ou le partage "
+                    "d'\u00e9cran de Discord, retrouve le texte, l'envoie \u00e0 un service de traduction en ligne "
+                    "(Google Traduction\u2026) et affiche la traduction dans sa propre fen\u00eatre.\n\n"
+                    "3. Pour r\u00e9pondre, tu \u00e9cris en fran\u00e7ais dans le traducteur. Il traduit ta phrase "
+                    "et la copie. Ensuite, c'est toi qui fais Entr\u00e9e, Ctrl+V, Entr\u00e9e dans le jeu.\n\n"
+                    "Le traducteur ne touche pas \u00e0 la m\u00e9moire du jeu, ne s'attache pas au jeu, ne modifie "
+                    "aucun fichier du jeu et n'envoie aucune touche : il ne fait que regarder une partie de "
+                    "l'\u00e9cran. Les messages du tchat sont envoy\u00e9s au service de traduction.\n\n"
+                    "L'addon ChatFR respecte les r\u00e8gles de Blizzard pour les addons : gratuit, sans publicit\u00e9 "
+                    "ni demande de dons dans le jeu, et il n'utilise que les fonctions officielles du jeu. Pour le "
+                    "traducteur, j'ai fait le choix de rester au plus simple : lire l'\u00e9cran, sans jamais agir "
+                    "dans le jeu.\n\n"
+                    "Les r\u00e8gles de Blizzard interdisent les logiciels tiers non autoris\u00e9s, et Blizzard ne "
+                    "valide ni n'interdit ce type d'outil (r\u00e9ponse de leur support). Un risque de sanction "
+                    "ne peut donc pas \u00eatre exclu. Utilisation sous ta responsabilit\u00e9.\n\n"
+                    "Le bouton \u00ab Voir ma demande \u00e0 Blizzard \u00bb ouvre la copie de la demande que j'ai "
+                    "envoy\u00e9e, moi le cr\u00e9ateur de l'outil, au support de Blizzard (ticket EU107154134), "
+                    "avec leur r\u00e9ponse compl\u00e8te, mot pour mot.")
+            btn = "J'ai compris"
+            btn2 = "Voir ma demande \u00e0 Blizzard"
+        tk.Label(w, text=head, bg=P, fg=T["fg"], font=("Segoe UI", 12, "bold")).pack(anchor="w", padx=18, pady=(14, 6))
+        tk.Label(w, text=body, bg=P, fg=T["fg"], font=("Segoe UI", 10), justify="left",
+                 wraplength=500).pack(anchor="w", padx=18)
+
+        def ok():
+            self.cfg["risk_ack"] = RISK_NOTICE_VER
+            save_config(self.cfg)
+            w.destroy()
+        row_ = tk.Frame(w, bg=P)
+        row_.pack(pady=14)
+
+        def see_ticket():
+            try:
+                import webbrowser
+                webbrowser.open("https://github.com/puenteur/Wow-traducteur/blob/main/ticket-blizzard.md")
+            except Exception:  # noqa
+                pass
+        b2 = tk.Button(row_, text=btn2, command=see_ticket, bg=T["entry"], fg=T["fg"],
+                       activebackground=T["btn_act"], activeforeground=T["fg"],
+                       relief="flat", bd=0, highlightthickness=0, padx=14, pady=6, cursor="hand2",
+                       font=("Segoe UI", 10))
+        b2.pack(side="left", padx=6)
+        self._round(b2, 5, T["entry"], P)
+        b = tk.Button(row_, text=btn, command=ok, bg=T["accent"], fg=T["accent_fg"],
+                      activebackground=T["accent_act"], activeforeground=T["accent_fg"],
+                      relief="flat", bd=0, highlightthickness=0, padx=18, pady=6, cursor="hand2",
+                      font=("Segoe UI", 10, "bold"))
+        b.pack(side="left", padx=6)
+        self._round(b, 5, T["accent"], P)
+        w.protocol("WM_DELETE_WINDOW", lambda: None)       # on ferme seulement avec "J'ai compris"
+        try:
+            w.update_idletasks()
+            sw, sh = w.winfo_screenwidth(), w.winfo_screenheight()
+            ww, wh = w.winfo_reqwidth(), w.winfo_reqheight()
+            w.geometry("+%d+%d" % (max(0, (sw - ww) // 2), max(0, (sh - wh) // 2)))
+        except tk.TclError:
+            pass
+
     def open_settings(self):
         old = getattr(self, "_settings_win", None)
         if old is not None and old.winfo_exists():     # deja ouverte : on la ramene devant
@@ -4665,6 +4789,14 @@ class App:
                         font=("Segoe UI", 9, "bold"))
         sb_.grid(row=row, column=0, columnspan=2, pady=10)
         self._round(sb_, 5, T["accent"], P)
+        # toujours au meme endroit : au milieu de l'ecran (avant : place choisie au hasard par Windows)
+        try:
+            w.update_idletasks()
+            sw, sh = w.winfo_screenwidth(), w.winfo_screenheight()
+            ww, wh = w.winfo_reqwidth(), w.winfo_reqheight()
+            w.geometry("+%d+%d" % (max(0, (sw - ww) // 2), max(0, (sh - wh) // 2)))
+        except tk.TclError:
+            pass
 
     # ---- lecture du log (thread) ------------------------------------------
     def reader(self):
@@ -5041,7 +5173,9 @@ class App:
                             # (pas juste 1 mot change : "ingenting galt med svensk da" -> "...galt avec svensk da")
                             trans, lang = t2, "en"
                         elif first[0] and first[0].strip().lower() != gtext.strip().lower() \
-                                and not mostly_unchanged(first[0], gtext):
+                                and not mostly_unchanged(first[0], gtext) and len(gtext.split()) >= 2:
+                            # (un seul mot : charabia aussi -- "boshoer" [AF] donnait "putain de foret",
+                            # "bsoir" [GD] -> "bsor")
                             # (sinon : charabia, "thu mog raga a raga" [GD] -> "tu es mog raga raga" : rien)
                             # pas de l'anglais non plus ("A TE IR KADS LATVIETIS?" = letton) :
                             # on garde la premiere traduction de Google

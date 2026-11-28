@@ -375,6 +375,16 @@ local function BuildSettings(title, close)
   MakeCheck(settingsPanel, Next(), L("Traducteur : butin et argent", "Translator: loot and money"),
     function() return ChatFRDB.brLoot end,
     function(v) ChatFRDB.brLoot = v end)
+  -- une case par type (avant : tout etait dans "messages systeme")
+  MakeCheck(settingsPanel, Next(), L("Traducteur : expérience", "Translator: experience"),
+    function() return ChatFRDB.brXp end,
+    function(v) ChatFRDB.brXp = v end)
+  MakeCheck(settingsPanel, Next(), L("Traducteur : réputation", "Translator: reputation"),
+    function() return ChatFRDB.brRep end,
+    function(v) ChatFRDB.brRep = v end)
+  MakeCheck(settingsPanel, Next(), L("Traducteur : compétences", "Translator: skills"),
+    function() return ChatFRDB.brSkill end,
+    function(v) ChatFRDB.brSkill = v end)
   MakeCheck(settingsPanel, Next(), L("Bande de cases (lue par le traducteur)", "Strip of squares (read by the translator)"),
     function() return ChatFRDB.bridge end,
     function(v)
@@ -885,8 +895,11 @@ for ev, kind in pairs(ns.BRIDGE_KIND or {}) do
   if EXTRA_OPT[kind] then pcall(f.RegisterEvent, f, ev) end   -- pcall : evenement absent de ce client
 end
 
+-- experience, reputation et competences : chacun sa case (le traducteur recoit toujours "faction", pour la couleur)
+local EVENT_OPT = { CHAT_MSG_COMBAT_XP_GAIN = "brXp", CHAT_MSG_COMBAT_FACTION_CHANGE = "brRep", CHAT_MSG_SKILL = "brSkill" }
+
 local function PushExtra(event, kind, text, author, ncol)
-  if not ChatFRDB or not ChatFRDB[EXTRA_OPT[kind]] or not ns.BridgePush then return end
+  if not ChatFRDB or not ChatFRDB[EVENT_OPT[event] or EXTRA_OPT[kind]] or not ns.BridgePush then return end
   -- en donjon / combat, le jeu rend certains textes "secrets" (illisibles pour les addons)
   if issecretvalue and (issecretvalue(text) or issecretvalue(author)) then return end
   if type(text) ~= "string" or text == "" then return end
@@ -1097,6 +1110,10 @@ f:SetScript("OnEvent", function(_, event, name, author, a3, a4, a5, a6, a7, a8, 
     if ChatFRDB.alert == nil then ChatFRDB.alert = true end
     if ChatFRDB.autohide == nil then ChatFRDB.autohide = true end
     if ChatFRDB.bridge == nil then ChatFRDB.bridge = true end
+    -- nouvelles cases experience / reputation / competences : comme "messages systeme" avant (rien ne change)
+    if ChatFRDB.brXp == nil then ChatFRDB.brXp = ChatFRDB.brSystem and true or false end
+    if ChatFRDB.brRep == nil then ChatFRDB.brRep = ChatFRDB.brSystem and true or false end
+    if ChatFRDB.brSkill == nil then ChatFRDB.brSkill = ChatFRDB.brSystem and true or false end
     -- 1.8 : la fenetre mot a mot est masquee par defaut (une seule fois, chacun peut la rouvrir)
     if not ChatFRDB.v18 then ChatFRDB.hidden = true; ChatFRDB.v18 = true end
     ChatFRDB.custom = ChatFRDB.custom or {}
