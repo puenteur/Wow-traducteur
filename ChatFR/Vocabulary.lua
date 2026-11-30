@@ -2155,7 +2155,6 @@ invite=inviter
 invites=invite
 invited=invité
 inviting=inviter
-welcome=accueillir
 greet=saluer
 greeted=salué
 thank=remercier

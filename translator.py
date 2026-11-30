@@ -12,6 +12,7 @@ Aucune installation supplementaire : Python seul suffit.
 """
 import base64
 import binascii
+import colorsys
 import difflib
 import ctypes
 import json
@@ -21,6 +22,7 @@ import zipfile
 import math
 import os
 import queue
+import random
 import re
 import subprocess
 import sys
@@ -42,7 +44,7 @@ try:
 except ImportError:  # pas sous Windows
     winsound = None
 
-VERSION = "2.0.5"
+VERSION = "2.0.6"
 # Verification de mise a jour : le fichier version.txt du depot contient le numero de la derniere version.
 VERSION_URL = "https://raw.githubusercontent.com/puenteur/Wow-traducteur/main/version.txt"
 KOFI_URL = "https://ko-fi.com/puenteur"
@@ -66,7 +68,8 @@ enchanting engineering cooking fishing mining herbalism skinning jewelcrafting i
 # Nouveautes affichees une fois dans la fenetre apres une mise a jour (pas au premier lancement).
 NEWS = {
     "fr": ["WoW Traducteur %s" % VERSION,
-           "- Nouveau en %s : avertissement au premier lancement qui explique comment marche l\u2019outil, avec un bouton pour lire ma demande au support de Blizzard et leur r\u00e9ponse ; ChatFR : cases s\u00e9par\u00e9es pour l\u2019exp\u00e9rience, la r\u00e9putation et les comp\u00e9tences ; fen\u00eatre des R\u00e9glages toujours au milieu de l\u2019\u00e9cran ; ic\u00f4nes de pi\u00e8ces aussi dans les offres de service (\u00ab 3g or free \u00bb) ; un mot seul mal tap\u00e9 n\u2019est plus traduit au hasard ; meilleures traductions : Arme flamboyante, \u00ab LFW portals \u00bb, invocation, Clairi\u00e8res de Tirisfal, Morbent Fel, \u00ab go+1 \u00bb, CD (temps de recharge), barre d\u2019arcanite, \u00ab LFW \u00bb seul. Mets aussi ChatFR \u00e0 jour." % VERSION,
+           "- Nouveau en %s : nouvelle barre du haut ; 12 thèmes revus (Sombre, Alliance, Horde, Ombre, Druide, Arcane, Sables, Clair de lune, Aurora, Beacon, Vellum, Waymark), les thèmes retirés (Parchemin, Givre, Forge, Marais, Aube dorée…) sont remplacés tout seuls par le plus proche ; tchat avec un fond moderne propre à chaque thème (option « Image de fond dans le tchat ») ; « Mon image de fond » et « Mon logo » : mets ta propre image dans le tchat ou dans la barre du haut (marche à suivre dans l’aide ?) ; un simple clic sur un message ne prend plus le clavier ; meilleures traductions : prix (« for 30s »), Croisé, sac de couchage, IF / @IF = Forgefer, portail de mage, « ill » = I’ll, « damn », « lf1 », crochetage, collier, fautes de frappe (Wepon, summs, Dranasus…). ChatFR 2.0.6 : fenêtre de bienvenue pour choisir « ChatFR seul » ou « Avec WoW Traducteur », nouveaux réglages, traduction FR → EN dans le jeu. Mets aussi ChatFR à jour." % VERSION,
+           "- 2.0.5 : avertissement au premier lancement qui explique comment marche l\u2019outil, avec un bouton pour lire ma demande au support de Blizzard et leur r\u00e9ponse ; ChatFR : cases s\u00e9par\u00e9es pour l\u2019exp\u00e9rience, la r\u00e9putation et les comp\u00e9tences ; fen\u00eatre des R\u00e9glages toujours au milieu de l\u2019\u00e9cran ; ic\u00f4nes de pi\u00e8ces aussi dans les offres de service (\u00ab 3g or free \u00bb) ; un mot seul mal tap\u00e9 n\u2019est plus traduit au hasard ; meilleures traductions : Arme flamboyante, \u00ab LFW portals \u00bb, invocation, Clairi\u00e8res de Tirisfal, Morbent Fel, \u00ab go+1 \u00bb, CD (temps de recharge), barre d\u2019arcanite, \u00ab LFW \u00bb seul. Mets aussi ChatFR \u00e0 jour.",
            "- 2.0.4 : option \u00ab Ne pas traduire \u00bb dans les R\u00e9glages pour laisser certaines langues sans traduction ; chuchotements bien visibles (mot \u00ab Chuchotement \u00bb et bande de fond) ; la fen\u00eatre revient bien apr\u00e8s un passage sur le bureau de Windows ; le cache-bande reste en place quand une info-bulle du jeu passe sur la bande ; la fiche d\u2019un objet ne cache plus la bande de cases ; messages en MAJUSCULES mieux traduits ; noms d\u2019objets entre crochets gard\u00e9s tels quels ; meilleures traductions : \u00ab Crazy \u00bb = c\u2019est dingue, \u00ab sum \u00bb = invocation, parchemin, farmer, h\u00f4tel des ventes, \u00ab /w offer \u00bb, travailleur du cuir, couturier, \u00ab no only \u00bb, portail pour Darnassus, Arme flamboyante, crochetage, Forgefer, kills, retail, \u00ab w8 \u00bb, \u00ab bsoir \u00bb.",
            "- 2.0.3 : bande de cases d\u00e9pla\u00e7able dans un des 4 coins de l\u2019\u00e9cran (/cfr pont coin ou r\u00e9glages de ChatFR) ; r\u00e9glages de ChatFR ouverts une fois au premier lancement, sans les options de l\u2019ancienne fen\u00eatre mot \u00e0 mot ; plus de place pour \u00e9crire quand tu r\u00e9ponds en priv\u00e9 ; su\u00e9dois, danois et norv\u00e9gien courts bien reconnus, et plus de fausse traduction pour le charabia ; prix coll\u00e9 \u00e0 un objet (\u00ab WTS [Objet]3g \u00bb) bien compris ; meilleures traductions : \u00ab /w me \u00bb = chuchote-moi, \u00ab ty bbye \u00bb, \u00ab cyaa \u00bb, \u00ab rerun \u00bb, \u00ab summ \u00bb = invocation, \u00ab rez \u00bb, \u00ab need repair \u00bb, \u00ab last spot \u00bb, \u00ab questing \u00bb, \u00ab LF tail \u00bb = couturier, Rouleau de lin, enchanteur, \u00ab twink \u00bb, \u00ab 29 male \u00bb, pr\u00eatre Sacr\u00e9, \u00ab rog \u00bb = voleur, \u00ab watep \u00bb = eau, \u00ab hon hon hon \u00bb, argot russe (\u00ab \u043f\u0430\u0442\u0438 \u00bb, \u00ab \u0445\u0435\u043b\u043f\u0430\u043d\u0438\u0442\u0435 \u00bb) et n\u00e9erlandais (\u00ab toedels \u00bb). Mets aussi ChatFR \u00e0 jour.",
            "- 2.0.2 : total de l\u2019argent du courrier qui s\u2019affiche maintenant \u00e0 chaque fois ; messages avec plusieurs liens ([Qu\u00eate][Objet]...) de nouveau traduits ; fen\u00eatre des nouveaut\u00e9s plus lisible (un titre par version, une puce par nouveaut\u00e9) ; fiche du joueur aussi pour les membres de guilde cit\u00e9s dans un message du jeu ; meilleures traductions : \u00ab pg \u00bb = pas grave, \u00ab LFW \u00bb = propose ses services, \u00ab wtbuy \u00bb, \u00ab port \u00bb = portail, \u00ab fiery \u00bb = Arme flamboyante, vitesse des bottes, \u00ab /w me \u00bb = chuchote-moi, \u00ab 1g a go \u00bb, \u00ab vend \u00bb = vendre au marchand, \u00ab doomer \u00bb. Mets aussi ChatFR \u00e0 jour.",
@@ -86,7 +89,8 @@ NEWS = {
            "- Fen\u00eatre des nouveaut\u00e9s apr\u00e8s chaque mise \u00e0 jour (celle-ci !).",
            "- Meilleures traductions : lfg/lfm, wts/wtb, Deadmines, jargon russe (\u041b\u0424\u0413), mots coll\u00e9s aux liens, petits messages en espagnol ou en letton, moins d'appels inutiles \u00e0 Google."],
     "en": ["WoW Traducteur %s" % VERSION,
-           "- New in %s: notice at first launch explaining how the tool works, with a button to read my request to Blizzard support and their answer; ChatFR: separate boxes for experience, reputation and skills; Settings window always in the middle of the screen; coin icons in service offers too (\"3g or free\"); a single mistyped word is no longer translated at random; better translations: Fiery Weapon, \"LFW portals\", summon, Tirisfal Glades, Morbent Fel, \"go+1\", CD (cooldown), arcanite bar, \"LFW\" alone. Update ChatFR too." % VERSION,
+           "- New in %s: new top bar; 12 reworked themes (Sombre, Alliance, Horde, Ombre, Druide, Arcane, Sables, Clair de lune, Aurora, Beacon, Vellum, Waymark), removed themes (Parchemin, Givre, Forge, Marais, Aube dorée…) are replaced by the closest one; modern chat background for each theme (\"Background image in the chat\" option); \"My background image\" and \"My logo\": put your own picture in the chat or the top bar (steps in the ? help); a simple click on a message no longer grabs the keyboard; better translations: prices (\"for 30s\"), Crusader, sleeping bag, IF / @IF = Ironforge, mage portal, \"ill\" = I'll, \"damn\", \"lf1\", lockpicking, necklace, typos (Wepon, summs, Dranasus…). ChatFR 2.0.6: welcome window to choose \"ChatFR only\" or \"With WoW Traducteur\", new settings, FR → EN translation in the game. Update ChatFR too." % VERSION,
+           "- 2.0.5: notice at first launch explaining how the tool works, with a button to read my request to Blizzard support and their answer; ChatFR: separate boxes for experience, reputation and skills; Settings window always in the middle of the screen; coin icons in service offers too (\"3g or free\"); a single mistyped word is no longer translated at random; better translations: Fiery Weapon, \"LFW portals\", summon, Tirisfal Glades, Morbent Fel, \"go+1\", CD (cooldown), arcanite bar, \"LFW\" alone. Update ChatFR too.",
            "- 2.0.4: \"Don't translate\" option in Settings to leave some languages untranslated; whispers easy to spot (the word \"Whisper\" and a background band); the window comes back properly after a trip to the Windows desktop; the strip cover stays in place when a game tooltip passes over the strip; an item card no longer hides the strip of squares; ALL CAPS messages translated better; item names in brackets kept as they are; better translations: \"Crazy\", \"sum\" = summon, scrolls, farming, auction house, \"/w offer\", leatherworker, tailor, \"no only\", portal to Darnassus, Fiery Weapon, lockpicking, Ironforge, kills, retail, \"w8\".",
            "- 2.0.3: strip of squares can go in any of the 4 screen corners (/cfr bridge corner or ChatFR settings); ChatFR settings open once on first launch, without the options of the old word-by-word window; more room to type when you reply in a whisper; short Swedish, Danish and Norwegian messages recognised, and no more fake translation of gibberish; price stuck to an item (\"WTS [Item]3g\") understood; better translations: \"/w me\", \"ty bbye\", \"cyaa\", \"rerun\", \"summ\", \"rez\", \"need repair\", \"last spot\", \"questing\", \"LF tail\", linen bolts, enchanter, \"twink\", \"29 male\", Holy priest, \"rog\", \"watep\", \"hon hon hon\", Russian and Dutch slang. Update ChatFR too.",
            "- 2.0.2: the mailbox money total now shows every time; messages with several links ([Quest][Item]...) translated again; clearer What's new window (one title per version, one bullet per change); player card also for guild members named in a game message; better translations: \"pg\" (French \"no big deal\"), \"LFW\", \"wtbuy\", \"port\" = portal, \"fiery\" = Fiery Weapon, boots speed, \"/w me\", \"1g a go\", \"vend\", \"doomer\". Update ChatFR too.",
@@ -219,9 +223,13 @@ DEFAULTS = {
     "keywords": "",                 # mots surveilles, separes par des virgules
     "hidden": "",
     "no_translate": [],             # langues a ne pas traduire (ex. ["en"] : l'anglais reste tel quel)
+    "chat_bg": True,                # 2.0.6 : tchat dessine avec image de fond (canevas) ; decoche ou en cas de probleme : l'ancien tk.Text
+    "whisper_style": "barre",       # chuchotements : "barre" (fine barre a gauche), "bande" (fond) ou "aucun"
+    "color_mode": "normal",         # couleurs pour daltoniens : "normal", "rg" (rouge-vert) ou "by" (bleu-jaune)
+    "custom_colors": {},            # couleurs choisies a la main : {"party": ["#56b4e9", 100], ...}
     "sound": True,
     "topmost": True,
-    "alpha": 0.92,
+    "alpha": 1.0,           # 2.0.6 : opaque par defaut (avant 0.92)
     "font_size": 11,
     "show_french": True,            # afficher aussi les messages deja en francais
     "autoclose": True,              # se fermer quand WoW se ferme
@@ -273,6 +281,22 @@ COIN_COLORS = {"po": ("#f2c94c", "#9c7412"), "pa": ("#d6dae2", "#7f8590"), "pc":
 UI = "fr"
 
 EN = {
+    "Image de fond dans le tchat": "Background image in the chat",
+    "Texte du tchat copi\u00e9.": "Chat text copied.",
+    "Mon image de fond": "My background image",
+    "Mon logo (barre du haut)": "My logo (top bar)",
+    "aucun (embl\u00e8me du th\u00e8me)": "none (theme emblem)",
+    "Cadrage de l'image": "Image framing",
+    "Remplir la fen\u00eatre (bords coup\u00e9s)": "Fill the window (edges cut)",
+    "Image enti\u00e8re": "Whole image",
+    "\u00c9tirer \u00e0 la taille de la fen\u00eatre": "Stretch to the window size",
+    "aucune (fond dessin\u00e9)": "none (drawn background)",
+    "Choisir\u2026": "Choose\u2026",
+    "Retirer": "Remove",
+    "Images": "Images",
+    "Tous les fichiers": "All files",
+    "Voile sur l'image (lisibilit\u00e9)": "Veil over the image (readability)",
+    "Image de fond non lue : enregistre-la en PNG ou JPG.": "Background image not readable: save it as PNG or JPG.",
     "Fiche du joueur au survol de son pseudo (classe, niveau)": "Player card when hovering a name (class, level)",
     "R\u00e9ponse en %s : ta r\u00e9ponse sera copi\u00e9e avec %s (clic droit sur le pseudo : chuchotement)":
         "Reply in %s: your reply will be copied with %s (right-click the name: whisper)",
@@ -350,6 +374,28 @@ EN = {
     "Traduit ta phrase dans la langue choisie et copie la traduction.": "Translates your sentence into the chosen language and copies it.",
     "Chuchotement à %s : ta reponse sera copiee avec /w %s": "Whisper to %s: your reply will be copied with /w %s",
     "Reponse normale (sans /w).": "Normal reply (no /w).",
+    "Chuchotements": "Whispers",
+    "G\u00e9n\u00e9ral": "General",
+    "Traduction": "Translation",
+    "Fen\u00eatre": "Window",
+    "Alertes": "Alerts",
+    "Avanc\u00e9": "Advanced",
+    "Couleurs (daltonisme)": "Colors (color blindness)",
+    "Les couleurs changent tout de suite dans le tchat.": "Colors change right away in the chat.",
+    "Normales": "Normal",
+    "Rouge-vert (deut\u00e9ranopie, protanopie)": "Red-green (deuteranopia, protanopia)",
+    "Bleu-jaune (tritanopie)": "Blue-yellow (tritanopia)",
+    "Couleurs pour daltoniens": "Color-blind colors",
+    "Clique sur un rond pour choisir la couleur d'un canal :": "Click a circle to choose a channel's color:",
+    "\u21ba d\u00e9faut": "\u21ba default",
+    "Tout remettre par d\u00e9faut": "Reset everything",
+    "Exemple : (Groupe) Malya : salut !": "Example: (Party) Malya: hi!",
+    "Luminosit\u00e9": "Brightness",
+    "Opacit\u00e9": "Opacity",
+    "Code couleur": "Color code",
+    "Barre \u00e0 gauche": "Bar on the left",
+    "Bande de fond": "Background band",
+    "Rien (mot en gras seulement)": "Nothing (bold word only)",
     "(haut fait : le détail est sur Wowhead)": "(achievement: details are on Wowhead)",
     "(lien de métier : clique dessus dans WoW pour voir ses recettes)":
         "(profession link: click it in WoW to see the recipes)",
@@ -653,6 +699,1424 @@ class InfoBubble:
         return ""
 
 
+# 2.0.6 : decor de la barre du haut selon le theme : "stars" (aurore + etoiles) ou "compass" (aurore douce
+# + rose des vents a droite, pour les themes chauds ou papier). Tout est dessine par le programme.
+THEME_MOTIF = {
+    "Waymark": "compass", "Atlas": "compass", "Parchemin": "compass", "Sables": "compass", "Forge": "compass",
+    "Vellum": "compass", "Aube dorée": "compass", "Alliance": "compass", "Druide": "compass",
+}
+
+
+class _Offset:
+    """Dessine sur un canevas en decalant les coordonnees (pour le cadenas dans la barre)."""
+
+    def __init__(self, canvas, ox, oy, tag):
+        self.c, self.ox, self.oy, self.tag = canvas, ox, oy, tag + "_d"
+
+    def delete(self, *_a):
+        self.c.delete(self.tag)
+
+    def _xy(self, args):
+        return [v + (self.ox if i % 2 == 0 else self.oy) for i, v in enumerate(args)]
+
+    def __getattr__(self, name):
+        if not name.startswith("create_"):
+            raise AttributeError(name)
+        fn = getattr(self.c, name)
+
+        def make(*args, **kw):
+            kw["tags"] = (self.tag,)
+            return fn(*self._xy(args), **kw)
+        return make
+
+
+class HButton:
+    """Bouton dessine dans la barre du haut (HeaderBar) : texte, fond arrondi au survol.
+    Garde les memes appels qu'un bouton tkinter (config, cget, pack...) pour le reste du programme."""
+    _n = 0
+
+    def __init__(self, bar, text, command, side, kind, font, pad, width, visible, draw):
+        HButton._n += 1
+        self.canvas, self.bar = bar, bar
+        self.tag = "hb%d" % HButton._n
+        self.text, self.command, self.side, self.kind = text, command, side, kind
+        self.font, self.pad, self.fixed_w, self.visible, self.draw = font, pad, width, visible, draw
+        self.state = "normal"
+        self.x0 = self.w = 0
+        self.y_mid = bar.H // 2
+        self.hover = False
+
+    # --- comme un bouton tkinter ---
+    def config(self, **kw):
+        for k in ("text", "command", "state", "font"):
+            if k in kw:
+                setattr(self, k, kw[k])
+        self.bar.layout()
+    configure = config
+
+    def cget(self, key):
+        return getattr(self, key, "")
+
+    def winfo_manager(self):
+        return "pack" if self.visible else ""
+
+    def pack(self, **_kw):
+        self.visible = True
+        self.bar.layout()
+
+    def pack_forget(self):
+        self.visible = False
+        self.bar.layout()
+
+    def invoke(self):
+        if self.state != "disabled" and self.command:
+            return self.command()
+
+    # --- dessin ---
+    def width(self):
+        if self.fixed_w:
+            return self.fixed_w
+        return tkfont.Font(font=self.font).measure(self.text) + 2 * self.pad
+
+    def paint(self):
+        c, T = self.canvas, self.bar.T
+        c.delete(self.tag)
+        if not self.visible:
+            return
+        y, h = self.y_mid, 22
+        fill = None
+        if self.kind == "accent":
+            fill = T["accent_act"] if self.hover else T["accent"]
+        elif self.hover and self.state != "disabled":
+            fill = "#c0392b" if self.kind == "close" else T["btn"]
+        if fill:
+            c.create_polygon(_round_pts(self.x0, y - h / 2, self.x0 + self.w, y + h / 2, 6), smooth=True,
+                             fill=fill, outline=fill, tags=(self.tag,))
+        if self.draw:
+            self.draw(self)
+        else:
+            if self.kind == "accent":
+                fg = T["accent_fg"]
+            elif self.kind == "close" and self.hover:
+                fg = "white"
+            elif self.state == "disabled":
+                fg = T["status"]
+            else:
+                fg = T["fg"] if self.hover else T["btn_fg"]
+            c.create_text(self.x0 + self.w / 2, y, text=self.text, fill=fg, font=self.font, tags=(self.tag,))
+
+
+def _round_pts(x1, y1, x2, y2, r):
+    """Points d'un rectangle aux coins arrondis (polygone lisse)."""
+    return [x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r, x2, y2 - r, x2, y2, x2 - r, y2, x1 + r, y2,
+            x1, y2, x1, y2 - r, x1, y1 + r, x1, y1]
+
+
+class HeaderBar(tk.Canvas):
+    """Barre du haut : fond decore (aurore + etoiles ou rose des vents) et boutons poses dessus."""
+    H = 30
+
+    def __init__(self, master, T, motif="stars"):
+        tk.Canvas.__init__(self, master, height=self.H, bg=T["bar"], highlightthickness=0, bd=0)
+        self.T, self.motif = T, motif
+        self.items = []                          # boutons, image et texte, dans l'ordre
+        self._status = ""
+        self._bg_w = None
+        self._press_btn = None
+        self._drag = None
+        self.bind("<Configure>", lambda e: self.layout())
+        self.bind("<Motion>", self._on_motion)
+        self.bind("<Leave>", lambda e: self._set_hover(None))
+        self.bind("<ButtonPress-1>", self._on_press)
+        self.bind("<B1-Motion>", self._on_move)
+        self.bind("<ButtonRelease-1>", self._on_release)
+
+    # --- contenu ---
+    def add_button(self, text, command, side="left", kind="ghost", font=("Segoe UI", 9), pad=9, width=None,
+                   visible=True, draw=None):
+        b = HButton(self, text, command, side, kind, font, pad, width, visible, draw)
+        self.items.append(b)
+        self.layout()
+        return b
+
+    def add_image(self, img):
+        b = HButton(self, "", None, "left", "image", None, 0, img.width(), True,
+                    lambda bt: self.create_image(bt.x0, bt.y_mid, image=img, anchor="w", tags=(bt.tag,)))
+        b.state = "disabled"
+        self.items.append(b)
+
+    def add_label(self, text, fg):
+        f = ("Segoe UI", 9, "bold")
+        b = HButton(self, text, None, "left", "label", f, 4, None, True,
+                    lambda bt: self.create_text(bt.x0 + bt.w / 2, bt.y_mid, text=bt.text, fill=fg, font=f,
+                                                tags=(bt.tag,)))
+        b.state = "disabled"
+        self.items.append(b)
+
+    def set_status(self, text):
+        self._status = text or ""
+        self._paint_status()
+
+    def on_drag(self, press, move, release):
+        self._drag = (press, move, release)
+
+    # --- mise en place ---
+    def layout(self):
+        w = self.winfo_width()
+        if w <= 1:
+            return
+        self._paint_bg(w)
+        x = 8
+        for b in self.items:
+            if b.side == "left" and b.visible:
+                b.w = b.width()
+                b.x0 = x
+                x += b.w + 2
+        self._left_end = x
+        xr = w - 8
+        for b in self.items:
+            if b.side == "right" and b.visible:
+                b.w = b.width()
+                xr -= b.w
+                b.x0 = xr
+                xr -= 2
+        self._right_start = xr
+        for b in self.items:
+            b.paint()
+        self._paint_status()
+
+    def _paint_status(self):
+        self.delete("status")
+        room = getattr(self, "_right_start", 0) - getattr(self, "_left_end", 0) - 14
+        full = self._status
+        if room < 20 or not full:
+            return
+        f = tkfont.Font(font=("Segoe UI", 8))
+        txt = full
+        if f.measure(txt) > room:                # "OK · 12 msg" quand la place manque
+            m = re.search(r"OK\D*?(\d+)", full)
+            txt = ("OK · %s msg" % m.group(1)) if m else full
+            while len(txt) > 2 and f.measure(txt + "…") > room:
+                txt = txt[:-1]
+            if txt != full and not txt.endswith("msg"):
+                txt = txt.rstrip() + "…"
+        self.create_text(self._right_start - 6, self.H // 2, text=txt, anchor="e", fill=self.T["status"],
+                         font=f, tags=("status",))
+
+    def _paint_bg(self, w):
+        if self._bg_w == w:
+            return
+        self._bg_w = w
+        self.delete("bg")
+        T = self.T
+        if getattr(self, "_aur", None) is None:
+            self._aur = _aurora_image(T, self.H, compass=(self.motif == "compass"))
+        self.create_image(0, 0, image=self._aur, anchor="nw", tags=("bg",))
+        BAR, light = T["bar"], bool(T["colors"])
+        if self.motif == "compass":
+            _draw_compass(self, w - 92, self.H // 2 + 4, 36, _mix(T["accent"], BAR, 0.3 if light else 0.26),
+                          _mix(T["accent"], BAR, 0.16 if light else 0.13))
+        else:                                    # petites etoiles, toujours aux memes places
+            rnd = random.Random(7)
+            for _i in range(max(8, w // 11)):
+                x, y = rnd.uniform(0, w), rnd.uniform(2, self.H - 3)
+                k = rnd.uniform(0.45, 0.95) * (1.0 - y / self.H * 0.5)     # etoiles claires, plus vives en haut
+                s = 1.2 if rnd.random() < 0.15 else 0.6
+                c = _mix(T["fg"], BAR, k)
+                self.create_oval(x - s, y - s, x + s, y + s, fill=c, outline=c, tags=("bg",))
+        self.tag_lower("bg")
+
+    # --- souris ---
+    def _btn_at(self, x):
+        for b in self.items:
+            if b.visible and b.command and b.state != "disabled" and b.x0 <= x <= b.x0 + b.w:
+                return b
+        return None
+
+    def _set_hover(self, b):
+        for it in self.items:
+            on = it is b
+            if it.hover != on:
+                it.hover = on
+                it.paint()
+        self.config(cursor="hand2" if b else "")
+
+    def _on_motion(self, e):
+        if self._press_btn is None:
+            self._set_hover(self._btn_at(e.x))
+
+    def _on_press(self, e):
+        self._press_btn = self._btn_at(e.x)
+        if self._press_btn is None and self._drag:
+            self._drag[0](e)
+
+    def _on_move(self, e):
+        if self._press_btn is None and self._drag:
+            self._drag[1](e)
+
+    def _on_release(self, e):
+        b, self._press_btn = self._press_btn, None
+        if b is not None:
+            if self._btn_at(e.x) is b:
+                b.invoke()
+        elif self._drag:
+            self._drag[2](e)
+
+
+def _aurora_image(T, H, compass=False):
+    """Fond de la barre : la couleur de la barre + voiles d'aurore (accent -> couleur des traductions)
+    qui s'eteignent vers le bas. Calcule a mi-taille puis agrandi (rapide)."""
+    BAR, a1, a2 = T["bar"], T["accent"], T["trans"]
+    light = bool(T["colors"])
+    top = (0.35 if light else 0.5) if compass else (0.5 if light else 0.85)
+    W, h = 960, max(2, H // 2)
+    img = tk.PhotoImage(width=W, height=h)
+    cols = []
+    for x in range(W):
+        f = x / float(W - 1)
+        wave = (0.4 + 0.6 * (0.5 + 0.5 * math.sin(f * math.pi * 5.0 + 1.0))) \
+            * (0.72 + 0.28 * math.sin(x * 0.11) * math.sin(x * 0.037 + 1.3))     # voiles + douces stries
+        cols.append((_mix(a2, a1, 0.5 + 0.5 * math.sin(f * math.pi * 3.0)), wave,
+                     0.45 + 0.55 * (0.5 + 0.5 * math.sin(f * math.pi * 4.3 + 0.4))))
+    rows = []
+    for y in range(h):
+        fy = (y + 0.5) / float(h)
+        rows.append("{" + " ".join(_mix(c, BAR, top * wv * max(0.0, 1.0 - fy / hg) ** 1.3)
+                                   for c, wv, hg in cols) + "}")
+    img.put(" ".join(rows))
+    return img.zoom(2, 2)
+
+
+def _draw_compass(c, cx, cy, R, line, fill):
+    """Rose des vents (cercles, graduations, etoile a 8 branches), en traits fins et discrets."""
+    for r in (R, R * 0.8):
+        c.create_oval(cx - r, cy - r, cx + r, cy + r, outline=line, width=1, tags=("bg",))
+    for i in range(36):
+        a = math.radians(i * 10)
+        r1 = R * (0.88 if i % 9 else 0.8)
+        c.create_line(cx + math.cos(a) * r1, cy + math.sin(a) * r1, cx + math.cos(a) * R, cy + math.sin(a) * R,
+                      fill=line, tags=("bg",))
+    for i in range(8):
+        a = math.radians(i * 45 - 90)
+        L = R * (0.98 if i % 2 == 0 else 0.55)
+        wa = math.radians(i * 45 - 90 + 90)
+        wd = R * 0.1
+        tip = (cx + math.cos(a) * L, cy + math.sin(a) * L)
+        s1 = (cx + math.cos(wa) * wd, cy + math.sin(wa) * wd)
+        s2 = (cx - math.cos(wa) * wd, cy - math.sin(wa) * wd)
+        c.create_polygon(cx, cy, s1[0], s1[1], tip[0], tip[1], fill=fill, outline=line, tags=("bg",))
+        c.create_polygon(cx, cy, s2[0], s2[1], tip[0], tip[1], fill="", outline=line, tags=("bg",))
+    c.create_oval(cx - 3, cy - 3, cx + 3, cy + 3, outline=line, fill=fill, tags=("bg",))
+
+
+# ---- Projet "Fond" (a part, pas dans la 2.0.6) : tchat dessine sur un canevas, avec une image de fond ----
+# Le tk.Text reste le "cerveau" (texte, tags, pieces cachees, numeros de ligne) mais n'est plus affiche :
+# ChatCanvas le lit et dessine seulement les lignes visibles, par-dessus un fond dessine par le programme.
+# Reglage "chat_bg" (Reglages -> Fenetre). Desactive, ou si probleme : l'ancien tk.Text est affiche.
+FOND_VERSION = ""   # vide : version normale (le nom "Fond" ne servait qu'a la version de test)
+
+
+CHAT_STYLE = {
+    # lueurs : (x, y, rayon (part de la fenetre), couleur ou cle du theme, force)
+    # motif : trait fin propre au theme ; part : particules ; topo : lignes de niveau (carte topographique)
+    "Sombre": dict(glows=[(0.92, 0.05, 0.65, "accent", 0.30), (0.05, 1.0, 0.55, "trans", 0.14)],
+                   part="stars", topo=0.07),
+    "Ombre": dict(glows=[(0.85, -0.1, 0.75, "fg", 0.07), (0.0, 1.1, 0.6, "fg", 0.04)], part="stars", topo=0.06),
+    "Beacon": dict(glows=[(0.95, -0.05, 0.60, "accent", 0.10), (0.0, 1.1, 0.5, "trans", 0.06)],
+                   part="stars", topo=0.05),                  # contraste fort : decor tres leger
+    "Aurora": dict(glows=[(0.15, -0.05, 0.70, "accent", 0.30), (0.90, 0.25, 0.60, "#7a5cff", 0.24),
+                          (0.55, 1.1, 0.55, "trans", 0.10)], part="stars", topo=0.06, motif="ribbons"),
+    "Alliance": dict(glows=[(0.85, 0.45, 0.60, "accent", 0.18), (0.05, -0.05, 0.55, "trans", 0.16)],
+                     part="stars", topo=0.06, motif="shield"),
+    "Horde": dict(glows=[(0.85, 0.55, 0.60, "accent", 0.32), (0.0, 1.05, 0.55, "#ff7a2a", 0.14)],
+                  part="embers", topo=0.06, motif="banner"),
+    "Waymark": dict(glows=[(0.90, 0.85, 0.65, "accent", 0.26), (0.05, 0.0, 0.5, "name", 0.10)],
+                    part=None, topo=0.10, motif="compass"),
+    "Vellum": dict(glows=[(0.95, 0.0, 0.70, "accent", 0.10), (0.0, 1.0, 0.6, "#e8c070", 0.18)],
+                   part=None, topo=0.10, motif="compass"),
+    "Druide": dict(glows=[(0.95, 0.95, 0.65, "accent", 0.34), (0.05, 0.05, 0.50, "trans", 0.12)],
+                   part="fireflies", topo=0.08, motif="leaves"),
+    "Clair de lune": dict(glows=[(0.82, 0.22, 0.42, "fg", 0.16), (0.0, 1.0, 0.6, "accent", 0.18)],
+                          part="stars", topo=0.06, motif="moon"),
+    "Sables": dict(glows=[(0.80, 0.30, 0.55, "accent", 0.30), (0.0, 1.0, 0.65, "name", 0.12)],
+                   part=None, topo=0.12, motif="sun"),
+    "Arcane": dict(glows=[(0.75, 0.50, 0.55, "accent", 0.32), (0.05, 0.05, 0.50, "trans", 0.12)],
+                   part="stars", topo=0.05, motif="runes"),
+}
+
+
+def chat_motif(theme):
+    """Style du fond du tchat (nom du theme ; Sombre si inconnu)."""
+    return theme if theme in CHAT_STYLE else "Sombre"
+
+
+def _rgb(c):
+    return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def chat_bg_image(T, W, H, theme, k=3):
+    """Fond moderne : couleur du theme + grandes lueurs douces (degrades) + leger vignettage + grain fin
+    (evite les "marches" dans les degrades). Calcule en petit puis agrandi."""
+    st = CHAT_STYLE.get(theme, CHAT_STYLE["Sombre"])
+    light = bool(T["colors"])
+    w, h = max(2, W // k + 1), max(2, H // k + 1)
+    br, bgc, bb = _rgb(T["bg"])
+    size = float(max(w, h))
+    glows = []
+    for gx, gy, gr, c, f in st["glows"]:
+        col = _rgb(T[c] if c in T else c)
+        glows.append((gx * w, gy * h, (gr * size) ** 2, col, f * (0.7 if light else 1.0)))
+    edge = (0, 0, 0) if not light else (120, 90, 40)
+    vig = 0.10 if light else 0.28
+    rnd = random.Random(5)
+    rows = []
+    for y in range(h):
+        fy = (y / float(h - 1)) * 2 - 1
+        row = []
+        for x in range(w):
+            r, g, b = br, bgc, bb
+            for cx, cy, r2, (cr, cg, cb), f in glows:
+                d2 = (x - cx) ** 2 + (y - cy) ** 2
+                if d2 < r2 * 4:
+                    a = f * math.exp(-d2 / r2 * 1.6)
+                    r, g, b = r + (cr - r) * a, g + (cg - g) * a, b + (cb - b) * a
+            fx = (x / float(w - 1)) * 2 - 1
+            v = vig * min(1.0, (fx * fx + fy * fy) / 2.0) ** 1.5
+            r, g, b = r + (edge[0] - r) * v, g + (edge[1] - g) * v, b + (edge[2] - b) * v
+            n = rnd.uniform(-1.6, 1.6)                       # grain
+            row.append("#%02x%02x%02x" % (max(0, min(255, int(r + n))), max(0, min(255, int(g + n))),
+                                          max(0, min(255, int(b + n)))))
+        rows.append("{" + " ".join(row) + "}")
+    img = tk.PhotoImage(width=w, height=h)
+    img.put(" ".join(rows))
+    return img.zoom(k, k)
+
+
+def chat_bg_at(T, W, H, theme):
+    """-> fonction (x, y) -> couleur (r, g, b) du fond a cet endroit (lueurs + vignettage, sans grain) :
+    sert a donner aux traits une couleur toujours un peu plus claire que le fond qui est dessous."""
+    st = CHAT_STYLE.get(theme, CHAT_STYLE["Sombre"])
+    light = bool(T["colors"])
+    base = _rgb(T["bg"])
+    size = float(max(W, H))
+    glows = [(gx * W, gy * H, (gr * size) ** 2, _rgb(T[c] if c in T else c), f * (0.7 if light else 1.0))
+             for gx, gy, gr, c, f in st["glows"]]
+    edge = (0, 0, 0) if not light else (120, 90, 40)
+    vig = 0.10 if light else 0.28
+
+    def at(x, y):
+        r, g, b = base
+        for cx, cy, r2, (cr, cg, cb), f in glows:
+            a = f * math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / r2 * 1.6)
+            r, g, b = r + (cr - r) * a, g + (cg - g) * a, b + (cb - b) * a
+        fx, fy = (x / float(max(1, W - 1))) * 2 - 1, (y / float(max(1, H - 1))) * 2 - 1
+        v = vig * min(1.0, (fx * fx + fy * fy) / 2.0) ** 1.5
+        return r + (edge[0] - r) * v, g + (edge[1] - g) * v, b + (edge[2] - b) * v
+    return at
+
+
+def _over(at, color, a):
+    """Couleur du trait : `color` posee a `a` sur le fond local, renvoyee par at(x, y) -> fonction (x, y)."""
+    cr, cg, cb = _rgb(color)
+    cache = {}
+
+    def f(x, y):
+        key = (int(x) // 24, int(y) // 24)
+        v = cache.get(key)
+        if v is None:
+            r, g, b = at(key[0] * 24 + 12, key[1] * 24 + 12)
+            v = cache[key] = "#%02x%02x%02x" % (int(r + (cr - r) * a), int(g + (cg - g) * a), int(b + (cb - b) * a))
+        return v
+    return f
+
+
+def _topo_lines(c, W, H, color, strong, seed):
+    """Lignes de niveau d'un relief invente (style carte topographique), en traits fins."""
+    rnd = random.Random(seed)
+    waves = [(rnd.uniform(0.6, 1.0), rnd.uniform(0.004, 0.011), rnd.uniform(0.004, 0.011), rnd.uniform(0, 6.3))
+             for _i in range(4)]
+    step = 9
+    nx, ny = W // step + 2, H // step + 2
+
+    def f(x, y):
+        return sum(a * math.sin(kx * x + p) * math.cos(ky * y - p * 0.7) for a, kx, ky, p in waves) \
+            + 0.5 * math.sin((x + y) * 0.006 + seed)
+    grid = [[f(i * step, j * step) for i in range(nx)] for j in range(ny)]
+    levels = [-1.6 + 0.32 * i for i in range(11)]
+    for li, lv in enumerate(levels):
+        fill = strong if li % 4 == 0 else color           # fonctions (x, y) -> couleur
+        for j in range(ny - 1):
+            row0, row1 = grid[j], grid[j + 1]
+            y0 = j * step
+            for i in range(nx - 1):
+                a, b, cc, d = row0[i], row0[i + 1], row1[i + 1], row1[i]
+                idx = (a > lv) | ((b > lv) << 1) | ((cc > lv) << 2) | ((d > lv) << 3)
+                if idx == 0 or idx == 15:
+                    continue
+                x0 = i * step
+                pts = []
+                if (a > lv) != (b > lv):
+                    pts.append((x0 + step * (lv - a) / (b - a), y0))
+                if (b > lv) != (cc > lv):
+                    pts.append((x0 + step, y0 + step * (lv - b) / (cc - b)))
+                if (cc > lv) != (d > lv):
+                    pts.append((x0 + step * (lv - d) / (cc - d), y0 + step))
+                if (d > lv) != (a > lv):
+                    pts.append((x0, y0 + step * (lv - a) / (d - a)))
+                for p in range(0, len(pts) - 1, 2):
+                    c.create_line(pts[p][0], pts[p][1], pts[p + 1][0], pts[p + 1][1],
+                                  fill=fill(x0 + step / 2.0, y0 + step / 2.0), tags=("bg",))
+
+
+def chat_scene(c, T, W, H, theme):
+    """Decor en traits fins par-dessus les degrades : lignes de niveau, particules et motif du theme.
+    Tout est invente et dessine par le programme (aucune image ni logo)."""
+    st = CHAT_STYLE.get(theme, CHAT_STYLE["Sombre"])
+    bg = T["bg"]
+    light = bool(T["colors"])
+    acc, fg, tr = T["accent"], T["fg"], T["trans"]
+    rnd = random.Random(7)
+
+    def col(c1, a):
+        return _mix(c1, bg, a * (0.8 if light else 1.0))
+    if st.get("topo"):
+        a = st["topo"]
+        # couleur des traits calculee sur le fond local : toujours un peu plus claire (jamais de traits noirs)
+        at = chat_bg_at(T, W, H, theme)
+        lc = "#7a5a20" if light else tr
+        _topo_lines(c, W, H, _over(at, lc, a * 1.1), _over(at, lc, a * 1.9),
+                    sum(map(ord, theme)) % 97)
+    motif = st.get("motif")
+    R = min(W, H)
+    if motif == "compass":
+        rr = max(40, R * 0.42)
+        _draw_compass(c, W - rr * 0.80, H - rr * 0.75, rr, col(acc, 0.24 if light else 0.20), col(acc, 0.07))
+    elif motif in ("shield", "banner"):
+        # embleme du traducteur, en traits fins (contour seulement) : moderne et discret
+        eh = min(H * 0.84, W * 0.60)
+        sc = eh / 96.0
+        ox, oy = W - 84 * sc - W * 0.05, (H - eh) / 2.0
+        line = col(acc if motif == "banner" else "#d4ad3a", 0.30)
+        for k, (pts, _cc) in enumerate(EMBLEMS[motif]):
+            p = []
+            for i in range(0, len(pts), 2):
+                p += [ox + pts[i] * sc, oy + pts[i + 1] * sc]
+            c.create_polygon(p, outline=line, fill="", width=1.4 if k < 2 else 1, tags=("bg",))
+    elif motif == "runes":
+        rr = R * 0.40
+        cx, cy = W * 0.75, H * 0.52
+        line = col(tr, 0.24)
+        for r in (rr, rr * 0.88, rr * 0.55, rr * 0.30):
+            c.create_oval(cx - r, cy - r, cx + r, cy + r, outline=line, tags=("bg",))
+        for rot in (-90, -30):
+            pts = []
+            for i in range(3):
+                a = math.radians(rot + i * 120)
+                pts += [cx + math.cos(a) * rr * 0.88, cy + math.sin(a) * rr * 0.88]
+            c.create_polygon(pts, outline=line, fill="", tags=("bg",))
+        for i in range(24):
+            a = math.radians(i * 15)
+            r1 = rr * (0.90 if i % 3 else 0.94)
+            c.create_line(cx + math.cos(a) * r1, cy + math.sin(a) * r1, cx + math.cos(a) * rr * 0.98,
+                          cy + math.sin(a) * rr * 0.98, fill=line, tags=("bg",))
+    elif motif == "moon":
+        rr = R * 0.15
+        cx, cy = W * 0.82, H * 0.22
+        pts = []                                          # croissant : arc exterieur puis arc interieur
+        for i in range(25):
+            a = math.radians(-110 + 220 * i / 24.0)
+            pts += [cx + math.cos(a) * rr, cy + math.sin(a) * rr]
+        ix, ir = cx + rr * 0.45, rr * 0.86
+        for i in range(25):
+            a = math.radians(110 - 220 * i / 24.0)
+            pts += [ix + math.cos(a + math.pi) * ir * -1, cy + math.sin(a + math.pi) * ir * -1]
+        c.create_polygon([cx * 2 - v if k % 2 == 0 else v for k, v in enumerate(pts)], fill=col(fg, 0.34),
+                         outline="", smooth=True, tags=("bg",))
+        for i in range(3):
+            r = rr * (1.5 + i * 0.45)
+            c.create_oval(cx - r, cy - r, cx + r, cy + r, outline=col(fg, 0.09 - i * 0.02), tags=("bg",))
+    elif motif == "sun":
+        rr = R * 0.16
+        cx, cy = W * 0.80, H * 0.30
+        for i in range(4):
+            r = rr * (1.0 + i * 0.45)
+            c.create_oval(cx - r, cy - r, cx + r, cy + r, outline=col(acc, 0.30 - i * 0.06), tags=("bg",))
+        for i in range(36):
+            a = math.radians(i * 10)
+            c.create_line(cx + math.cos(a) * rr * 2.6, cy + math.sin(a) * rr * 2.6, cx + math.cos(a) * rr * 3.0,
+                          cy + math.sin(a) * rr * 3.0, fill=col(acc, 0.16), tags=("bg",))
+    elif motif == "crystal":
+        rr = R * 0.30
+        cx, cy = W * 0.80, H * 0.40
+        line = col(tr, 0.24)
+        for i in range(6):
+            a = math.radians(i * 60 - 90)
+            ex, ey = cx + math.cos(a) * rr, cy + math.sin(a) * rr
+            c.create_line(cx, cy, ex, ey, fill=line, tags=("bg",))
+            for t in (0.45, 0.72):
+                bx, by = cx + math.cos(a) * rr * t, cy + math.sin(a) * rr * t
+                for s in (-1, 1):
+                    b = a + s * math.radians(40)
+                    L2 = rr * (0.24 if t < 0.5 else 0.16)
+                    c.create_line(bx, by, bx + math.cos(b) * L2, by + math.sin(b) * L2, fill=line, tags=("bg",))
+        pts = []
+        for i in range(6):
+            a = math.radians(i * 60 - 90)
+            pts += [cx + math.cos(a) * rr * 0.22, cy + math.sin(a) * rr * 0.22]
+        c.create_polygon(pts, outline=line, fill="", tags=("bg",))
+    elif motif == "leaves":
+        line = col(acc, 0.40)
+        for _i in range(7):                               # feuilles en traits fins, en bas a droite
+            cx, cy = W * rnd.uniform(0.55, 1.0), H * rnd.uniform(0.45, 1.0)
+            L2, a = R * rnd.uniform(0.10, 0.18), math.radians(rnd.uniform(-150, -30))
+            tx, ty = cx + math.cos(a) * L2, cy + math.sin(a) * L2
+            nx, ny = -math.sin(a) * L2 * 0.32, math.cos(a) * L2 * 0.32
+            mx, my = (cx + tx) / 2, (cy + ty) / 2
+            c.create_polygon(cx, cy, mx + nx, my + ny, tx, ty, mx - nx, my - ny, outline=line, fill="",
+                             smooth=True, tags=("bg",))
+            c.create_line(cx, cy, tx, ty, fill=line, tags=("bg",))
+    elif motif == "ribbons":
+        for k, (yy, amp, cc) in enumerate(((0.18, 0.10, acc), (0.28, 0.08, "#7a5cff"), (0.36, 0.06, tr))):
+            pts = []
+            for i in range(41):
+                x = W * i / 40.0
+                pts += [x, H * yy + H * amp * math.sin(i * 0.32 + k * 1.3)]
+            c.create_line(pts, fill=col(cc, 0.34), width=1, smooth=True, tags=("bg",))
+            c.create_line([p + (6 if j % 2 else 0) for j, p in enumerate(pts)], fill=col(cc, 0.18), width=1,
+                          smooth=True, tags=("bg",))
+    part = st.get("part")
+    at = chat_bg_at(T, W, H, theme)
+
+    def col(c1, a, x=None, y=None):              # particules : posees sur le fond local
+        if x is None:
+            return _mix(c1, bg, a * (0.8 if light else 1.0))
+        return _over(at, c1, min(1.0, a * (0.8 if light else 1.0)))(x, y)
+    if part == "stars":
+        for _i in range(max(14, W * H // 2600)):
+            x, y = rnd.uniform(0, W), rnd.uniform(0, H)
+            s = 1.1 if rnd.random() < 0.12 else 0.6
+            cc = col(fg, rnd.uniform(0.14, 0.40) * (1.0 - 0.4 * y / max(1, H)), x, y)
+            c.create_oval(x - s, y - s, x + s, y + s, fill=cc, outline=cc, tags=("bg",))
+    elif part in ("embers", "fireflies"):
+        base = "#ffa040" if part == "embers" else tr
+        for _i in range(max(14, W // 14)):
+            x, y = rnd.uniform(0, W), rnd.uniform(H * 0.2, H)
+            s = rnd.uniform(0.7, 1.6)
+            a = rnd.uniform(0.40, 0.80) * (0.5 + 0.5 * y / H)    # points lumineux (jamais plus sombres que le fond)
+            c.create_oval(x - s, y - s, x + s, y + s, fill=col(base, a, x, y), outline="", tags=("bg",))
+    elif part == "snow":
+        for _i in range(max(16, W * H // 3500)):
+            x, y, s = rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(0.6, 1.5)
+            cc = col(fg, rnd.uniform(0.12, 0.32), x, y)
+            c.create_oval(x - s, y - s, x + s, y + s, fill=cc, outline="", tags=("bg",))
+
+
+# ---- "Mon image de fond" : image choisie par le joueur sur son PC (le programme n'en fournit aucune) ----
+BG_DIR = os.path.join(DATA_DIR, "fond")
+BG_MODES = ("remplir", "entiere", "etirer")   # cadrage : couvrir (bords coupes), image entiere, etiree
+_BG_PS = r"""
+Add-Type -AssemblyName System.Drawing
+$src = [System.Drawing.Image]::FromFile($env:WT_SRC)
+$W = [int]$env:WT_W; $H = [int]$env:WT_H; $mode = $env:WT_MODE
+$veil = [System.Drawing.Color]::FromArgb(255, [int]$env:WT_R, [int]$env:WT_G, [int]$env:WT_B)
+$bmp = New-Object System.Drawing.Bitmap($W, $H)
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+$g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+$g.Clear($veil)
+$iw = [double]$src.Width; $ih = [double]$src.Height
+if ($mode -eq "etirer") {
+  $g.DrawImage($src, (New-Object System.Drawing.Rectangle(0, 0, $W, $H)))
+} elseif ($mode -eq "entiere") {
+  $k = [math]::Min($W / $iw, $H / $ih); $dw = [int]($iw * $k); $dh = [int]($ih * $k)
+  $g.DrawImage($src, (New-Object System.Drawing.Rectangle([int](($W - $dw) / 2), [int](($H - $dh) / 2), $dw, $dh)))
+} else {
+  $k = [math]::Max($W / $iw, $H / $ih); $sw = $W / $k; $sh = $H / $k
+  $sr = New-Object System.Drawing.RectangleF([single](($iw - $sw) / 2), [single](($ih - $sh) / 2), [single]$sw, [single]$sh)
+  $g.DrawImage($src, (New-Object System.Drawing.RectangleF(0, 0, $W, $H)), $sr, [System.Drawing.GraphicsUnit]::Pixel)
+}
+$br = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb([int]$env:WT_A, $veil))
+$g.FillRectangle($br, 0, 0, $W, $H)
+$g.Dispose()
+$bmp.Save($env:WT_OUT, [System.Drawing.Imaging.ImageFormat]::Png)
+$bmp.Dispose()
+$src.Dispose()
+"""
+
+
+def prepare_bg(src, out, W, H, veil, alpha, mode="remplir"):
+    """Image du joueur -> PNG exactement a la taille du tchat (W x H), en bonne qualite, cadree selon
+    `mode` (remplir / entiere / etirer), avec un voile `veil` (couleur du fond du theme) a `alpha` %.
+    Pillow si present, sinon l'outil d'images de Windows (PowerShell, rien a installer). True si reussi."""
+    tmp = out + ".tmp"
+    r, g, b = _rgb(veil)
+    try:
+        from PIL import Image  # noqa
+    except ImportError:
+        Image = None
+    try:
+        if Image is not None:
+            im = Image.open(src).convert("RGBA")              # garde la transparence (logos PNG)
+            iw, ih = im.size
+            canvas = Image.new("RGBA", (W, H), (r, g, b, 255))
+            if mode == "etirer":
+                canvas.alpha_composite(im.resize((W, H), Image.LANCZOS))
+            elif mode == "entiere":
+                k = min(W / float(iw), H / float(ih))
+                dw, dh = max(1, int(iw * k)), max(1, int(ih * k))
+                canvas.alpha_composite(im.resize((dw, dh), Image.LANCZOS), ((W - dw) // 2, (H - dh) // 2))
+            else:
+                k = max(W / float(iw), H / float(ih))
+                sw, sh = W / k, H / k
+                box = ((iw - sw) / 2, (ih - sh) / 2, (iw + sw) / 2, (ih + sh) / 2)
+                canvas.alpha_composite(im.resize((W, H), Image.LANCZOS, box=box))
+            canvas = canvas.convert("RGB")
+            if alpha:
+                canvas = Image.blend(canvas, Image.new("RGB", (W, H), (r, g, b)), alpha / 100.0)
+            canvas.save(tmp, "PNG")
+        elif os.name == "nt":
+            env = dict(os.environ, WT_SRC=src, WT_OUT=tmp, WT_W=str(W), WT_H=str(H), WT_MODE=mode,
+                       WT_A=str(int(alpha * 255 / 100)), WT_R=str(r), WT_G=str(g), WT_B=str(b))
+            # stdin ferme : PowerShell ne doit jamais rester bloque a attendre une saisie
+            subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                            "-Command", _BG_PS], env=env, timeout=30, capture_output=True,
+                           stdin=subprocess.DEVNULL, creationflags=0x08000000)
+        else:
+            return False
+        if not os.path.exists(tmp) or os.path.getsize(tmp) < 100:
+            return False
+        os.replace(tmp, out)
+        return True
+    except Exception:  # noqa
+        log_error("image de fond (preparation)")
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        return False
+
+
+def logo_cutout(raw, out, bar_color, n, px):
+    """Detourage du logo : `raw` (n x n, transparent = magenta) -> `out` (px x px) sur la couleur de la barre.
+    Fond retire : le magenta, et la couleur du bord si le bord est presque tout d'une couleur (fond blanc
+    d'un JPG...) : on la "remplit" depuis les bords, sans toucher l'interieur du logo. Puis reduction par
+    moyenne de blocs (contours lisses). Petite image : rapide, meme en Python pur."""
+    img = tk.PhotoImage(file=raw)
+    w, h = img.width(), img.height()
+    pix = [[tuple(img.get(x, y)[:3]) for x in range(w)] for y in range(h)]
+
+    def far(a, b, t):
+        return abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]) > t
+    border = [pix[0][x] for x in range(w)] + [pix[h - 1][x] for x in range(w)] + \
+        [pix[y][0] for y in range(h)] + [pix[y][w - 1] for y in range(h)]
+    cand = [c for c in border if far(c, (255, 0, 255), 60)]
+    bgc = None
+    if cand:
+        q = {}
+        for c in cand:
+            k = (c[0] // 16, c[1] // 16, c[2] // 16)
+            q[k] = q.get(k, 0) + 1
+        k, cnt = max(q.items(), key=lambda kv: kv[1])
+        if cnt >= 0.6 * len(cand):                    # bord presque uni : c'est un fond
+            same = [c for c in cand if (c[0] // 16, c[1] // 16, c[2] // 16) == k]
+            bgc = tuple(sum(v[i] for v in same) // len(same) for i in range(3))
+    clear = [[not far(pix[y][x], (255, 0, 255), 60) for x in range(w)] for y in range(h)]
+    if bgc is not None:                               # remplissage depuis les bords
+        stack = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
+        seen = set()
+        while stack:
+            x, y = stack.pop()
+            if (x, y) in seen or not (0 <= x < w and 0 <= y < h):
+                continue
+            seen.add((x, y))
+            if clear[y][x] or not far(pix[y][x], bgc, 90):
+                clear[y][x] = True
+                stack += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    br = _rgb(bar_color)
+    f = max(1, w // px)
+    res = tk.PhotoImage(width=px, height=px)
+    rows, empty = [], []
+    for Y in range(px):
+        row = []
+        for X in range(px):
+            acc, na, tot = [0, 0, 0], 0, 0
+            for y in range(Y * f, min(h, Y * f + f)):
+                for x in range(X * f, min(w, X * f + f)):
+                    tot += 1
+                    if not clear[y][x]:
+                        c = pix[y][x]
+                        acc[0] += c[0]; acc[1] += c[1]; acc[2] += c[2]
+                        na += 1
+            a = na / float(tot or 1)
+            if not na:
+                empty.append((X, Y))
+            if na:
+                c = [v / na for v in acc]
+            else:
+                c = br
+            row.append("#%02x%02x%02x" % tuple(int(round(c[i] * a + br[i] * (1 - a))) for i in range(3)))
+        rows.append("{" + " ".join(row) + "}")
+    res.put(" ".join(rows))
+    for X, Y in empty:                                # fond : vraiment transparent (pas de carre sur la barre)
+        res.transparency_set(X, Y, True)
+    res.write(out, format="png")
+
+
+class ChatCanvas(tk.Canvas):
+    """Tchat dessine sur un canevas (image de fond derriere le texte). Le texte et ses tags restent
+    dans app.text (cache) : ici on ne fait que l'afficher, comme le ferait le tk.Text, ligne par ligne.
+    Seules les lignes visibles sont dessinees ; la mise en page de chaque ligne est gardee en memoire."""
+    PADX, PADY, SPACING1 = 2, 1, 3            # comme le tk.Text d'avant (padx=2, spacing1=3)
+
+    def __init__(self, master, app):
+        T = app.T
+        tk.Canvas.__init__(self, master, bg=T["bg"], highlightthickness=0, bd=0, takefocus=0)
+        self.app, self.T, self.text = app, T, app.text
+        self.motif = chat_motif(app.cfg.get("theme", "Sombre"))
+        self.top = 0                          # defilement, en pixels
+        self.lay = {}                         # numero de ligne -> mise en page
+        self.ys = []                          # haut de chaque ligne (index 0 = ligne 1)
+        self.total = 0
+        self.W = self.H = 0
+        self._bg_size, self._bg_job, self._bg_img = None, None, None
+        self._fonts, self._meas, self._styles = {}, {}, {}
+        self._order = None
+        self._follow = True                   # rester en bas (au lancement et tant qu'on y est)
+        self.sel = None                       # selection : ("ligne.col", "ligne.col")
+        self._anchor = None
+        self._dragged = False
+        self.scrollcmd = None
+        self.failed = False
+        self.bind("<Configure>", self._on_configure)
+        self.bind("<MouseWheel>", self._on_wheel)
+        self.bind("<Button-4>", lambda e: self.scroll_px(-3 * self._unit()))
+        self.bind("<Button-5>", lambda e: self.scroll_px(3 * self._unit()))
+        self.bind("<ButtonPress-1>", self._on_press)
+        self.bind("<B1-Motion>", self._on_drag)
+        self.bind("<ButtonRelease-1>", self._on_release)
+
+    # ---- outils -------------------------------------------------------------
+    def _guard(self, fn, *a):
+        """Une erreur de dessin ne doit jamais casser le tchat : on note et on repasse a l'ancien."""
+        if self.failed:
+            return None
+        try:
+            return fn(*a)
+        except Exception:  # noqa
+            self.failed = True
+            log_error("tchat avec image de fond")
+            try:
+                self.app.chat_failed()
+            except Exception:  # noqa
+                pass
+            return None
+
+    def _font(self, spec):
+        f = self._fonts.get(spec)
+        if f is None:
+            f = tkfont.Font(root=self, font=spec)
+            m = f.metrics()
+            self._fonts[spec] = f = (f, m["ascent"], m["descent"])
+        return f
+
+    def _ufont(self, spec):
+        """Meme police, soulignee (lien Ko-fi) : le canevas ne souligne pas tout seul."""
+        key = ("u", spec)
+        f = self._fonts.get(key)
+        if f is None:
+            base = self._font(spec)[0]
+            u = tkfont.Font(root=self, **dict(base.actual(), underline=1))
+            m = u.metrics()
+            self._fonts[key] = f = (u, m["ascent"], m["descent"])
+        return f
+
+    def _mw(self, spec, s):
+        key = (spec, s)
+        v = self._meas.get(key)
+        if v is None:
+            v = self._font(spec)[0].measure(s)
+            if len(self._meas) > 20000:
+                self._meas.clear()
+            self._meas[key] = v
+        return v
+
+    def _unit(self):
+        return self._font(str(self.text.cget("font")))[0].metrics("linespace") + self.SPACING1
+
+    def _bool(self, v):
+        if v in ("", None):
+            return None
+        try:
+            return bool(self.text.tk.getboolean(v))
+        except (tk.TclError, ValueError):
+            return None
+
+    def _style(self, tags):
+        """Style d'un morceau de texte d'apres ses tags, avec la meme priorite que le tk.Text :
+        le tag le plus haut qui fixe une valeur l'emporte."""
+        key = frozenset(tags)
+        st = self._styles.get(key)
+        if st is not None:
+            return st
+        t = self.text
+        if self._order is None:
+            self._order = {n: i for i, n in enumerate(t.tag_names())}
+        order = self._order
+        ordered = sorted((g for g in tags if g != "sel"), key=lambda g: order.get(g, 1 << 20))
+        st = {"fg": str(t.cget("fg")), "bg": "", "font": str(t.cget("font")), "elide": False,
+              "lm1": 0, "lm2": 0, "lmc": "", "ul": False}
+        for g in ordered:                     # du plus bas au plus haut : le plus haut ecrase
+            v = str(t.tag_cget(g, "foreground"))
+            if v:
+                st["fg"] = v
+            v = str(t.tag_cget(g, "background"))
+            if v:
+                st["bg"] = v
+            v = str(t.tag_cget(g, "font"))
+            if v:
+                st["font"] = v
+            e = self._bool(t.tag_cget(g, "elide"))
+            if e is not None:
+                st["elide"] = e
+            for opt, k in (("lmargin1", "lm1"), ("lmargin2", "lm2")):
+                v = str(t.tag_cget(g, opt))
+                if v:
+                    try:
+                        st[k] = int(round(t.winfo_fpixels(v)))
+                    except (tk.TclError, ValueError):
+                        pass
+            try:
+                v = str(t.tag_cget(g, "lmargincolor"))
+                if v:
+                    st["lmc"] = v
+            except tk.TclError:
+                pass
+            u = self._bool(t.tag_cget(g, "underline"))
+            if u is not None:
+                st["ul"] = u
+        st["key"] = (st["fg"], st["font"], st["ul"], st["bg"])
+        self._styles[key] = st
+        return st
+
+    def nlines(self):
+        return int(self.text.index("end-1c").split(".")[0])
+
+    # ---- mise en page --------------------------------------------------------
+    def _pieces(self, L):
+        """Morceaux de la ligne L : ("t", texte, col, style) / ("i", image, col, align, padx), + style du \\n."""
+        t = self.text
+        active = list(t.tag_names("%d.0" % L))
+        out, nl_style = [], None
+        for kind, val, idx in t.dump("%d.0" % L, "%d.0" % (L + 1), text=True, tag=True, image=True):
+            col = int(idx.split(".")[1])
+            if kind == "tagon":
+                if val not in active:
+                    active.append(val)
+            elif kind == "tagoff":
+                if val in active:
+                    active.remove(val)
+            elif kind == "text":
+                st = self._style(active)
+                if val.endswith("\n"):
+                    nl_style = st
+                    val = val[:-1]
+                if val and not st["elide"]:
+                    out.append(("t", val, col, st))
+            elif kind == "image":
+                st = self._style(active)
+                if st["elide"]:
+                    continue
+                try:
+                    img = str(t.image_cget(idx, "image"))
+                    al = str(t.image_cget(idx, "align"))
+                    px = int(t.image_cget(idx, "padx") or 0)
+                except (tk.TclError, ValueError):
+                    continue
+                out.append(("i", img, col, al, px, st))
+        return out, nl_style
+
+    def _layout(self, L, width):
+        pieces, nl_style = self._pieces(L)
+        first = next((p[3] if p[0] == "t" else p[5] for p in pieces), nl_style)
+        lm1 = first["lm1"] if first else 0
+        lm2 = first["lm2"] if first else 0
+        lmc = first["lmc"] if first else ""
+        right = max(40, width)
+        rows = []
+        row_ = {"items": [], "x": lm1, "lm": lm1}
+        for p in pieces:
+            if p[0] == "i":
+                try:
+                    iw, ih = int(self.tk.call("image", "width", p[1])), int(self.tk.call("image", "height", p[1]))
+                except tk.TclError:
+                    continue
+                w = iw + 2 * p[4]
+                if row_["items"] and row_["x"] + w > right:
+                    rows.append(row_)
+                    row_ = {"items": [], "x": lm2, "lm": lm2}
+                row_["items"].append(["i", row_["x"], w, p[1], p[3], p[4], iw, ih, p[2], p[2] + 1, p[5]])
+                row_["x"] += w
+                continue
+            _k, s, col, st = p
+            spec = st["font"]
+            for m in re.finditer(r"\S+\s*|\s+", s):
+                tok, c0 = m.group(0), col + m.start()
+                w = self._mw(spec, tok)
+                core = tok.rstrip()
+                wc = self._mw(spec, core) if core != tok else w
+                if row_["items"] and core and row_["x"] + wc > right:     # retour a la ligne avant ce mot
+                    rows.append(row_)
+                    row_ = {"items": [], "x": lm2, "lm": lm2}
+                while core and row_["x"] + self._mw(spec, tok.rstrip()) > right and len(tok) > 1:
+                    # mot plus long que la ligne (chinois, coreen, lien...) : coupe lettre par lettre
+                    n = len(tok)
+                    while n > 1 and row_["x"] + self._mw(spec, tok[:n]) > right:
+                        n -= 1
+                    self._put(row_, tok[:n], c0, st)
+                    tok, c0 = tok[n:], c0 + n
+                    rows.append(row_)
+                    row_ = {"items": [], "x": lm2, "lm": lm2}
+                    core = tok.rstrip()
+                if tok:
+                    self._put(row_, tok, c0, st)
+        rows.append(row_)
+        # hauteur de chaque rangee : plus grande police (ou image) de la rangee
+        base = self._font(str(self.text.cget("font")))
+        y = self.SPACING1
+        for r in rows:
+            asc, desc, hmax = base[1], base[2], 0
+            for it in r["items"]:
+                if it[0] == "t":
+                    f = self._font(it[4]["font"])
+                    asc, desc = max(asc, f[1]), max(desc, f[2])
+                elif it[4] == "baseline":
+                    asc = max(asc, it[7])
+                else:
+                    hmax = max(hmax, it[7])
+            r["y"], r["asc"], r["h"] = y, asc, max(asc + desc, hmax)
+            y += r["h"]
+        return {"rows": rows, "h": y, "lmc": lmc, "nlbg": nl_style["bg"] if nl_style else "",
+                "end": len(self.text.get("%d.0" % L, "%d.end" % L))}
+
+    def _put(self, row, tok, c0, st):
+        w = self._mw(st["font"], tok)
+        items = row["items"]
+        last = items[-1] if items else None
+        if last and last[0] == "t" and last[4]["key"] == st["key"] and last[3] + len(last[5]) == c0 \
+                and abs(last[1] + last[2] - row["x"]) < 1:
+            last[5] += tok                       # meme style, a la suite : un seul morceau
+            last[2] += w
+        else:
+            items.append(["t", row["x"], w, c0, st, tok])
+        row["x"] += w
+
+    def _ensure(self, upto=None):
+        """Met en page les lignes qui ne le sont pas encore et recalcule leurs positions."""
+        if self.W <= 1:
+            return False
+        n = self.nlines()
+        width = self.W - 2 * self.PADX
+        ys, y = [], self.PADY
+        for L in range(1, n + 1):
+            lay = self.lay.get(L)
+            if lay is None:
+                lay = self.lay[L] = self._layout(L, width)
+            ys.append(y)
+            y += lay["h"]
+        self.ys, self.total = ys, y + self.PADY
+        return True
+
+    # ---- appele par l'application -------------------------------------------
+    def changed(self, from_line, follow):
+        """Nouveau message : refait la mise en page a partir de from_line, descend si on etait en bas."""
+        for L in [k for k in self.lay if k >= from_line]:
+            del self.lay[L]
+        self._order = None
+        if follow:
+            self._follow = True
+        self._guard(self._refresh)
+
+    def invalidate(self, shift=0, to_end=False):
+        """Tout est a refaire (couleurs, taille du texte, Effacer, lignes anciennes retirees)."""
+        keep = self.at_bottom()
+        self.lay.clear()
+        self._styles.clear()
+        self._order = None
+        self.top = max(0, self.top - shift)
+        self.sel = None
+        if to_end or keep:
+            self._follow = True
+        self._guard(self._refresh)
+
+    def restyle(self):
+        self.invalidate()
+
+    def height_of(self, a, b):
+        """Hauteur (pixels) des lignes a .. b-1 (avant de les retirer du haut)."""
+        if not self.ys:
+            return 0
+        a, b = max(1, a), min(len(self.ys), b)
+        if b <= a:
+            return 0
+        end = self.ys[b - 1] if b - 1 < len(self.ys) else self.total
+        return end - self.ys[a - 1]
+
+    def at_bottom(self):
+        if self._follow:
+            return True
+        return self.top + self.H >= self.total - 2
+
+    def see_end(self):
+        self._follow = True
+        self._guard(self._refresh)
+
+    def _refresh(self):
+        if not self._ensure():
+            return
+        if self._follow:
+            self.top = max(0, self.total - self.H)
+        self.top = max(0, min(self.top, max(0, self.total - self.H)))
+        self._draw()
+
+    # ---- defilement ------------------------------------------------------------
+    def yview(self, *args):
+        if not args:
+            if self.total <= 0:
+                return (0.0, 1.0)
+            return (self.top / float(self.total), min(1.0, (self.top + self.H) / float(self.total)))
+        if args[0] == "moveto":
+            self.set_top(float(args[1]) * self.total)
+        elif args[0] == "scroll":
+            n, what = int(args[1]), args[2]
+            step = self.H - self._unit() if what.startswith("page") else self._unit()
+            self.scroll_px(n * step)
+        return None
+
+    def set_top(self, y):
+        mx = max(0, self.total - self.H)
+        self.top = max(0, min(int(y), mx))
+        self._follow = self.top >= mx - 1
+        self._guard(self._draw)
+
+    def scroll_px(self, d):
+        self.set_top(self.top + d)
+
+    def _on_wheel(self, e):
+        steps = -e.delta / 120.0 if abs(e.delta) >= 120 else (-1 if e.delta > 0 else 1)
+        self.scroll_px(int(steps * 3 * self._unit()))
+
+    # ---- dessin --------------------------------------------------------------
+    def _on_configure(self, e):
+        w, h = e.width, e.height
+        if w <= 1 or h <= 1:
+            return
+        width_changed = w != self.W
+        keep_end = self.at_bottom()
+        self.W, self.H = w, h
+        if width_changed:
+            if not self.ys:
+                self.lay.clear()
+            else:
+                # pendant qu'on tire la fenetre : seulement les lignes visibles (rapide) ; tout le
+                # reste du tchat quand on a lache (remettre en page 1000 lignes prend ~0,1 s)
+                import bisect
+                i = max(0, bisect.bisect_right(self.ys, self.top) - 1)
+                j = bisect.bisect_right(self.ys, self.top + h + 200)
+                if keep_end:
+                    i, j = max(0, len(self.ys) - 80), len(self.ys)
+                for L in range(i + 1, j + 1):
+                    self.lay.pop(L, None)
+                if getattr(self, "_lay_job", None):
+                    self.after_cancel(self._lay_job)
+                self._lay_job = self.after(150, self._relayout_all)
+        if keep_end:
+            self._follow = True
+        self._guard(self._refresh)
+        # fond : tout de suite la premiere fois, sinon quand on a fini de tirer la fenetre
+        if self._bg_size is None:
+            self._guard(self._paint_bg)
+        else:
+            if self._bg_job:
+                self.after_cancel(self._bg_job)
+            self._bg_job = self.after(150, lambda: self._guard(self._paint_bg))
+
+    def _relayout_all(self):
+        self._lay_job = None
+        keep_end = self.at_bottom()
+        self.lay.clear()
+        if keep_end:
+            self._follow = True
+        self._guard(self._refresh)
+
+    def _paint_bg(self):
+        self._bg_job = None
+        W, H = self.W, self.H
+        if (W, H) == self._bg_size or W <= 1:
+            return
+        self._bg_size = (W, H)
+        self.delete("bg")
+        T = self.T
+        img = self._custom_bg(W, H)
+        if img is not None:                                      # image choisie par le joueur
+            self._bg_img = img
+            self.create_image(W // 2, H // 2, image=img, anchor="center", tags=("bg",))
+            self.tag_lower("bg")
+            return
+        self._bg_img = chat_bg_image(T, W, H, self.motif)         # degrades doux aux couleurs du theme
+        self.create_image(0, 0, image=self._bg_img, anchor="nw", tags=("bg",))
+        chat_scene(self, T, W, H, self.motif)
+        self.tag_lower("bg")
+
+    def _custom_bg(self, W, H):
+        """Image du joueur, preparee a la taille exacte du tchat (arrondie a 8 px), cadree et voilee aux
+        couleurs du theme. Preparation en arriere-plan (~1 s) : en attendant, l'image d'avant reste
+        affichee (ou le fond dessine la toute premiere fois). Les anciennes tailles sont effacees."""
+        cfg = self.app.cfg
+        src = cfg.get("chat_bg_file")
+        if not src or not os.path.exists(src):
+            return None
+        veil = int(cfg.get("chat_bg_veil", 60))
+        mode = cfg.get("chat_bg_mode", "remplir")
+        mode = mode if mode in BG_MODES else "remplir"
+        w8, h8 = -(-W // 8) * 8, -(-H // 8) * 8
+        prefix = "fond_%s_" % cfg.get("chat_bg_id", "0")
+        name = prefix + "%s_%d_%s_%dx%d.png" % (self.T["bg"][1:], veil, mode, w8, h8)
+        out = os.path.join(BG_DIR, name)
+        if os.path.exists(out):
+            try:
+                img = tk.PhotoImage(file=out)
+            except tk.TclError:
+                return None
+            self._last_custom = img
+            try:                                         # on ne garde que la taille actuelle
+                for f in os.listdir(BG_DIR):
+                    if f.startswith("fond_") and f != name and not f.endswith(".tmp"):
+                        os.remove(os.path.join(BG_DIR, f))
+            except OSError:
+                pass
+            return img
+        if getattr(self, "_bg_failed", None) == out:
+            return None
+        if getattr(self, "_bg_pending", None) != out:
+            self._bg_pending = out
+            res = {}
+
+            def run():
+                os.makedirs(BG_DIR, exist_ok=True)
+                res["ok"] = prepare_bg(src, out, w8, h8, self.T["bg"], veil, mode)
+            threading.Thread(target=run, daemon=True).start()
+
+            def check():
+                if "ok" not in res:
+                    self.after(250, check)
+                    return
+                if self._bg_pending == out:
+                    self._bg_pending = None
+                if res["ok"]:
+                    self._bg_size = None
+                    self._guard(self._paint_bg)
+                else:
+                    self._bg_failed = out
+                    try:
+                        self.app.out_result.config(text=_("Image de fond non lue : enregistre-la en PNG ou JPG."),
+                                                   fg=self.T["err"])
+                    except Exception:  # noqa
+                        pass
+            self.after(250, check)
+        return getattr(self, "_last_custom", None)          # en attendant : l'image d'avant
+
+    def _draw(self):
+        self.delete("txt")
+        if self.scrollcmd:
+            try:
+                self.scrollcmd(*self.yview())
+            except tk.TclError:
+                pass
+        if not self.ys:
+            return
+        import bisect
+        top, H, W = self.top, self.H, self.W
+        i = max(0, bisect.bisect_right(self.ys, top) - 1)
+        sel = self._sel_norm()
+        selc = _mix(self.T["accent"], self.T["bg"], 0.6)
+        n = len(self.ys)
+        while i < n and self.ys[i] < top + H:
+            L = i + 1
+            lay = self.lay.get(L)
+            if lay is None:
+                break
+            self._draw_line(L, lay, self.ys[i] - top, W, sel, selc)
+            i += 1
+        self.tag_raise("txt")
+
+    def _draw_line(self, L, lay, y0, W, sel, selc):
+        rows = lay["rows"]
+        for ri, r in enumerate(rows):
+            ry = y0 + r["y"]
+            rh = r["h"]
+            items = r["items"]
+            top_y = ry - self.SPACING1 if ri == 0 else ry      # comme le tk.Text : l'espace au-dessus compris
+            last_row = ri == len(rows) - 1
+            # fonds (bande des chuchotements, alertes), comme le tk.Text : le 1er morceau colore deborde
+            # sur la marge a gauche, le dernier d'une rangee coupee va jusqu'au bord droit, et la fin du
+            # message seulement si son retour a la ligne a le meme fond
+            for k, it in enumerate(items):
+                bgc = it[4]["bg"] if it[0] == "t" else it[10]["bg"]
+                if not bgc:
+                    continue
+                x1 = 0 if k == 0 else self.PADX + it[1]
+                x2 = W if (k == len(items) - 1 and not last_row) else self.PADX + it[1] + it[2]
+                self.create_rectangle(x1, top_y, x2, ry + rh, fill=bgc, width=0, tags=("txt",))
+            if lay["nlbg"] and last_row:
+                x1 = (self.PADX + items[-1][1] + items[-1][2]) if items else 0
+                self.create_rectangle(x1, top_y, W, ry + rh, fill=lay["nlbg"], width=0, tags=("txt",))
+            if lay["lmc"] and r["lm"] > 0:            # barre a gauche (chuchotements), sans trou entre les lignes
+                self.create_rectangle(self.PADX, top_y, self.PADX + r["lm"], ry + rh, fill=lay["lmc"], width=0,
+                                      tags=("txt",))
+            if sel:                                    # surlignage de la selection
+                for it in items:
+                    c0, c1 = (it[3], it[3] + len(it[5])) if it[0] == "t" else (it[8], it[9])
+                    a, b = self._sel_cols(L, sel, c0, c1)
+                    if a is None:
+                        continue
+                    if it[0] == "t":
+                        x1 = it[1] + self._mw(it[4]["font"], it[5][:a - c0])
+                        x2 = it[1] + self._mw(it[4]["font"], it[5][:b - c0])
+                    else:
+                        x1, x2 = it[1], it[1] + it[2]
+                    self.create_rectangle(self.PADX + x1, ry, self.PADX + x2, ry + rh, fill=selc, width=0,
+                                          tags=("txt",))
+            for it in items:
+                if it[0] == "t":
+                    st = it[4]
+                    f = self._ufont(st["font"]) if st["ul"] else self._font(st["font"])
+                    self.create_text(self.PADX + it[1], ry + r["asc"] - f[1], text=it[5], anchor="nw",
+                                     fill=st["fg"], font=f[0], tags=("txt",))
+                else:
+                    _k, x, w, img, al, px, iw, ih = it[:8]
+                    if al == "baseline":
+                        iy = ry + r["asc"] - ih
+                    else:
+                        iy = ry + (rh - ih) / 2.0
+                    self.create_image(self.PADX + x + px, iy, image=img, anchor="nw", tags=("txt",))
+
+    # ---- position -> index (clics, survol, selection) -------------------------
+    def index_at(self, x, y):
+        """Comme text.index("@x,y") : "ligne.colonne" du caractere sous la souris."""
+        r = self._guard(self._index_at, x, y)
+        return r if r else "1.0"
+
+    def _index_at(self, x, y):
+        if not self.ys:
+            self._ensure()
+        if not self.ys:
+            return "1.0"
+        import bisect
+        yy = y + self.top
+        i = max(0, min(len(self.ys) - 1, bisect.bisect_right(self.ys, yy) - 1))
+        L = i + 1
+        lay = self.lay.get(L) or self._layout(L, self.W - 2 * self.PADX)
+        rows = lay["rows"]
+        ly = yy - self.ys[i]
+        r = rows[-1]
+        for rr in rows:
+            if ly < rr["y"] + rr["h"]:
+                r = rr
+                break
+        xx = x - self.PADX
+        items = r["items"]
+        if not items:
+            return "%d.%d" % (L, lay["end"])
+        if xx < items[0][1]:
+            it = items[0]
+            return "%d.%d" % (L, it[3] if it[0] == "t" else it[8])
+        for it in items:
+            if xx < it[1] + it[2]:
+                if it[0] == "i":
+                    return "%d.%d" % (L, it[8])
+                s, spec = it[5], it[4]["font"]
+                for n in range(1, len(s) + 1):
+                    if it[1] + self._mw(spec, s[:n]) > xx:
+                        return "%d.%d" % (L, it[3] + n - 1)
+                return "%d.%d" % (L, it[3] + len(s) - 1)
+        it = items[-1]
+        if r is rows[-1]:
+            return "%d.%d" % (L, lay["end"])          # apres la fin : le retour a la ligne (comme le tk.Text)
+        return "%d.%d" % (L, (it[3] + len(it[5]) - 1) if it[0] == "t" else it[8])
+
+    # ---- selection + Ctrl+C ----------------------------------------------------
+    def _sel_norm(self):
+        if not self.sel:
+            return None
+        try:
+            a, b = self.text.index(self.sel[0]), self.text.index(self.sel[1])
+        except tk.TclError:
+            return None
+        if self.text.compare(a, ">", b):
+            a, b = b, a
+        if self.text.compare(a, "==", b):
+            return None
+        return (tuple(int(v) for v in a.split(".")), tuple(int(v) for v in b.split(".")))
+
+    @staticmethod
+    def _sel_cols(L, sel, c0, c1):
+        (la, ca), (lb, cb) = sel
+        if L < la or L > lb:
+            return None, None
+        a = c0 if L > la else max(c0, ca)
+        b = c1 if L < lb else min(c1, cb)
+        return (a, b) if a < b else (None, None)
+
+    def _on_press(self, e):
+        self._anchor = self.index_at(e.x, e.y)
+        self._press_xy = (e.x, e.y)
+        self._dragged = False
+        if self.sel:
+            self.sel = None
+            self._guard(self._draw)
+        self.app.on_click(e)
+
+    def _on_drag(self, e):
+        if not self._anchor:
+            return
+        if e.y < 0:                                    # on sort par le haut / le bas : ca defile
+            self.scroll_px(-self._unit())
+        elif e.y > self.H:
+            self.scroll_px(self._unit())
+        px, py = getattr(self, "_press_xy", (e.x, e.y))
+        if not self._dragged and abs(e.x - px) < 6 and abs(e.y - py) < 6:
+            return          # simple clic (la souris a bouge d'un pixel) : pas de selection, pas de clavier pris
+        cur = self.index_at(e.x, max(0, min(e.y, self.H - 1)))
+        if cur != self._anchor:
+            self._dragged = True
+            self.sel = (self._anchor, cur)
+            self._guard(self._draw)
+
+    def _on_release(self, e):
+        self._anchor = None
+        if self._dragged and self._sel_norm():
+            # texte selectionne : la fenetre prend le clavier, pour que Ctrl+C arrive bien ici
+            try:
+                self.app.take_keyboard()
+            except Exception:  # noqa
+                pass
+
+    def selected_text(self):
+        s = self._sel_norm()
+        if not s:
+            return ""
+        (la, ca), (lb, cb) = s
+        return self.text.get("%d.%d" % (la, ca), "%d.%d" % (lb, cb))   # avec le texte cache des pieces
+
+    def copy(self):
+        txt = self.selected_text()
+        if not txt:
+            return False
+        self.clipboard_clear()
+        self.clipboard_append(txt)
+        return True
+
+
 class FlatButton(tk.Label):
     """Bouton dessine par tkinter (une etiquette cliquable) au lieu d'un vrai bouton Windows.
     Depuis les coins arrondis, la fenetre est "en couches" (couleur transparente) : les vrais boutons
@@ -895,6 +2359,120 @@ _THEMES_198 = {
 for _k, _v in _THEMES_198.items():
     THEMES[_k] = dict(THEMES[_k], **_v)
 
+# 2.0.6 : couleur des chuchotements propre a chaque theme, bien differente du fond, des traductions et
+# des autres canaux (ex. Arcane : fond violet et traductions roses -> chuchotements turquoise)
+_WHISPER_COLOR = {
+    "Sombre": "#ff6fcf", "Alliance": "#ff6fcf", "Horde": "#c99bff", "Parchemin": "#ff7ac4",
+    "Ombre": "#ff6fcf", "Forge": "#d98bff", "Druide": "#ff7ad0", "Arcane": "#5ff0e0", "Sables": "#ff7ad0",
+    "Marais": "#ff7ad0", "Clair de lune": "#ff7ad0", "Aube dor\u00e9e": "#b0207a", "Givre": "#ff7ad0",
+}
+
+
+def _mix(c1, c2, a):
+    """Melange de deux couleurs "#rrggbb" (a = part de c1)."""
+    x = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+    y = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(round(p * a + q * (1 - a)) for p, q in zip(x, y))
+
+
+# 2.0.6 : themes d'apres les couleurs des skins de l'addon Polestar (Aurora, Beacon, Vellum, Waymark ;
+# github.com/fitzforge/polestar). Seules les couleurs sont reprises (aucun code ni image).
+def _ps_theme(bg, bar, alt, text, dim, muted, accent, on_accent, trans, name, border=None, border_w=1, **extra):
+    btn = alt if alt else _mix(text, bg, 0.07)
+    t = dict(_SOMBRE, bg=bg, fg=text, bar=bar, btn=btn, btn_act=_mix(text, btn, 0.12), btn_fg=dim,
+             accent=accent, accent_act=_mix("#ffffff", accent, 0.18), accent_fg=on_accent,
+             border=border or _mix(accent, bg, 0.45), border_w=border_w, icon=dim, status=muted, panel=bar,
+             entry=_mix(text, bar, 0.08), muted=muted, trans=trans, name=name, badge=muted,
+             scroll=_mix(text, bg, 0.14), scroll_act=_mix(text, bg, 0.24), emblem=None, label="")
+    t.update(extra)
+    return t
+
+
+_LIGHT_COLORS = dict(THEMES["Aube dor\u00e9e"]["colors"])
+_LIGHT_LINKS = dict(THEMES["Aube dor\u00e9e"]["links"])
+THEMES.update({
+    "Aurora": _ps_theme("#0d1127", "#05070f", "#151a37", "#f2f6ff", "#c3cce6", "#99a4c8", "#45f2c7", "#02130e",
+                        "#45f2c7", "#ffd977"),
+    "Beacon": _ps_theme("#000000", "#000000", "#1c1c1c", "#ffffff", "#e8e8e8", "#c9c9c9", "#ffd400", "#000000",
+                        "#7ff0ff", "#ffe14d", border="#808080", border_w=2),
+    "Vellum": _ps_theme("#efe5cf", "#d8c8a2", "#dccda8", "#2a1d12", "#4a3626", "#513f30", "#7b241a", "#f7efdc",
+                        "#0f5a5a", "#7a4a10", border="#5a3d22", border_w=2,
+                        me="#7b241a", err="#b0261f", ok="#2a6a1e", alert_bg="#e8d08a",
+                        colors=_LIGHT_COLORS, links=_LIGHT_LINKS),
+    "Waymark": _ps_theme("#1a150f", "#0f0c08", "#251e15", "#f5f0e5", "#d1c7b3", "#a59a83", "#e6ba66", "#15110c",
+                         "#9bd3c9", "#f0c070", border="#c9a66a", border_w=2),
+})
+# 2.0.6 : themes presque identiques retires (on en garde un par famille de couleurs). Un ancien choix
+# est remplace par le theme le plus proche.
+THEME_REPLACED = {"Givre": "Sombre", "Forge": "Horde", "Marais": "Druide", "Atlas": "Waymark",
+                  "Hairline": "Sombre", "Lanterns": "Waymark", "Lumen": "Sombre", "Sheen": "Sombre",
+                  "Umbra": "Ombre", "Aube dor\u00e9e": "Vellum", "Parchemin": "Waymark"}
+for _k in THEME_REPLACED:
+    THEMES.pop(_k, None)
+_WHISPER_COLOR.update({
+    "Atlas": "#ff7ad0", "Aurora": "#ff7ad0", "Beacon": "#ff6fcf", "Hairline": "#ff7ad0", "Lanterns": "#ff7aa8",
+    "Lumen": "#ff8ad8", "Sheen": "#ff8ad8", "Umbra": "#f08ad0", "Vellum": "#9a1f6e", "Waymark": "#ff8ad0",
+})
+
+for _k, _v in THEMES.items():
+    _v["whisper"] = _WHISPER_COLOR.get(_k, "#ff6fcf")
+    _v["whisper_bg"] = _mix(_v["whisper"], _v["bg"], 0.22)     # bande de fond : la meme teinte, tres attenuee
+
+
+# 2.0.6 : reglages pour daltoniens (onglet "Couleurs" des Reglages).
+# Palettes faites pour se distinguer malgre le daltonisme (d'apres la palette Okabe-Ito) : on joue sur
+# le bleu / le jaune / la clarte pour le rouge-vert, sur le rouge / le cyan pour le bleu-jaune.
+DALTON_PALETTES = {
+    "rg": {   # rouge-vert : deuteranopie, protanopie (le plus frequent)
+        "say": "#ffffff", "yell": "#ff6e40", "party": "#56b4e9", "raid": "#e69f00", "guild": "#f0e442",
+        "officer": "#c9be2a", "whisper": "#d68cff", "whisper_out": "#d68cff", "channel": "#b4b4b4",
+        "lfg": "#ffd3a0", "other": "#b4b4b4", "npc": "#fff3b0", "system": "#ffff66", "loot": "#8fd3ff",
+        "spent": "#ff6e40", "faction": "#9a9aff", "ping": "#56b4e9", "emote": "#e69f00", "temote": "#e69f00",
+        "trans": "#ffffff", "name": "#ffd060"},
+    "by": {   # bleu-jaune : tritanopie
+        "say": "#ffffff", "yell": "#ff4b4b", "party": "#30e0e0", "raid": "#ff9a80", "guild": "#5fe05f",
+        "officer": "#3fb03f", "whisper": "#ff6fcf", "whisper_out": "#ff6fcf", "channel": "#bcbcbc",
+        "lfg": "#ffa6c0", "other": "#bcbcbc", "npc": "#ffd6d6", "system": "#ff9a9a", "loot": "#5fe05f",
+        "spent": "#ff4b4b", "faction": "#d080ff", "ping": "#30e0e0", "emote": "#ff9a80", "temote": "#ff9a80",
+        "trans": "#ffffff", "name": "#ff9a80"},
+}
+# couleurs que l'on peut choisir soi-meme : (cle, nom FR, nom EN)
+COLOR_KEYS = [
+    ("say", "Dire", "Say"), ("yell", "Crier", "Yell"), ("party", "Groupe", "Party"), ("raid", "Raid", "Raid"),
+    ("guild", "Guilde", "Guild"), ("officer", "Officier", "Officer"), ("whisper", "Chuchotements", "Whispers"),
+    ("channel", "Canaux (G\u00e9n\u00e9ral, Commerce...)", "Channels (General, Trade...)"),
+    ("lfg", "Recherche de groupe", "Looking for group"), ("npc", "PNJ", "NPCs"),
+    ("system", "Messages syst\u00e8me", "System messages"), ("loot", "Butin et argent", "Loot and money"),
+    ("spent", "D\u00e9penses", "Spending"), ("faction", "R\u00e9putation", "Reputation"),
+    ("emote", "\u00c9motes", "Emotes"), ("trans", "Traductions", "Translations"), ("name", "Pseudos", "Names"),
+]
+
+
+def effective_colors(T, cfg):
+    """Couleurs du tchat : theme, puis palette pour daltoniens, puis couleurs choisies a la main.
+    Couleur perso = [#rrggbb, opacite 10-100] : l'opacite melange la couleur avec le fond du tchat."""
+    col = dict(T["colors"] or COLORS)
+    col["whisper"] = col["whisper_out"] = T.get("whisper", COLORS["whisper"])
+    col["trans"], col["name"] = T["trans"], T["name"]
+    pal = DALTON_PALETTES.get(str(cfg.get("color_mode", "normal")))
+    if pal:
+        light = bool(T["colors"])               # theme clair : palette assombrie pour rester lisible
+        col.update({k: (_mix(c, "#000000", 0.55) if light else c) for k, c in pal.items()})
+    for k, v in (cfg.get("custom_colors") or {}).items():
+        try:
+            c, a = (v[0], int(v[1])) if isinstance(v, (list, tuple)) else (v, 100)
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", c):
+                continue
+            c = _mix(c.lower(), T["bg"], max(10, min(100, a)) / 100.0)
+        except (TypeError, ValueError, IndexError):
+            continue
+        col[k] = c
+        if k == "whisper":
+            col["whisper_out"] = c
+        elif k == "emote":
+            col["temote"] = c
+    return col
+
 
 # Fenetre "?" : ce que font le traducteur et l'addon. "# " = titre, "- " = puce.
 HELP_TEXT = """# Comment ça marche
@@ -924,8 +2502,12 @@ HELP_TEXT = """# Comment ça marche
 - Dans les réglages de ChatFR en jeu (roue dentée), coche « Traducteur : PNJ », « messages système » et « butin et argent » pour voir aussi les PNJ, le système, la réputation (bleu), l'expérience, le butin, les ventes (vert) et les dépenses (rouge).
 - Tes chuchotements envoyés (« À Pseudo ») s'affichent toujours.
 # Fenêtre
-- Réglages : thème (13 au choix), opacité, taille du texte, canaux masqués, alertes sur ton pseudo ou des mots.
+- Réglages : thème (12 au choix), opacité, taille du texte, canaux masqués, alertes sur ton pseudo ou des mots.
+- Onglet « Couleurs (daltonisme) » : couleurs adaptées au daltonisme (rouge-vert ou bleu-jaune), et couleur de chaque canal au choix (roue des couleurs, luminosité, opacité).
 - Cadenas (en haut à droite) : verrouille la position et la taille de la fenêtre.
+- Mon image de fond : Réglages → Fenêtre → coche « Image de fond dans le tchat », puis « Mon image de fond » → Choisir… (JPG, PNG, BMP ou GIF ; un WebP doit d'abord être enregistré en PNG ou JPG). Règle le voile (lisibilité) et le cadrage (remplir, image entière, étirer), puis Enregistrer.
+- Mon logo (barre du haut) : même onglet, « Mon logo » → Choisir… Un PNG à fond transparent rend le mieux ; un fond uni (blanc…) est retiré tout seul. « Retirer » remet le fond dessiné ou l'emblème du thème.
+- Le traducteur ne fournit aucune image : tu choisis les tiennes, elles restent sur ton PC (dossier %APPDATA%\\WoW-Traducteur\\fond). Utilise des images que tu as le droit d'utiliser, sous ta responsabilité.
 - Se cache quand WoW n'est pas la fenêtre active et revient avec lui (option dans les Réglages).
 - Se ferme toute seule quand WoW se ferme. Un bouton apparaît quand une nouvelle version est disponible.
 - Bouton « Bug » : décris un problème, ajoute des captures si tu veux, et envoie-le par mail à wowtrad.support@proton.me (le mail part de ta propre boîte mail).
@@ -966,8 +2548,12 @@ HELP_TEXT_EN = """# How it works
 - In ChatFR's settings in game (gear icon), tick "Traducteur : PNJ", "messages système" and "butin et argent" to also see NPCs, system messages, reputation, experience, loot, sales and spending.
 - Your sent whispers ("To Name") are always shown.
 # Window
-- Settings: theme (13 to choose from), opacity, text size, hidden channels, alerts on your name or chosen words, interface language.
+- Settings: theme (12 to choose from), opacity, text size, hidden channels, alerts on your name or chosen words, interface language.
+- "Colors (color blindness)" tab: colors suited to color blindness (red-green or blue-yellow), and any color you like for each channel (color wheel, brightness, opacity).
 - Padlock (top right): locks the window position and size.
+- My background image: Settings → Window → tick "Background image in the chat", then "My background image" → Choose… (JPG, PNG, BMP or GIF; save a WebP as PNG or JPG first). Adjust the veil (readability) and the framing (fill, whole image, stretch), then Save.
+- My logo (top bar): same tab, "My logo" → Choose… A PNG with a transparent background works best; a plain background (white…) is removed automatically. "Remove" brings back the drawn background or the theme emblem.
+- The translator doesn't come with any image: you choose your own, they stay on your PC (%APPDATA%\\WoW-Traducteur\\fond folder). Use images you are allowed to use, at your own risk.
 - Hides when WoW is not the active window and comes back with it (option in Settings).
 - Closes by itself when WoW closes. A button appears when a new version is available.
 - "Bug" button: describe a problem, add screenshots if you like, and send it by email to wowtrad.support@proton.me (the email is sent from your own mailbox).
@@ -1229,6 +2815,8 @@ def load_config():
             cfg.update(json.load(f))
     except (OSError, ValueError):
         pass
+    if cfg.get("theme") in THEME_REPLACED:      # theme retire en 2.0.6 : le plus proche a la place
+        cfg["theme"] = THEME_REPLACED[cfg["theme"]]
     return cfg
 
 
@@ -1707,7 +3295,7 @@ LEX_PLACES = {
     'elwynn forest': "Forêt d'Elwynn", 'elwynn': "Forêt d'Elwynn", 'westfall': "Marche de l'Ouest",
     'duskwood': 'Bois de la Pénombre', 'redridge': 'Les Carmines', 'redridge mountains': 'Les Carmines',
     'stranglethorn': 'Strangleronce', 'stranglethorn vale': 'Vallée de Strangleronce',
-    'stv': 'Vallée de Strangleronce', 'barrens': 'Les Tarides', 'the barrens': 'Les Tarides',
+    'stv': 'Vallée de Strangleronce', 'sv': 'Vallée de Strangleronce', 'barrens': 'Les Tarides', 'the barrens': 'Les Tarides',
     'northern barrens': 'Tarides du nord', 'southern barrens': 'Tarides du sud', 'tanaris': 'Tanaris',
     'ungoro': "Un'Goro", "un'goro": "Un'Goro", "un'goro crater": "Cratère d'Un'Goro",
     'winterspring': "Berceau-de-l'Hiver", 'silithus': 'Silithus', 'felwood': 'Gangrebois',
@@ -1800,7 +3388,9 @@ LEX_ENCHANTS = {"fiery weapon": "Arme flamboyante", "fiery weapons": "Arme flamb
                 "speed boots": "Vitesse mineure (bottes)", "minor speed": "Vitesse mineure",
                 "boots - minor speed": "Vitesse mineure (bottes)", "boots: minor speed": "Vitesse mineure (bottes)"}
 # "dm me" / "dm pls" = message prive, pas les Mortemines.
-_PLACE_NOT_BEFORE = {"dm": r"(?!\s*(?:me|him|her|them|u|you|pls|plz)\b)"}
+_PLACE_NOT_BEFORE = {"dm": r"(?!\s*(?:me|him|her|them|u|you|pls|plz)\b)",
+                     # "sv hunter" = chasseur Survie, pas la Vallee de Strangleronce
+                     "sv": r"(?!\s*(?:hunters?|hunts?|spec|build|talents?)\b)"}
 
 
 LEX_PLACES_FOREIGN = {
@@ -1816,6 +3406,7 @@ LEX_PLACES_FOREIGN = {
     # fautes de frappe courantes (ici : jamais reprises dans les reponses vers l'anglais)
     'stackades': 'La Prison', 'stackade': 'La Prison', 'stokades': 'La Prison', 'stockdes': 'La Prison',
     'darna': 'Darnassus', 'darnas': 'Darnassus', 'darnasus': 'Darnassus',
+    'dranasus': 'Darnassus', 'darnassuss': 'Darnassus', 'darnasuss': 'Darnassus', 'iron forge': 'Forgefer',
 }
 LEX_PLACES_EN = dict(LEX_PLACES)        # cles anglaises seulement (pour la table francais -> anglais)
 LEX_PLACES.update(LEX_PLACES_FOREIGN)
@@ -2675,6 +4266,10 @@ def sure_english(text):
     # jargon de jeu anglais ("oom", "lfg", "wts"...) : compte comme de l'anglais
     # ("sorry oom" etait pris pour du neerlandais : "oom" = oncle -> "desole mon oncle")
     hits = sum(1 for w in words if w in EN_ONLY or w in EN_JARGON)
+    # "Lf Enchanter Cursader" (pris pour du portugais), "LF lockpicker" (allemand) : un message court qui
+    # commence par LF / LFG / WTS... et sans mot francais est une annonce en anglais
+    if words[0] in ("lf", "lfg", "lfm", "lfw", "wts", "wtb") and len(words) <= 6:
+        return True
     return hits >= 2 and hits * 3 >= len(words)
 
 
@@ -2725,6 +4320,9 @@ LEX_FULL = {
     "why": "pourquoi", "what": "quoi", "how": "comment", "how much": "combien",
     "yes": "oui", "yep": "ouais", "yeah": "ouais", "ya": "ouais", "yup": "ouais",
     "no": "non", "nope": "non", "nah": "non", "ok": "ok", "okay": "ok", "k": "ok", "kk": "ok",
+    "nei": "non",                           # "nei" seul = non (norvegien), pas "dans le" (italien)
+    "lf lockpick": "cherche un voleur pour crocheter", "lf lockpicker": "cherche un voleur pour crocheter",
+    "lf lockpicking": "cherche un voleur pour crocheter",
     "sure": "bien sûr", "maybe": "peut-être", "idk": "je ne sais pas", "dunno": "je ne sais pas",
     "ty": "merci", "thx": "merci", "thanks": "merci", "tyvm": "merci beaucoup",
     "thank you": "merci", "ty all": "merci à tous", "thanks all": "merci à tous",
@@ -2751,6 +4349,7 @@ LEX_FULL = {
     "brb": "je reviens", "afk": "absent (AFK)", "back": "de retour", "re": "re",   # dit aussi en francais : pas de traduction
     "un": "un",                             # seul, c'est du francais ("un" -> "ONU" par Google)
     "yo": "yo",                             # salut familier, dit pareil en francais : pas de "-> salut"
+    "plop": "plop",                         # salut rigolo, dit pareil en francais (Google : "ploc")
     "omw": "j'arrive", "otw": "j'arrive", "coming": "j'arrive", "wait": "attends", "sec": "une seconde",
     "1 sec": "une seconde", "1 min": "une minute", "ready": "prêt", "rdy": "prêt", "r": "prêt",
     "go": "on y va", "lets go": "allez, on y va", "let's go": "allez, on y va",
@@ -2817,6 +4416,12 @@ LEX_EXPAND = {
     "w8": "wait", "agy": "agility",   # "Agy Enchants" restait "Enchants Agy"
     "matts": "materials", "mattz": "materials",       # "My matts & fee" donnait "Mes tapis et mes frais"
     "thje": "the", "teh": "the",
+    # 2.0.6 (journal du 29/11 soir)
+    "wepon": "weapon", "weapn": "weapon",       # "Fiery Wepon" restait "Arme flamboyante Wepon"
+    "summs": "summons", "sums": "summons",      # "LF summs to SFK" donnait "recherche de sommes"
+    "tp": "teleport",                           # "LF mage TO TP in Tanaris" restait "TO TP"
+    "lvled": "leveled", "lvld": "leveled",      # "people lvled up" donnait "les gens se sont leves"
+    "agil": "agility",
 }
 EN_ONLY |= {"sorry", "sorri"}     # "sorry oom" : 2 mots anglais
 # Jargon de jeu anglais pour reconnaitre un message anglais ("sorry oom") : sans les mots qui existent
@@ -2827,6 +4432,72 @@ EN_JARGON = {k for k in LEX_EXPAND if re.fullmatch(r"[a-z]+", k) and k not in SU
 # Expressions entieres (regex, remplacement) appliquees avant les mots seuls : "LFM Hogger" ne doit pas
 # devenir "cherche plus de Hogger", ni "whisp for inv" "fouette pour inviter".
 LEX_PHRASES = [
+    # --- 2.0.6 (journal du 29/11 soir) ---
+    # "ill sing :D" en debut de message = I'll (Google : "je vais PAS chanter")
+    (r"^ill\s+(?=[a-z])", "I'll "),
+    # "SW/IF/Darnassus", "crusader @IF" : IF = Forgefer (Google laissait "IF")
+    (r"@\s*if\b", "in Ironforge"),
+    (r"(?<=/)if\b(?=\s*(?:/|$|[,.!?)]))|\bif(?=\s*/\s*(?:darn|sw|stormwind|org|uc|tb))", "Ironforge"),
+    # "15agil" = 15 agilite
+    (r"\b(\d+)\s*agil\b", r"\1 agility"),
+    # "LF rogue lockpicking 175" = un voleur avec 175 en crochetage (Google : "du crochetage voleur 175")
+    (r"\brogue\s+lock\s*pick(?:ing)?\s+(\d{2,3})\b", r"rogue with \1 lockpicking"),
+    # "any mages for darn port?" / "any mage port darnasus?" (Google : "existe-t-il un mages")
+    (r"\bany\s+mages?\s+(?:for\s+)?(?:a\s+)?(darn\w*|if|ironforge|sw|stormwind|org\w*)\s+port(?:al)?s?\b",
+     r"is there a mage for a portal to \1"),
+    (r"\bany\s+mages?\s+(?:for\s+)?port(?:al)?s?\s+(?:to\s+)?(darn\w*|if|ironforge|sw|stormwind|org\w*)\b",
+     r"is there a mage for a portal to \1"),
+    # "lf1 mate" = cherche 1 (Google : "compagnon lf1")
+    (r"\blf(\d)m?\b", r"looking for \1"),
+    # "damn" tout seul = zut (Google : "condamner")
+    (r"^\s*damn\s*([!.]*)\s*$", r"darn it\1"),
+    # "neck enchants" = enchantements de collier (Google : "du cou")
+    (r"\bneck\s+enchants?\b", "necklace enchants"),
+    # "WTS PORTAL" / "WTB Portal" : un portail de mage (Google laissait "PORTAL")
+    (r"\b(wts|wtb|selling|buying)\s+portals?\b", r"\1 mage portal"),
+    # --- 2.0.6 (journal du 29/11) ---
+    # "[Gants] for 30s" = au prix de 30s (Google : "pendant 30s")
+    (r"\bfor\s+(?=\d+\s*(?:g|s|c|gold|silver|copper)\b)", "for the price of "),
+    # "LF Enchant Crusade" = Croise (faute de frappe, Google : "Enchant Crusade")
+    (r"\b(enchant|ench)\s+crusade\b", r"\1 crusader"),
+    # "the sleepiong bag" = sac de couchage (Google : "sac endormi")
+    (r"\bsleep\w*\s*bags?\b", "sleeping bag"),
+    # --- 2.0.6 (journal du 28/11) ---
+    # "anyone for [Quete]" = quelqu'un pour (Google : "n'importe qui pour"), "any more for" = encore quelqu'un
+    (r"\bany\s*(?:one|1)\s+(?=for\b)", "someone "),
+    (r"\bany\s+more\s+(?=for\b)", "anyone else "),
+    # "LF Tailor 300" = couturier avec 300 en Couture (Google : "300 tailleurs")
+    (r"\b(tailor|leatherworker|blacksmith|enchanter|alchemist|engineer|lockpicker|rogue|lw|bs)s?\s+(\d{3})\b(?!\s*(?:g|gold|s|silver)\b)",
+     r"\1 with \2 skill"),
+    (r"\b(lf|lfm|need|any|wtb)\s+tailoring\b", r"\1 a tailor"),
+    # "LF BS Thorium spikes" : BS = forgeron (sans "LF" devant, "bs" peut vouloir dire "n'importe quoi")
+    (r"\b(lf|lfw|wtb|need|any)\s+bs\b", r"\1 blacksmith"),
+    # "where TF is" / "so stfu" / "lmk" / "sth" : abreviations laissees telles quelles par Google
+    (r"\b(where|what|who|why|how)\s+tf\b", r"\1 the hell"),
+    (r"\bstfu\b", "shut up"),
+    (r"\blmk\b", "let me know"),
+    (r"\bsth\b", "something"),
+    # "someone have a bed bag?" = sac de couchage (Google : "sac de lit")
+    (r"\bbed\s*bags?\b", "sleeping bag"),
+    # "morbant fell anyone?" = le boss Morbent Fel (Google : "quelqu'un est tombe morbant ?")
+    (r"\bmorb[ae]nt\s+fell?\b", "Morbent Fel"),
+    # "welcome to ST Vietnam" : ST = Strangleronce ici (Google : "Temple d'Atal'Hakkar Vietnam")
+    (r"\bst\s+vietnam\b", "STV Vietnam"),
+    # "WTS Warlock mount ID" = la sauvegarde d'instance pour la monture du demoniste (Google : "l'ID de montage")
+    (r"\bwarlock\s+mount\s+id\b", "instance lockout (ID) for the warlock epic mount quest"),
+    # "clearing molten core?" = faire le raid (Google : "effacer Coeur du Magma")
+    (r"\bclear(?:ing)?\s+(?=(?:mc|molten\s+core|bwl|zg|ony|onyxia|ubrs|lbrs|strat|stratholme|scholo|scholomance|dm|"
+     r"dire\s+maul|brd)\b)", "doing "),
+    # "Chest: +10 Sta" (liste d'enchantements) = torse (Google : "Coffre :")
+    (r"\bchest\s*:", "Torso:"),
+    # "7 agi boots, 9 agi bracer, 5 agi cloak" = bottes +7 agi (Google : "7 bottes agi", "5 capes agi")
+    (r"\b(\d{1,3})\s*(agi|agility|str|strength|sta|stam|stamina|int|intellect|spi|spirit|sp|def|defense|heal|healing)\s+"
+     r"(boots|bracers?|cloak|cape|gloves|hands|chest|shield|2h|1h|weapon|wep|neck)\b", r"\3 +\1 \2"),
+    # "LF lockpick" = cherche un voleur pour crocheter (Google : "je cherche un crochet")
+    (r"\b(lf|lfm|need|any)\s+lock\s*pick(?:er|ing)?\b", r"\1 a rogue to pick locks"),
+    # "LF enchanter Darnasus" = un enchanteur A Darnassus (et pas "pour mettre Darnassus")
+    (r"\b(lf|lfm|need|needs|any|wtb)\s+(?:an?\s+)?enchanter\s+(?=(?:darna\w*|sw|stormwind|if|ironforge|org|orgrimmar|"
+     r"uc|undercity|tb|thunder\s+bluff|booty\s+bay|bb|gadgetzan|shattrath|dalaran)\b)", r"\1 an enchanter in "),
     # "LF fiery enchanter" = enchanteur pour Arme flamboyante (Google : "le fougueux enchanteur")
     (r"\b(fi(?:er|re)y(?:\s+weap(?:on)?s?)?)\s+(enchanter|ench)\b", r"\2 for \1"),
     # "LFW portals, good water" = je propose portails (Google : "offrant mes portails de services")
@@ -2908,7 +4579,8 @@ LEX_PHRASES = [
     # "wtbuy port from IF to Darnassus" : "port" = portail de mage (Google : "port", comme un port maritime)
     (r"\b(port)(s?)\b(?=\s+(?:to|from|for|in|ir|if|sw|org|uc|tb|darn\w*|stormwind|ironforge|orgrimmar)\b)", r"portal\2"),
     # "[Casque] LFW your mats + fee" = je le fabrique avec tes composants (Google : "recherche travail vos materiaux")
-    (r"\blfw\s+(?:with\s+)?(?:your|ur|ya)\s+mats\b", "I craft it with your materials"),
+    # "craft" est un mot protege : Google laissait "I craft" en anglais -> "I make it" (je le fabrique)
+    (r"\blfw\s+(?:with\s+)?(?:your|ur|ya)\s+mats\b", "offering my services, I make it with your materials"),
     # "i'd rather vend this" = vendre au marchand (Google : "vendre", comme a l'hotel des ventes)
     (r"\bvend(?=\s+(?:this|that|it|them|those|these|all|everything|my|the|stuff|junk|greys?|grays?|shit)\b)",
      "sell to the merchant"),
@@ -3422,93 +5094,51 @@ class App:
         r = self.root
         T = self.T
         BAR = T["bar"]
-        bar = tk.Frame(r, bg=BAR)
+        # 2.0.6 : barre du haut moderne, dessinee sur un canevas (comme Polestar) : une image de fond
+        # aux couleurs du theme (aurore, etoiles ou rose des vents, dessinees par le programme), et
+        # les boutons poses DESSUS (plats, fond arrondi seulement au survol). Voir HeaderBar.
+        bar = HeaderBar(r, T, motif=THEME_MOTIF.get(self.cfg.get("theme", "Sombre"), "stars"))
         self._bar = bar
         bar.pack(fill="x")
-        if T["border_w"] > 1:       # liseré sous la barre, couleur du cadre
-            tk.Frame(r, bg=T["border"], height=1).pack(fill="x")
-        btn = dict(bg=T["btn"], fg=T["btn_fg"], relief="flat", bd=0, padx=8, pady=2, activebackground=T["btn_act"],
-                   activeforeground=T["btn_fg"], cursor="hand2", font=("Segoe UI", 9), highlightthickness=0)
-        drag = [bar]
-        if T["emblem"]:
+        tk.Frame(r, bg=_mix(T["accent"], BAR, 0.45), height=1).pack(fill="x")    # trait d'accent
+        logo = self._logo_image(BAR)                   # "Mon logo" (image du joueur), a la place de l'embleme
+        if logo is not None:
+            self._emblem_img = logo
+            bar.add_image(self._emblem_img)
+        elif T["emblem"]:
             self._emblem_img = tk.PhotoImage(data=base64.b64encode(emblem_png(T["emblem"], BAR)).decode("ascii"),
                                              format="png")
-            cv = tk.Label(bar, image=self._emblem_img, bg=BAR, bd=0, highlightthickness=0)
-            cv.pack(side="left", padx=(6, 2), pady=2)
-            drag.append(cv)
+            bar.add_image(self._emblem_img)
         if T["label"]:
-            lab = tk.Label(bar, text=T["label"], bg=BAR, fg=T["label_fg"], font=("Segoe UI", 9, "bold"))
-            lab.pack(side="left", padx=(2, 2))
-            drag.append(lab)
-        setb = FlatButton(bar, text=_("\u2699 R\u00e9glages"), command=self.open_settings, **btn)
-        setb.pack(side="left", padx=(6, 3), pady=4)
-        self._clear_btn = FlatButton(bar, text=_("Effacer"), command=self.clear, **btn)
-        self._clear_btn.pack(side="left", padx=3, pady=4)
-        helpb = FlatButton(bar, text="?", command=self.open_help, **dict(btn, padx=7))
-        helpb.pack(side="left", padx=3, pady=4)
-        bugb = FlatButton(bar, text=_("Bug"), command=self.open_bug, **btn)
-        bugb.pack(side="left", padx=3, pady=4)
-        self._add_hint(bugb, _("Signaler un bug (pr\u00e9pare un mail avec ta description et tes captures)."))
-        for b in (setb, self._clear_btn, helpb, bugb):  # boutons aux coins arrondis
-            self._round(b, 5, T["btn"], BAR)
+            bar.add_label(T["label"], T["label_fg"])
+        bar.add_button(_("⚙ Réglages"), self.open_settings)
+        self._clear_btn = bar.add_button(_("Effacer"), self.clear)
+        bar.add_button("?", self.open_help)
+        bar.add_button(_("Bug"), self.open_bug)
         # bouton cache, affiche seulement si une nouvelle version existe sur GitHub
-        self.update_btn = FlatButton(bar, text="", command=self.do_update,
-                                    **dict(btn, bg=T["accent"], fg=T["accent_fg"], activebackground=T["accent_act"]))
-        self._round(self.update_btn, 5, T["accent"], BAR)
-        closeb = FlatButton(bar, text="\u2715", command=self.on_close, bg=BAR, fg=T["icon"], relief="flat", bd=0,
-                           padx=10, pady=2, activebackground="#c0392b", activeforeground="white",
-                           cursor="hand2", font=("Segoe UI", 10), highlightthickness=0)
-        closeb.pack(side="right", padx=(0, 10), pady=4)   # a l'ecart du coin arrondi (il mordait sur la croix)
-        minb = FlatButton(bar, text="\u2014", command=self.minimize, bg=BAR, fg=T["icon"], relief="flat", bd=0,
-                         padx=10, pady=2, activebackground=T["btn_act"], activeforeground="white",
-                         cursor="hand2", font=("Segoe UI", 10), highlightthickness=0)
-        minb.pack(side="right", pady=4)
+        self.update_btn = bar.add_button("", self.do_update, kind="accent", visible=False)
+        bar.add_button("✕", self.on_close, side="right", kind="close", font=("Segoe UI", 10), pad=10)
+        minb = bar.add_button("—", self.minimize, side="right", font=("Segoe UI", 10), pad=10)
         self._minb = minb
         if getattr(self, "_rolled", None):              # theme change pendant que la fenetre est repliee
-            minb.config(text="\u25a1", font=("Segoe UI", 11))
+            minb.config(text="□", font=("Segoe UI", 11))
         # cadenas : dessine (pas d'emoji, mal affiche par tkinter sous Windows)
-        self.lock_cv = tk.Canvas(bar, width=22, height=22, bg=BAR, highlightthickness=0, bd=0, cursor="hand2")
-        self.lock_cv.pack(side="right", padx=(0, 2), pady=3)
-        self.lock_cv.bind("<Button-1>", lambda e: self.toggle_lock())
-        self.draw_lock()
+        self.lock_cv = bar.add_button("", self.toggle_lock, side="right", width=22, pad=0,
+                                      draw=lambda b: self.draw_lock())
         self._minimized = False
         r.bind("<Map>", self._on_map)
         r.bind_all("<Control-Shift-J>", lambda e: self.toggle_journal())   # cache : journal des traductions
         r.bind_all("<Control-Shift-j>", lambda e: self.toggle_journal())
-        # texte d'etat : raccourci quand la fenetre est etroite ("OK · 12 msg"), au lieu d'etre coupe au debut
-        stat = tk.Label(bar, text="", bg=BAR, fg=T["status"], anchor="e", font=("Segoe UI", 8), width=1)
-        stat.pack(side="right", fill="x", expand=True, padx=6)
-        self._stat_lbl = stat
-
-        def fit_status(*a):
-            try:
-                full = self.status.get()
-                room = stat.winfo_width() - 4
-                f = tkfont.Font(font=stat.cget("font"))
-                txt = full
-                if room > 20 and f.measure(txt) > room:
-                    m = re.search(r"OK\D*?(\d+)", full)
-                    txt = ("OK \u00b7 %s msg" % m.group(1)) if m else full
-                    while len(txt) > 2 and f.measure(txt + "\u2026") > room:
-                        txt = txt[:-1]
-                    if txt != full and not txt.endswith("msg"):
-                        txt = txt.rstrip() + "\u2026"
-                stat.config(text=txt)
-            except tk.TclError:
-                pass
+        # texte d'etat : raccourci quand la place manque ("OK · 12 msg"), au lieu d'etre coupe au debut
         if getattr(self, "_stat_trace", None):
             try:
                 self.status.trace_remove("write", self._stat_trace)
             except tk.TclError:
                 pass
-        self._stat_trace = self.status.trace_add("write", fit_status)
-        stat.bind("<Configure>", fit_status)
-        fit_status()
-        # glisser la barre pour deplacer la fenetre
-        for w in drag + [stat]:
-            w.bind("<ButtonPress-1>", self._drag_start)
-            w.bind("<B1-Motion>", self._drag_move)
-            w.bind("<ButtonRelease-1>", lambda e: self._save_geometry())
+        self._stat_trace = self.status.trace_add("write", lambda *a, hb=bar: hb.set_status(self.status.get()))
+        bar.set_status(self.status.get())
+        # glisser la barre (hors boutons) pour deplacer la fenetre
+        bar.on_drag(self._drag_start, self._drag_move, lambda e: self._save_geometry())
 
         mid = tk.Frame(r, bg=T["bg"])
         mid.pack(fill="both", expand=True, padx=8, pady=(2, 0))     # le tchat descend jusqu'a la barre
@@ -3525,19 +5155,44 @@ class App:
         style.map("Dark.Vertical.TScrollbar", background=[("active", T["scroll_act"])])
         style.layout("Dark.Vertical.TScrollbar", [("Vertical.Scrollbar.trough", {"sticky": "ns", "children": [
             ("Vertical.Scrollbar.thumb", {"expand": "1", "sticky": "nswe"})]})])
-        sb = ttk.Scrollbar(mid, command=self.text.yview, style="Dark.Vertical.TScrollbar")
-        self.text.configure(yscrollcommand=sb.set)
-        sb.pack(side="right", fill="y")
-        self.text.pack(side="left", fill="both", expand=True)
+        # projet "Fond" : tchat dessine sur un canevas avec une image de fond (le tk.Text reste, cache,
+        # il garde le texte et ses tags). Desactive ou en cas de probleme : l'ancien tk.Text, affiche.
+        self.chat = None
+        if self.cfg.get("chat_bg", True) and not getattr(self, "_chat_bg_failed", False):
+            try:
+                self.chat = ChatCanvas(mid, self)
+            except Exception:  # noqa
+                log_error("tchat avec image de fond (creation)")
+                self.chat = None
+        if self.chat is not None:
+            sb = ttk.Scrollbar(mid, command=self.chat.yview, style="Dark.Vertical.TScrollbar")
+            self.chat.scrollcmd = sb.set
+            sb.pack(side="right", fill="y")
+            self.chat.pack(side="left", fill="both", expand=True)
+            self.chat.bind("<Motion>", self.on_motion)
+            self.chat.bind("<Leave>", self.on_text_leave)
+            self.chat.bind("<Button-3>", self.on_right_click)
+        else:
+            sb = ttk.Scrollbar(mid, command=self.text.yview, style="Dark.Vertical.TScrollbar")
+            self.text.configure(yscrollcommand=sb.set)
+            sb.pack(side="right", fill="y")
+            self.text.pack(side="left", fill="both", expand=True)
+        if not getattr(self, "_copy_bound", False):     # Ctrl+C : copie la selection du tchat dessine
+            self._copy_bound = True
+            r.bind_all("<Control-c>", self._chat_copy, add="+")
+            r.bind_all("<Control-C>", self._chat_copy, add="+")
         for k, c in (T["colors"] or COLORS).items():
             self.text.tag_configure(k, foreground=c)
+        for k in ("whisper", "whisper_out"):           # couleur des chuchotements propre au theme
+            self.text.tag_configure(k, foreground=T.get("whisper", COLORS["whisper"]))
         # traduction en gras : c'est elle qu'on lit, elle doit ressortir plus que le message d'origine
         self.text.tag_configure("trans", foreground=T["trans"], lmargin1=18, lmargin2=18,
                                 font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
         self.text.bind("<Motion>", self.on_motion)          # survol des liens -> fiche de l'objet
         self.text.bind("<Leave>", self.on_text_leave)
         # chuchotements : bande de fond + mot "Chuchotement" en gras (visible meme sans distinguer le rose)
-        self.text.tag_configure("wbg", background="#f7dbef" if T["colors"] else "#43203f")
+        # style choisi dans les Reglages (barre a gauche / bande de fond / rien) : voir apply_whisper_style
+        self.apply_whisper_style()
         self.text.tag_configure("wlabel", font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
         self.text.tag_configure("alert", background=T["alert_bg"])
         self.text.tag_configure("badge", foreground=T["badge"])
@@ -3557,6 +5212,7 @@ class App:
         self.text.tag_bind("kofi", "<Enter>", lambda e: self.text.config(cursor="hand2"))
         self.text.tag_bind("kofi", "<Leave>", lambda e: self.text.config(cursor=""))
         self.text.tag_configure("news", foreground=T["name"], font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
+        self.apply_colors()                      # palette pour daltoniens / couleurs choisies a la main
         for i, (_w, _s, c) in enumerate(PING_ICONS):             # icones des pings, dans leur couleur
             self.text.tag_configure("ping_%d" % i, foreground=c)
         for code, c in (T["links"] or LINK_COLORS).items():     # en dernier : la couleur du lien prime
@@ -3733,7 +5389,12 @@ class App:
         # on ne descend tout seul que si la toute derniere ligne est visible : avant (98 % du texte),
         # avec un long historique, remonter de quelques messages comptait encore comme "en bas"
         # "end-2l" : debut du dernier message (la toute derniere ligne, vide, n'est pas toujours affichee)
-        at_end = t.yview()[1] >= 0.999 or t.dlineinfo("end-2l") is not None or t.dlineinfo("end-1c") is not None
+        chat = getattr(self, "chat", None)
+        if chat is not None:                     # tchat dessine : c'est lui qui sait si on etait en bas
+            at_end = chat.at_bottom()
+            first_changed = int(t.index("end-1c").split(".")[0])
+        else:
+            at_end = t.yview()[1] >= 0.999 or t.dlineinfo("end-2l") is not None or t.dlineinfo("end-1c") is not None
         t.configure(state="normal")
         # le retour a la ligne final d'un message est mis seulement quand le suivant arrive : sinon une
         # ligne vide restait toujours affichee entre le dernier message et la barre d'ecriture
@@ -3746,15 +5407,20 @@ class App:
             t.delete("end-2c", "end-1c")
             self._nl_pending = True
         t.configure(state="disabled")
-        if at_end:
+        if chat is not None:
+            chat.changed(first_changed, at_end)
+        elif at_end:
             t.see("end")
         n = int(t.index("end-1c").split(".")[0])
         if n > 1500:
+            cut = chat.height_of(1, 400) if chat is not None else 0
             t.configure(state="normal")
             t.delete("1.0", "400.0")
             t.configure(state="disabled")
             self.line_lang = {}
             self.line_chan = {}
+            if chat is not None:
+                chat.invalidate(shift=cut)
 
     def _show_lang(self):
         code = (self.out_lang.get() or "en").strip().lower()
@@ -3784,6 +5450,38 @@ class App:
             m.tk_popup(x, max(0, y))
         finally:
             m.grab_release()
+
+    def apply_colors(self):
+        """Couleurs des canaux, traductions et pseudos (onglet Couleurs des Reglages), tout de suite."""
+        col = effective_colors(self.T, self.cfg)
+        for k, c in col.items():
+            self.text.tag_configure(k, foreground=c)
+        self.apply_whisper_style()
+        if getattr(self, "chat", None) is not None:
+            self.chat.restyle()
+
+    def apply_whisper_style(self):
+        """Chuchotements : fine barre rose a gauche, bande de fond ou rien (le mot "Chuchotement" en gras reste).
+        Les lignes ont toujours les 3 marques (wbg, wbar, wpad) : changer le reglage refait aussi les anciennes."""
+        T = self.T
+        style = str(self.cfg.get("whisper_style", "barre"))
+        pink = effective_colors(T, self.cfg)["whisper"]
+        band = _mix(pink, T["bg"], 0.22)         # bande de fond : la meme teinte, tres attenuee
+        t = self.text
+        t.tag_configure("wbg", background=(band if style == "bande" else ""))
+        try:
+            if style == "barre":
+                t.tag_configure("wbar", lmargin1=4, lmargin2=4, lmargincolor=pink)
+            else:
+                t.tag_configure("wbar", lmargin1="", lmargin2="", lmargincolor="")
+        except tk.TclError:                      # Tk trop ancien (pas de lmargincolor) : bande de fond
+            t.tag_configure("wbg", background=band)
+            style = "bande"
+        # petit espace devant "->" : la traduction reste decalee comme les autres (la barre remplace le retrait)
+        t.tag_configure("wpad", elide=(style != "barre"))
+        t.tag_raise("wbar")                      # la marge de la barre passe avant le retrait des traductions
+        if getattr(self, "chat", None) is not None:
+            self.chat.restyle()                  # les anciens chuchotements sont redessines
 
     def apply_theme(self, name):
         """Change de theme tout de suite : reconstruit la fenetre en gardant le tchat affiche."""
@@ -3817,11 +5515,16 @@ class App:
                 self._insert_with_coins(val, tuple(tags))
         self.text.configure(state="disabled")
         self.text.see("end")
+        if self.chat is not None:
+            self.chat.invalidate(to_end=True)
         self.out_lang.set(out_lang)
         self.out_result._text = out_msg                 # garde le message sans rouvrir de bulle
         if upd:
             self.update_btn.config(text=upd)
             self.update_btn.pack(side="left", padx=3, pady=4, after=self._clear_btn)
+        # cache-bande refait aux couleurs du theme, quelle que soit la raison de la reconstruction
+        # (logo arrive en arriere-plan, retour a l'ancien tchat...) : avant, il disparaissait
+        self.root.after_idle(self._update_cover)
 
     def clear(self):
         self.text.configure(state="normal")
@@ -3830,6 +5533,135 @@ class App:
         self.line_lang = {}
         self.line_chan = {}
         self._nl_pending = False
+        if getattr(self, "chat", None) is not None:
+            self.chat.top = 0
+            self.chat.invalidate(to_end=True)
+
+    LOGO_PX = 22
+
+    LOGO_RAW = 88                                   # le detourage se fait en grand (4x), puis reduit
+
+    def _logo_image(self, bar_color):
+        """Mon logo : l'image du joueur reduite a la taille de la barre (22 px). Son fond (parties
+        transparentes d'un PNG, ou bord d'une seule couleur, ex. blanc) est retire et remplace par la
+        couleur de la barre. Etape lente (outil d'images) en arriere-plan ; detourage rapide ici."""
+        src = self.cfg.get("chat_logo_file")
+        if not src or not os.path.exists(src):
+            return None
+        lid = self.cfg.get("chat_logo_id", "0")
+        out = os.path.join(BG_DIR, "logo_%s_%s.png" % (lid, bar_color[1:]))
+        raw = os.path.join(BG_DIR, "logo_%s_raw.png" % lid)
+        if not os.path.exists(out) and os.path.exists(raw):
+            try:
+                logo_cutout(raw, out, bar_color, self.LOGO_RAW, self.LOGO_PX)
+            except Exception:  # noqa
+                log_error("logo (detourage)")
+                return None
+        if not os.path.exists(out):
+            # jamais pendant la construction de la fenetre (le demarrage restait bloque) : preparation en
+            # arriere-plan, puis la fenetre est refaite avec le logo ; en attendant, l'embleme du theme
+            if getattr(self, "_logo_pending", None) != raw:
+                self._logo_pending = raw
+                res = {}
+
+                def run():
+                    os.makedirs(BG_DIR, exist_ok=True)
+                    # parties transparentes -> magenta (couleur reperee puis retiree au detourage)
+                    res["ok"] = prepare_bg(src, raw, self.LOGO_RAW, self.LOGO_RAW, "#ff00ff", 0, "entiere")
+
+                def check():
+                    if "ok" not in res:
+                        self.root.after(300, check)
+                        return
+                    if res["ok"] and self._logo_pending == raw:
+                        self.apply_theme(self.cfg.get("theme", "Sombre"))
+                threading.Thread(target=run, daemon=True).start()
+                self.root.after(300, check)
+            return None
+        try:
+            return tk.PhotoImage(file=out)
+        except tk.TclError:
+            return None
+
+    def set_custom_logo(self, path):
+        """Mon logo : copie l'image dans le dossier des reglages ; None : embleme normal du theme."""
+        try:
+            os.makedirs(BG_DIR, exist_ok=True)
+            for f in os.listdir(BG_DIR):
+                if f.startswith("logo_"):                  # ancien logo (source et versions preparees)
+                    try:
+                        os.remove(os.path.join(BG_DIR, f))
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+        for k in ("chat_logo_file", "chat_logo_name"):
+            self.cfg.pop(k, None)
+        if path:
+            try:
+                dst = os.path.join(BG_DIR, "logo_source" + os.path.splitext(path)[1].lower())
+                shutil.copyfile(path, dst)
+                self.cfg["chat_logo_file"], self.cfg["chat_logo_name"] = dst, os.path.basename(path)
+                self.cfg["chat_logo_id"] = str(int(time.time()))
+            except OSError:
+                log_error("logo (copie)")
+        save_config(self.cfg)
+
+    def set_custom_bg(self, path):
+        """Mon image de fond : copie l'image choisie dans le dossier des reglages (elle reste meme si
+        l'originale est deplacee) et efface les anciennes versions preparees. None : retour au fond dessine."""
+        try:
+            os.makedirs(BG_DIR, exist_ok=True)
+            for f in os.listdir(BG_DIR):
+                if f.startswith("fond_") or f.startswith("source."):
+                    try:
+                        os.remove(os.path.join(BG_DIR, f))
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+        for k in ("chat_bg_file", "chat_bg_name"):
+            self.cfg.pop(k, None)
+        if path:
+            try:
+                dst = os.path.join(BG_DIR, "source" + os.path.splitext(path)[1].lower())
+                shutil.copyfile(path, dst)
+                self.cfg["chat_bg_file"], self.cfg["chat_bg_name"] = dst, os.path.basename(path)
+                self.cfg["chat_bg_id"] = str(int(time.time()))
+            except OSError:
+                log_error("image de fond (copie)")
+        save_config(self.cfg)
+
+    def chat_failed(self):
+        """Le tchat dessine a eu un probleme (note dans erreurs.txt) : on repasse a l'ancien tk.Text,
+        sans rien perdre du tchat, jusqu'au prochain lancement."""
+        if getattr(self, "_chat_bg_failed", False):
+            return
+        self._chat_bg_failed = True
+        self.root.after_idle(lambda: self.apply_theme(self.cfg.get("theme", "Sombre")))
+
+    def _chat_copy(self, e=None):
+        """Ctrl+C : copie le texte selectionne dans le tchat dessine (sauf si la case Ecrire a sa selection)."""
+        chat = getattr(self, "chat", None)
+        if chat is None:
+            return None
+        w = e.widget if e is not None else None
+        try:
+            if isinstance(w, tk.Entry) and w.selection_present():
+                return None
+        except tk.TclError:
+            pass
+        if chat.copy():
+            self.out_result.config(text=_("Texte du tchat copi\u00e9."), fg=self.T["muted"])
+            return "break"
+        return None
+
+    def _idx(self, event):
+        """Index du caractere sous la souris (tchat dessine ou ancien tk.Text)."""
+        chat = getattr(self, "chat", None)
+        if chat is not None and event.widget is chat:
+            return chat.index_at(event.x, event.y)
+        return self.text.index("@%d,%d" % (event.x, event.y))
 
     def save_tips(self):
         self._tips_dirty = False
@@ -4035,9 +5867,15 @@ class App:
 
     def on_motion(self, event):
         """Survol d'un lien : la fiche s'affiche apres un court instant, comme dans WoW."""
-        idx = self.text.index("@%d,%d" % (event.x, event.y))
+        idx = self._idx(event)
         link, name = self.link_at(idx)
         tags = self.text.tag_names(idx)
+        chat = getattr(self, "chat", None)
+        if chat is not None:                     # main au survol des liens (le canevas n'a pas de tag_bind)
+            hand = "kofi" in tags or any(g.startswith("link_") and g != "link_o" for g in tags) or bool(name)
+            want = "hand2" if hand else ""
+            if str(chat.cget("cursor")) != want:
+                chat.config(cursor=want)
         wtag = "name" if "name" in tags else ("link_o" if "link_o" in tags else None)
         if not name and wtag and self.cfg.get("player_card", False):
             # pseudo (auteur, ou [Pseudo] dans "vient de se connecter") : sa fiche, si l'option est cochee
@@ -4080,7 +5918,10 @@ class App:
             self.close_tip()
 
     def on_click(self, event):
-        idx = self.text.index("@%d,%d" % (event.x, event.y))
+        idx = self._idx(event)
+        if getattr(self, "chat", None) is not None and "kofi" in self.text.tag_names(idx):
+            webbrowser.open(KOFI_URL)                    # lien Ko-fi du message d'accueil
+            return
         link, name = self.link_at(idx)
         if link:                                         # clic sur un objet / une quete : sa fiche
             if name:
@@ -4110,7 +5951,7 @@ class App:
 
     def on_right_click(self, event):
         """Clic droit sur un pseudo : chuchotement (/w Nom), quel que soit le canal du message."""
-        idx = self.text.index("@%d,%d" % (event.x, event.y))
+        idx = self._idx(event)
         if "name" in self.text.tag_names(idx):
             rng = self.text.tag_prevrange("name", idx + "+1c")
             who = self.text.get(*rng).strip() if rng else ""
@@ -4596,6 +6437,297 @@ class App:
         except tk.TclError:
             pass
 
+    def _slider(self, parent, var, lo, hi, length, command=None):
+        """Curseur moderne : barre fine arrondie (partie remplie a la couleur d'accent) + pastille ronde."""
+        T = self.T
+        P = parent.cget("bg")
+        H, K = 20, 14                                # hauteur, diametre de la pastille
+        cv = tk.Canvas(parent, width=length, height=H, bg=P, highlightthickness=0, cursor="hand2")
+
+        def draw(*a):
+            cv.delete("all")
+            try:
+                f = (float(var.get()) - lo) / float(hi - lo)
+            except (tk.TclError, ValueError, ZeroDivisionError):
+                f = 0.0
+            f = max(0.0, min(1.0, f))
+            x0, x1, y = K / 2, length - K / 2, H / 2
+            x = x0 + f * (x1 - x0)
+            cv.create_line(x0, y, x1, y, fill=T["btn_act"], width=4, capstyle="round")
+            cv.create_line(x0, y, x, y, fill=T["accent"], width=4, capstyle="round")
+            cv.create_oval(x - K / 2, y - K / 2, x + K / 2, y + K / 2, fill="#ffffff", outline=T["accent"], width=2)
+
+        def move(e):
+            f = max(0.0, min(1.0, (e.x - K / 2) / float(length - K)))
+            var.set(lo + f * (hi - lo))
+            if command:
+                command()
+        cv.bind("<Button-1>", move)
+        cv.bind("<B1-Motion>", move)
+        var.trace_add("write", draw)
+        draw()
+        return cv
+
+    def _modern_menu(self, om):
+        """Menu deroulant plat : sans le petit bouton gris de Windows, avec une fleche a droite."""
+        T = self.T
+        img = getattr(self, "_arrow_img", None)
+        if img is None or getattr(self, "_arrow_fg", None) != T["fg"]:
+            img = tk.PhotoImage(width=9, height=5)
+            for yy in range(5):
+                img.put(T["fg"], to=(yy, yy, 9 - yy, yy + 1))
+            self._arrow_img, self._arrow_fg = img, T["fg"]
+        om.configure(indicatoron=0, image=img, compound="right", padx=10, pady=3, cursor="hand2",
+                     font=("Segoe UI", 10))
+
+    def _switch_row(self, parent, text, var):
+        """Interrupteur moderne (pastille qui glisse) + son texte ; clic sur l'un ou l'autre = bascule."""
+        T = self.T
+        P = parent.cget("bg")
+        fr = tk.Frame(parent, bg=P, cursor="hand2")
+        W, H = 34, 18
+        cv = tk.Canvas(fr, width=W, height=H, bg=P, highlightthickness=0, cursor="hand2")
+        cv.pack(side="left", padx=(0, 10), pady=3)
+        lb = tk.Label(fr, text=text, bg=P, fg=T["fg"], cursor="hand2", anchor="w", font=("Segoe UI", 10))
+        lb.pack(side="left")
+
+        def draw(*a):
+            cv.delete("all")
+            on = bool(var.get())
+            col = T["accent"] if on else T["btn_act"]
+            cv.create_oval(0, 0, H, H, fill=col, outline=col)
+            cv.create_oval(W - H, 0, W, H, fill=col, outline=col)
+            cv.create_rectangle(H / 2, 0, W - H / 2, H, fill=col, outline=col)
+            x = W - H + 2 if on else 2
+            cv.create_oval(x, 2, x + H - 4, H - 2, fill="#ffffff", outline="#ffffff")
+
+        def toggle(e=None):
+            var.set(not var.get())
+        for wdg in (fr, cv, lb):
+            wdg.bind("<Button-1>", toggle)
+        var.trace_add("write", draw)
+        draw()
+        return fr
+
+    def _build_colors_tab(self, page, win):
+        """Onglet Couleurs : palette pour daltoniens + couleur de chaque canal (roue des couleurs)."""
+        T = self.T
+        P = T["panel"]
+        tk.Label(page, text=_("Les couleurs changent tout de suite dans le tchat."), bg=P, fg=T["muted"]).grid(
+            row=0, column=0, columnspan=3, sticky="w", padx=6, pady=(4, 6))
+        modes = [("normal", _("Normales")), ("rg", _("Rouge-vert (deut\u00e9ranopie, protanopie)")),
+                 ("by", _("Bleu-jaune (tritanopie)"))]
+        mnames = {lab: k for k, lab in modes}
+        mv = tk.StringVar(value=dict(modes).get(str(self.cfg.get("color_mode", "normal")), modes[0][1]))
+        tk.Label(page, text=_("Couleurs pour daltoniens"), bg=P, fg=T["fg"]).grid(row=1, column=0, sticky="w",
+                                                                              padx=6, pady=3)
+        om = tk.OptionMenu(page, mv, *[lab for _k, lab in modes])
+        om.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
+                     relief="flat", highlightthickness=0, bd=0)
+        om["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
+        self._modern_menu(om)
+        om.grid(row=1, column=1, columnspan=2, sticky="w", padx=6)
+        self._round(om, 4, T["entry"], P)
+        tk.Label(page, text=_("Clique sur un rond pour choisir la couleur d'un canal :"), bg=P, fg=T["fg"]).grid(
+            row=3, column=0, columnspan=4, sticky="w", padx=6, pady=(10, 2))
+        rows = {}
+
+        def refresh():
+            col = effective_colors(self.T, self.cfg)
+            custom = self.cfg.get("custom_colors") or {}
+            for key, (cv, lab, rb) in rows.items():
+                c = col.get(key, T["fg"])
+                cv.itemconfig("dot", fill=c)
+                lab.config(fg=c)
+                if key in custom:
+                    rb.config(text="\u21ba", state="normal", cursor="hand2", bg=T["entry"])
+                else:                            # place gardee (sinon le nom bouge) mais bouton invisible
+                    rb.config(text="  ", state="disabled", cursor="", bg=P)
+
+        def changed():
+            save_config(self.cfg)
+            self.apply_colors()
+            refresh()
+
+        def on_mode(*a):
+            self.cfg["color_mode"] = mnames.get(mv.get(), "normal")
+            changed()
+        mv.trace_add("write", on_mode)
+
+        def pick(key, name):
+            cur = (self.cfg.get("custom_colors") or {}).get(key)
+            if isinstance(cur, (list, tuple)) and len(cur) == 2:
+                c0, a0 = cur[0], int(cur[1])
+            else:
+                c0, a0 = effective_colors(self.T, self.cfg).get(key, "#ffffff"), 100
+
+            def done(c, a):
+                cc = dict(self.cfg.get("custom_colors") or {})
+                cc[key] = [c, int(a)]
+                self.cfg["custom_colors"] = cc
+                changed()
+            self._color_picker(win, name, c0, a0, done)
+
+        def reset(key):
+            cc = dict(self.cfg.get("custom_colors") or {})
+            cc.pop(key, None)
+            self.cfg["custom_colors"] = cc
+            changed()
+        bg_chat = T["bg"]
+        for i, (key, fr_name, en_name) in enumerate(COLOR_KEYS):
+            name = en_name if UI == "en" else fr_name
+            half = (len(COLOR_KEYS) + 1) // 2        # 2 colonnes : la fenetre reste petite
+            r = 4 + i % half
+            line = tk.Frame(page, bg=P)          # rond + nom du canal + bouton "par defaut", colles
+            line.grid(row=r, column=(i // half) * 2, columnspan=2, sticky="w", padx=(10, 0), pady=1)
+            cv = tk.Canvas(line, width=22, height=22, bg=P, highlightthickness=0, cursor="hand2")
+            cv.create_oval(2, 2, 20, 20, fill=T["fg"], outline=T["muted"], width=1, tags="dot")
+            cv.pack(side="left", padx=(0, 6))
+            cv.bind("<Button-1>", lambda e, k=key, n=name: pick(k, n))
+            lab = tk.Label(line, text=name, bg=bg_chat, fg=T["fg"], font=("Segoe UI", 10, "bold"), padx=6,
+                           cursor="hand2", anchor="w", width=24)
+            lab.pack(side="left")
+            lab.bind("<Button-1>", lambda e, k=key, n=name: pick(k, n))
+            rb = tk.Button(line, text="\u21ba", command=lambda k=key: reset(k), bg=T["entry"],
+                           fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"], relief="flat",
+                           bd=0, highlightthickness=0, padx=6, cursor="hand2", font=("Segoe UI", 9))
+            rb.pack(side="left", padx=(4, 8))      # "remettre par defaut", visible seulement si change
+            rows[key] = (cv, lab, rb)
+
+        def reset_all():
+            self.cfg["custom_colors"] = {}
+            self.cfg["color_mode"] = "normal"
+            mv.set(modes[0][1])
+            changed()
+        ra = tk.Button(page, text=_("Tout remettre par d\u00e9faut"), command=reset_all, bg=T["entry"], fg=T["fg"],
+                       activebackground=T["btn_act"], activeforeground=T["fg"], relief="flat", bd=0,
+                       highlightthickness=0, padx=10, pady=4, cursor="hand2")
+        ra.grid(row=4 + (len(COLOR_KEYS) + 1) // 2, column=0, columnspan=4, sticky="w", padx=6, pady=(8, 8))
+        self._round(ra, 5, T["entry"], P)
+        refresh()
+
+    def _color_picker(self, parent, title, color, alpha, on_ok):
+        """Roue des couleurs : teinte et intensite dans le rond, barres de luminosite et d'opacite."""
+        T = self.T
+        P = T["panel"]
+        d = tk.Toplevel(parent)
+        d.title(title)
+        d.configure(bg=P)
+        d.attributes("-topmost", True)
+        d.transient(parent)
+        self._color_titlebar(d)
+        R = 100                                         # rayon de la roue
+        try:
+            r0, g0, b0 = (int(color[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+        except (ValueError, TypeError):
+            r0 = g0 = b0 = 1.0
+        h0, s0, v0 = colorsys.rgb_to_hsv(r0, g0, b0)
+        st = {"h": h0, "s": s0}
+        vv = tk.DoubleVar(value=round(v0 * 100))
+        av = tk.DoubleVar(value=max(10, min(100, int(alpha))))
+        hexv = tk.StringVar()
+        # image de la roue (luminosite maximale ; la barre "Luminosite" assombrit l'apercu)
+        img = tk.PhotoImage(width=2 * R + 1, height=2 * R + 1)
+        rows_px = []
+        for y in range(-R, R + 1):
+            line = []
+            for x in range(-R, R + 1):
+                dist = math.hypot(x, y)
+                if dist > R:
+                    line.append(P)
+                else:
+                    hh = (math.atan2(-y, x) / (2 * math.pi)) % 1.0
+                    rr, gg, bb = colorsys.hsv_to_rgb(hh, dist / R, 1.0)
+                    line.append("#%02x%02x%02x" % (int(rr * 255), int(gg * 255), int(bb * 255)))
+            rows_px.append("{" + " ".join(line) + "}")
+        img.put(" ".join(rows_px))
+        d._wheel_img = img                               # garder l'image en vie
+        cv = tk.Canvas(d, width=2 * R + 1, height=2 * R + 1, bg=P, highlightthickness=0, cursor="crosshair")
+        cv.create_image(0, 0, image=img, anchor="nw")
+        cv.create_oval(0, 0, 10, 10, outline="black", width=2, tags="mark")
+        cv.create_oval(0, 0, 10, 10, outline="white", width=1, tags="mark2")
+        cv.grid(row=0, column=0, rowspan=4, padx=10, pady=10)
+        prev = tk.Label(d, text=_("Exemple : (Groupe) Malya : salut !"), bg=T["bg"], fg=T["fg"],
+                        font=("Segoe UI", 11, "bold"), padx=10, pady=8, width=28)
+        prev.grid(row=0, column=1, columnspan=2, sticky="we", padx=(0, 10), pady=(10, 4))
+
+        def current():
+            rr, gg, bb = colorsys.hsv_to_rgb(st["h"], st["s"], float(vv.get()) / 100.0)
+            return "#%02x%02x%02x" % (round(rr * 255), round(gg * 255), round(bb * 255))
+
+        def update(*a, from_hex=False):
+            c = current()
+            prev.config(fg=_mix(c, T["bg"], float(av.get()) / 100.0))
+            if not from_hex:
+                hexv.set(c)
+            x = R + st["s"] * R * math.cos(st["h"] * 2 * math.pi)
+            y = R - st["s"] * R * math.sin(st["h"] * 2 * math.pi)
+            cv.coords("mark", x - 6, y - 6, x + 6, y + 6)
+            cv.coords("mark2", x - 5, y - 5, x + 5, y + 5)
+
+        def on_wheel(e):
+            x, y = e.x - R, R - e.y
+            dist = min(R, math.hypot(x, y))
+            st["h"] = (math.atan2(y, x) / (2 * math.pi)) % 1.0
+            st["s"] = dist / R
+            if float(vv.get()) < 15:                     # couleur tres sombre : on l'eclaircit pour la voir
+                vv.set(100)
+            update()
+        cv.bind("<Button-1>", on_wheel)
+        cv.bind("<B1-Motion>", on_wheel)
+
+        def bar(row, text, var, lo, hi):
+            tk.Label(d, text=text, bg=P, fg=T["fg"]).grid(row=row, column=1, sticky="w")
+            fr = tk.Frame(d, bg=P)
+            val = tk.Label(fr, bg=P, fg=T["fg"], width=5, anchor="w")
+
+            def show(*a):
+                val.config(text="%d %%" % round(float(var.get())))
+                update()
+            self._slider(fr, var, lo, hi, 160, show).pack(side="left")
+            val.pack(side="left", padx=(6, 0))
+            fr.grid(row=row, column=2, sticky="w", padx=(0, 10))
+            show()
+        bar(1, _("Luminosit\u00e9"), vv, 0, 100)
+        bar(2, _("Opacit\u00e9"), av, 10, 100)
+        tk.Label(d, text=_("Code couleur"), bg=P, fg=T["fg"]).grid(row=3, column=1, sticky="w")
+        he = tk.Entry(d, textvariable=hexv, width=10, bg=T["entry"], fg=T["fg"], insertbackground=T["fg"],
+                      relief="flat", highlightthickness=0)
+        he.grid(row=3, column=2, sticky="w", ipady=2)
+
+        def on_hex(*a):
+            c = hexv.get().strip()
+            if re.fullmatch(r"#?[0-9a-fA-F]{6}", c):
+                c = "#" + c.lstrip("#")
+                h, s_, v = colorsys.rgb_to_hsv(*(int(c[i:i + 2], 16) / 255.0 for i in (1, 3, 5)))
+                st["h"], st["s"] = h, s_
+                vv.set(round(v * 100))
+                update(from_hex=True)
+        he.bind("<Return>", on_hex)
+        he.bind("<FocusOut>", on_hex)
+        bf = tk.Frame(d, bg=P)
+        bf.grid(row=4, column=0, columnspan=3, pady=(0, 10))
+
+        def ok():
+            on_hex()
+            on_ok(current(), round(float(av.get())))
+            d.destroy()
+        for txt, cmd, acc in ((_("OK"), ok, True), (_("Annuler"), d.destroy, False)):
+            b = tk.Button(bf, text=txt, command=cmd, bg=T["accent"] if acc else T["entry"],
+                          fg=T["accent_fg"] if acc else T["fg"], activebackground=T["accent_act"] if acc else T["btn_act"],
+                          activeforeground=T["accent_fg"] if acc else T["fg"], relief="flat", bd=0,
+                          highlightthickness=0, padx=16, pady=4, cursor="hand2", font=("Segoe UI", 9, "bold"))
+            b.pack(side="left", padx=6)
+            self._round(b, 5, T["accent"] if acc else T["entry"], P)
+        update()
+        try:
+            d.update_idletasks()
+            px, py = parent.winfo_rootx(), parent.winfo_rooty()
+            d.geometry("+%d+%d" % (px + 40, py + 40))
+        except tk.TclError:
+            pass
+        d.grab_set()
+
     def open_settings(self):
         old = getattr(self, "_settings_win", None)
         if old is not None and old.winfo_exists():     # deja ouverte : on la ramene devant
@@ -4603,82 +6735,132 @@ class App:
             old.lift()
             old.focus_force()
             return
-        w = tk.Toplevel(self.root)
-        self._settings_win = w
-        w.title(_("Reglages"))
+        win = tk.Toplevel(self.root)
+        self._settings_win = win
+        win.title(_("Reglages"))
         T = self.T
         P = T["panel"]
-        w.configure(bg=P)
-        w.attributes("-topmost", True)
-        self._color_titlebar(w)
-        fields = [
-            (_("Source (pont ou log)"), "source", 8),
-            (_("Fichier de log (si source=log)"), "log_path", 52),
-            (_("Traduire vers (fr, en...)"), "target", 6),
-            (_("Ton pseudo (alerte)"), "my_name", 20),
-            (_("Mots surveilles (virgules)"), "keywords", 40),
-            (_("Canaux masques (virgules)"), "hidden", 40),
-        ]
+        win.configure(bg=P)
+        win.attributes("-topmost", True)
+        self._color_titlebar(win)
+        # 2.0.6 : reglages ranges par onglets (Traduction, Fenetre, Alertes, Couleurs, Avance)
+        # menu a gauche (fond un peu plus sombre) + titre de la rubrique au-dessus du contenu
+        SB = T["bar"]
+        tabbar = tk.Frame(win, bg=SB, padx=8, pady=12)
+        tabbar.grid(row=0, column=0, rowspan=3, sticky="nsw")
+        head = tk.Label(win, text="", bg=P, fg=T["fg"], font=("Segoe UI", 15, "bold"), anchor="w")
+        head.grid(row=0, column=1, sticky="we", padx=18, pady=(14, 8))
+        pages = {nm: tk.Frame(win, bg=P, padx=12) for nm in ("trad", "fen", "alert", "col", "adv")}
+        for page in pages.values():              # toutes dans la meme case : la fenetre ne change pas de taille
+            page.grid(row=1, column=1, sticky="nsew")
+        win.grid_columnconfigure(1, weight=1)
+        prow = {nm: 0 for nm in pages}
+
+        def nxt(nm):
+            """Ligne suivante dans l'onglet nm."""
+            prow[nm] += 1
+            return prow[nm] - 1
+        cpage = pages["col"]
+        tab_btns = {}
+
+        cur_tab = {"n": None}
+        tab_titles = {}
+
+        def paint(nm, hover=False):
+            """Rubrique du menu : choisie = fond clair + barre d'accent a gauche + texte gras."""
+            bar, ico, lab = tab_btns[nm]
+            on = nm == cur_tab["n"]
+            bgc = T["btn_act"] if on else (T["btn"] if hover else SB)
+            for wdg in (bar.master, ico, lab):
+                wdg.config(bg=bgc)
+            bar.config(bg=T["accent"] if on else bgc)
+            ico.config(fg=T["accent"] if on else T["muted"])
+            lab.config(fg=T["fg"] if (on or hover) else T["muted"],
+                       font=("Segoe UI", 10, "bold" if on else "normal"))
+
+        def show_tab(name):
+            cur_tab["n"] = name
+            pages[name].tkraise()
+            head.config(text=tab_titles[name])
+            for nm in pages:
+                paint(nm)
+        for nm, icon, lab in (("trad", "\u21c4", _("Traduction")), ("fen", "\u25a3", _("Fen\u00eatre")),
+                              ("alert", "\u266a", _("Alertes")), ("col", "\u25d0", _("Couleurs (daltonisme)")),
+                              ("adv", "\u2699", _("Avanc\u00e9"))):
+            tab_titles[nm] = lab
+            item = tk.Frame(tabbar, bg=SB, cursor="hand2")
+            item.pack(side="top", fill="x", pady=2)
+            bar = tk.Frame(item, bg=SB, width=3)
+            bar.pack(side="left", fill="y")
+            ico = tk.Label(item, text=icon, bg=SB, fg=T["muted"], font=("Segoe UI Symbol", 11), width=2)
+            ico.pack(side="left", padx=(8, 4), pady=7)
+            lb = tk.Label(item, text=lab, bg=SB, fg=T["muted"], font=("Segoe UI", 10), anchor="w", width=20)
+            lb.pack(side="left", padx=(0, 10))
+            tab_btns[nm] = (bar, ico, lb)
+            for wdg in (item, ico, lb):
+                wdg.bind("<Button-1>", lambda e, n=nm: show_tab(n))
+                wdg.bind("<Enter>", lambda e, n=nm: paint(n, True))
+                wdg.bind("<Leave>", lambda e, n=nm: paint(n))
+        self._build_colors_tab(cpage, win)
         vars_ = {}
-        for i, (lab, key, wd) in enumerate(fields):
-            tk.Label(w, text=lab, bg=P, fg=T["fg"]).grid(row=i, column=0, sticky="w", padx=6, pady=3)
+        bv = {}
+
+        def field(nm, lab, key, wd):
+            r = nxt(nm)
+            tk.Label(pages[nm], text=lab, bg=P, fg=T["fg"]).grid(row=r, column=0, sticky="w", padx=6, pady=3)
             v = tk.StringVar(value=str(self.cfg[key]))
             vars_[key] = v
-            ent = tk.Entry(w, textvariable=v, width=wd, bg=T["entry"], fg=T["fg"],
+            ent = tk.Entry(pages[nm], textvariable=v, width=wd, bg=T["entry"], fg=T["fg"],
                            insertbackground=T["fg"], relief="flat", highlightthickness=0)
-            ent.grid(row=i, column=1, sticky="w", padx=6, pady=2, ipady=2)
+            ent.grid(row=r, column=1, sticky="w", padx=6, pady=2, ipady=2)
             self._round(ent, 4, T["entry"], P)
-        bools = [(_("Son pour les alertes"), "sound"), (_("Toujours au premier plan"), "topmost"),
-                 (_("Afficher aussi les messages deja dans ta langue"), "show_french"),
-                 (_("Se fermer quand WoW se ferme"), "autoclose"),
-                 (_("Se cacher quand WoW n'est pas la fenetre active"), "follow_wow"),
-                 (_("Langue de reponse automatique (dernier message etranger)"), "reply_lang_auto"),
-                 (_("Se cacher quand un menu du jeu s'ouvre (menu du tchat, clic droit)"), "hide_on_menu"),
-                 (_("Mises a jour automatiques (au lancement)"), "auto_update"),
-                 (_("Bouton \u2713 ABC (correcteur d'orthographe, b\u00eata)"), "correcteur"),
-                 (_("Cacher la bande de cases color\u00e9es (essai)"), "cover_band"),
-                 (_("Info-bulles au survol des boutons"), "hints"),
-                 (_("Fiche du joueur au survol de son pseudo (classe, niveau)"), "player_card")]
-        bv = {}
-        row = len(fields)
-        for lab, key in bools:
+
+        def check(nm, lab, key):
             dflt = (UI == "fr") if key == "correcteur" else DEFAULTS.get(key, True)   # correcteur : coche d'office en francais seulement
             v = tk.BooleanVar(value=bool(self.cfg.get(key, dflt)))
             bv[key] = v
-            tk.Checkbutton(w, text=lab, variable=v, bg=P, fg=T["fg"], selectcolor=T["entry"],
-                           activebackground=P, activeforeground=T["fg"], highlightthickness=0).grid(
-                row=row, column=0, columnspan=2, sticky="w", padx=6)
-            row += 1
+            self._switch_row(pages[nm], lab, v).grid(row=nxt(nm), column=0, columnspan=2, sticky="we",
+                                                     padx=6, pady=2)
+
+        def label(nm, text):
+            r = nxt(nm)
+            tk.Label(pages[nm], text=text, bg=P, fg=T["fg"]).grid(row=r, column=0, sticky="w", padx=6, pady=3)
+            return r
+        # --- Traduction ---
+        field("trad", _("Traduire vers (fr, en...)"), "target", 6)
+        # --- Alertes ---
+        field("alert", _("Ton pseudo (alerte)"), "my_name", 20)
+        field("alert", _("Mots surveilles (virgules)"), "keywords", 40)
+        field("alert", _("Canaux masques (virgules)"), "hidden", 40)
+        check("alert", _("Son pour les alertes"), "sound")
+        # --- Avance ---
+        field("adv", _("Source (pont ou log)"), "source", 8)
+        field("adv", _("Fichier de log (si source=log)"), "log_path", 52)
+        check("adv", _("Mises a jour automatiques (au lancement)"), "auto_update")
+        check("adv", _("Cacher la bande de cases color\u00e9es (essai)"), "cover_band")
         # curseurs aux couleurs du theme (avant : gris de Windows)
         st = ttk.Style()
         st.configure("Theme.Horizontal.TScale", background=T["accent"], troughcolor=T["btn_act"],
                      bordercolor=P, lightcolor=T["accent"], darkcolor=T["accent"], gripcount=0)
         st.map("Theme.Horizontal.TScale", background=[("active", T["accent_act"])])
 
-        def slider(var, lo, hi, fmt, step):
+        def slider(var, lo, hi, fmt, step, parent):
             """Curseur aux couleurs du theme + sa valeur a droite (arrondie au pas)."""
-            fr = tk.Frame(w, bg=P)
+            fr = tk.Frame(parent, bg=P)
             val = tk.Label(fr, bg=P, fg=T["fg"], width=5, anchor="w")
 
             def show(*a):
                 x = round(float(var.get()) / step) * step
                 val.config(text=fmt % x)
-            sc = ttk.Scale(fr, from_=lo, to=hi, orient="horizontal", variable=var, length=200,
-                           style="Theme.Horizontal.TScale", command=show)
+            sc = self._slider(fr, var, lo, hi, 200, show)
             sc.pack(side="left", pady=4)
             val.pack(side="left", padx=(8, 0))
             show()
             return fr
-        av = tk.DoubleVar(value=float(self.cfg["alpha"]))
-        tk.Label(w, text=_("Opacite"), bg=P, fg=T["fg"]).grid(row=row, column=0, sticky="w", padx=6)
-        slider(av, 0.3, 1.0, "%.2f", 0.05).grid(row=row, column=1, sticky="w", padx=6)
-        row += 1
-        fv = tk.DoubleVar(value=int(self.cfg["font_size"]))
-        tk.Label(w, text=_("Taille du texte"), bg=P, fg=T["fg"]).grid(row=row, column=0, sticky="w", padx=6)
-        slider(fv, 8, 20, "%d", 1).grid(row=row, column=1, sticky="w", padx=6)
-        row += 1
+        # --- Fenetre ---
+        fw = pages["fen"]
         tv = tk.StringVar(value=str(self.cfg.get("theme", "Sombre")) if self.cfg.get("theme") in THEMES else "Sombre")
-        tk.Label(w, text=_("Theme"), bg=P, fg=T["fg"]).grid(row=row, column=0, sticky="w", padx=6, pady=3)
+        row = label("fen", _("Theme"))
         theme_names = {_(k): k for k in THEMES}
         tshow = tk.StringVar(value=_(tv.get()))
         tshow.trace_add("write", lambda *a: tv.set(theme_names.get(tshow.get(), tv.get())))
@@ -4692,35 +6874,115 @@ class App:
                 self.apply_theme(name)
                 self._update_cover()
                 try:
-                    w.lift()                      # la fenetre Reglages reste devant
+                    win.lift()                    # la fenetre Reglages reste devant
                 except tk.TclError:
                     pass
         tv.trace_add("write", theme_now)
-        om = tk.OptionMenu(w, tshow, *theme_names.keys())
+        om = tk.OptionMenu(fw, tshow, *theme_names.keys())
         om.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
                      relief="flat", highlightthickness=0, bd=0)
         om["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
+        self._modern_menu(om)
         om.grid(row=row, column=1, sticky="w", padx=6)
         self._round(om, 4, T["entry"], P)
-        row += 1
+        av = tk.DoubleVar(value=float(self.cfg["alpha"]))
+        row = label("fen", _("Opacite"))
+        slider(av, 0.3, 1.0, "%.2f", 0.05, fw).grid(row=row, column=1, sticky="w", padx=6)
+        fv = tk.DoubleVar(value=int(self.cfg["font_size"]))
+        row = label("fen", _("Taille du texte"))
+        slider(fv, 8, 20, "%d", 1, fw).grid(row=row, column=1, sticky="w", padx=6)
         # langue de l'interface
         uv = tk.StringVar(value="English" if UI == "en" else "Fran\u00e7ais")
-        tk.Label(w, text=_("Langue de l'interface"), bg=P, fg=T["fg"]).grid(row=row, column=0, sticky="w", padx=6, pady=3)
-        um = tk.OptionMenu(w, uv, "Fran\u00e7ais", "English")
+        row = label("fen", _("Langue de l'interface"))
+        um = tk.OptionMenu(fw, uv, "Fran\u00e7ais", "English")
         um.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
                      relief="flat", highlightthickness=0, bd=0)
         um["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
+        self._modern_menu(um)
         um.grid(row=row, column=1, sticky="w", padx=6)
         self._round(um, 4, T["entry"], P)
-        row += 1
+        check("fen", _("Toujours au premier plan"), "topmost")
+        check("fen", _("Se cacher quand WoW n'est pas la fenetre active"), "follow_wow")
+        check("fen", _("Se cacher quand un menu du jeu s'ouvre (menu du tchat, clic droit)"), "hide_on_menu")
+        check("fen", _("Se fermer quand WoW se ferme"), "autoclose")
+        check("fen", _("Info-bulles au survol des boutons"), "hints")
+        check("fen", _("Image de fond dans le tchat"), "chat_bg")
+        # "Mon image de fond" : une image de ton PC (rien n'est fourni avec le programme)
+        cimg = {"new": None, "remove": False}
+        row = label("fen", _("Mon image de fond"))
+        imf = tk.Frame(fw, bg=P)
+        imf.grid(row=row, column=1, sticky="w", padx=6)
+        cur_name = self.cfg.get("chat_bg_name") if self.cfg.get("chat_bg_file") else ""
+        im_lbl = tk.Label(imf, text=cur_name or _("aucune (fond dessin\u00e9)"), bg=P, fg=T["muted"])
+
+        def pick_img():
+            from tkinter import filedialog
+            f = filedialog.askopenfilename(parent=win, title=_("Mon image de fond"),
+                                           filetypes=[(_("Images"), "*.png *.jpg *.jpeg *.bmp *.gif *.webp"),
+                                                      (_("Tous les fichiers"), "*.*")])
+            if f:
+                cimg["new"], cimg["remove"] = f, False
+                im_lbl.config(text=os.path.basename(f))
+
+        def drop_img():
+            cimg["new"], cimg["remove"] = None, True
+            im_lbl.config(text=_("aucune (fond dessin\u00e9)"))
+        for txt, cmd in ((_("Choisir\u2026"), pick_img), (_("Retirer"), drop_img)):
+            b_ = tk.Button(imf, text=txt, command=cmd, bg=T["entry"], fg=T["fg"], activebackground=T["entry"],
+                           activeforeground=T["fg"], relief="flat", bd=0, highlightthickness=0, padx=8, pady=2,
+                           cursor="hand2")
+            b_.pack(side="left", padx=(0, 6))
+            self._round(b_, 4, T["entry"], P)
+        im_lbl.pack(side="left", padx=(4, 0))
+        clogo = {"new": None, "remove": False}
+        row = label("fen", _("Mon logo (barre du haut)"))
+        lgf = tk.Frame(fw, bg=P)
+        lgf.grid(row=row, column=1, sticky="w", padx=6)
+        lg_lbl = tk.Label(lgf, text=(self.cfg.get("chat_logo_name") if self.cfg.get("chat_logo_file") else "")
+                          or _("aucun (embl\u00e8me du th\u00e8me)"), bg=P, fg=T["muted"])
+
+        def pick_logo():
+            from tkinter import filedialog
+            f = filedialog.askopenfilename(parent=win, title=_("Mon logo (barre du haut)"),
+                                           filetypes=[(_("Images"), "*.png *.jpg *.jpeg *.bmp *.gif *.ico *.webp"),
+                                                      (_("Tous les fichiers"), "*.*")])
+            if f:
+                clogo["new"], clogo["remove"] = f, False
+                lg_lbl.config(text=os.path.basename(f))
+
+        def drop_logo():
+            clogo["new"], clogo["remove"] = None, True
+            lg_lbl.config(text=_("aucun (embl\u00e8me du th\u00e8me)"))
+        for txt, cmd in ((_("Choisir\u2026"), pick_logo), (_("Retirer"), drop_logo)):
+            b_ = tk.Button(lgf, text=txt, command=cmd, bg=T["entry"], fg=T["fg"], activebackground=T["entry"],
+                           activeforeground=T["fg"], relief="flat", bd=0, highlightthickness=0, padx=8, pady=2,
+                           cursor="hand2")
+            b_.pack(side="left", padx=(0, 6))
+            self._round(b_, 4, T["entry"], P)
+        lg_lbl.pack(side="left", padx=(4, 0))
+        vv = tk.DoubleVar(value=int(self.cfg.get("chat_bg_veil", 60)))
+        row = label("fen", _("Voile sur l'image (lisibilit\u00e9)"))
+        slider(vv, 30, 85, "%d %%", 5, fw).grid(row=row, column=1, sticky="w", padx=6)
+        bmodes = [("remplir", _("Remplir la fen\u00eatre (bords coup\u00e9s)")), ("entiere", _("Image enti\u00e8re")),
+                  ("etirer", _("\u00c9tirer \u00e0 la taille de la fen\u00eatre"))]
+        bm_lab = dict(bmodes)
+        bmv = tk.StringVar(value=bm_lab.get(self.cfg.get("chat_bg_mode", "remplir"), bmodes[0][1]))
+        row = label("fen", _("Cadrage de l'image"))
+        bmm = tk.OptionMenu(fw, bmv, *[lab for _k, lab in bmodes])
+        bmm.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
+                      relief="flat", highlightthickness=0, bd=0)
+        bmm["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
+        self._modern_menu(bmm)
+        bmm.grid(row=row, column=1, sticky="w", padx=6)
+        self._round(bmm, 4, T["entry"], P)
         # langues a ne pas traduire (ex. un joueur qui lit l'anglais) : liste a cocher
         names = LANG_NAMES[UI]
         quick, others = lang_lists()
         codes = [c for _n, c in quick + others if c != str(self.cfg.get("target", UI)).lower()]
         cur = {str(c).lower() for c in (self.cfg.get("no_translate") or [])}
         ntv = {c: tk.BooleanVar(value=c in cur) for c in codes}
-        tk.Label(w, text=_("Ne pas traduire"), bg=P, fg=T["fg"]).grid(row=row, column=0, sticky="w", padx=6, pady=3)
-        nb = tk.Menubutton(w, bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
+        row = label("trad", _("Ne pas traduire"))
+        nb = tk.Menubutton(pages["trad"], bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
                            relief="flat", highlightthickness=0, bd=0, padx=8, pady=2, anchor="w")
         nm = tk.Menu(nb, tearoff=0, bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"],
                      activeforeground=T["fg"], selectcolor=T["fg"])
@@ -4734,13 +6996,50 @@ class App:
         nt_label()
         nb.grid(row=row, column=1, sticky="w", padx=6)
         self._round(nb, 4, T["entry"], P)
-        row += 1
+        check("trad", _("Afficher aussi les messages deja dans ta langue"), "show_french")
+        check("trad", _("Langue de reponse automatique (dernier message etranger)"), "reply_lang_auto")
+        check("trad", _("Bouton \u2713 ABC (correcteur d'orthographe, b\u00eata)"), "correcteur")
+        check("trad", _("Fiche du joueur au survol de son pseudo (classe, niveau)"), "player_card")
+        # chuchotements (onglet Couleurs, ligne 2) : barre a gauche / bande de fond / rien -- tout de suite
+        wstyles = [("barre", _("Barre \u00e0 gauche")), ("bande", _("Bande de fond")),
+                   ("aucun", _("Rien (mot en gras seulement)"))]
+        wnames = {lab: k for k, lab in wstyles}
+        cur_ws = str(self.cfg.get("whisper_style", "barre"))
+        wsv = tk.StringVar(value=dict(wstyles).get(cur_ws, wstyles[0][1]))
+        tk.Label(cpage, text=_("Chuchotements"), bg=P, fg=T["fg"]).grid(row=2, column=0, sticky="w", padx=6, pady=3)
+
+        def ws_now(*a):
+            self.cfg["whisper_style"] = wnames.get(wsv.get(), "barre")
+            save_config(self.cfg)
+            self.apply_whisper_style()
+        wsv.trace_add("write", ws_now)
+        wm = tk.OptionMenu(cpage, wsv, *[lab for _k, lab in wstyles])
+        wm.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
+                     relief="flat", highlightthickness=0, bd=0)
+        wm["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
+        self._modern_menu(wm)
+        wm.grid(row=2, column=1, columnspan=2, sticky="w", padx=6)
+        self._round(wm, 4, T["entry"], P)
 
         def ok():
             global UI
             new_ui = "en" if uv.get() == "English" else "fr"
             ui_changed = new_ui != UI
             corr_changed = bool(bv["correcteur"].get()) != bool(self.cfg.get("correcteur", UI == "fr"))
+            # tchat avec image de fond active / desactive : la fenetre est refaite
+            corr_changed = corr_changed or bool(bv["chat_bg"].get()) != bool(self.cfg.get("chat_bg", True))
+            # mon image de fond : nouvelle, retiree ou voile change -> le tchat est refait
+            if clogo["new"] or clogo["remove"]:          # mon logo : la barre est refaite
+                self.set_custom_logo(clogo["new"])
+                corr_changed = True
+            veil = int(round(float(vv.get()) / 5.0) * 5)
+            bmode = next((k for k, lab in bmodes if lab == bmv.get()), "remplir")
+            if (cimg["new"] or cimg["remove"] or veil != int(self.cfg.get("chat_bg_veil", 60))
+                    or bmode != self.cfg.get("chat_bg_mode", "remplir")):
+                self.cfg["chat_bg_veil"], self.cfg["chat_bg_mode"] = veil, bmode
+                if cimg["new"] or cimg["remove"]:
+                    self.set_custom_bg(cimg["new"])
+                corr_changed = True
             for k, v in vars_.items():
                 self.cfg[k] = v.get().strip()
             for k, v in bv.items():
@@ -4759,13 +7058,15 @@ class App:
             self.text.tag_configure("myname", font=("Segoe UI", self.cfg["font_size"], "bold"))
             self.text.tag_configure("trans", font=("Segoe UI", self.cfg["font_size"], "bold"))
             self.text.tag_configure("wlabel", font=("Segoe UI", self.cfg["font_size"], "bold"))
+            if getattr(self, "chat", None) is not None:
+                self.chat.restyle()                      # taille du texte : tout est redessine
             self.apply_window_cfg()
             save_config(self.cfg)
             # langue automatique desactivee : on retire "(auto, d'apres ...)" reste affiche sous la case
             auto_txt = _("Langue de reponse : %s (auto, d'apres %s)").split("%s")[1]
             if not self.cfg.get("reply_lang_auto") and auto_txt in str(self.out_result.cget("text")):
                 self.out_result.config(text="")
-            w.destroy()
+            win.destroy()
             if new_theme:
                 self.apply_theme(self.cfg["theme"])
             self._update_cover()
@@ -4775,26 +7076,27 @@ class App:
                 place_lbl.config(text="")
             else:
                 place_lbl.config(text=_("Pas encore recu de ChatFR (1.9.4 ou plus) : reessaie dans 30 s."))
-        pb = tk.Button(w, text=_("Placer sur le tchat de WoW"), command=on_chat, bg=T["entry"], fg=T["fg"],
+        pb = tk.Button(fw, text=_("Placer sur le tchat de WoW"), command=on_chat, bg=T["entry"], fg=T["fg"],
                        activebackground=T["entry"], activeforeground=T["fg"], relief="flat", bd=0,
                        highlightthickness=0, padx=10, pady=4, cursor="hand2")
+        row = nxt("fen")
         pb.grid(row=row, column=0, sticky="w", padx=6, pady=(6, 0))
         self._round(pb, 5, T["entry"], P)
-        place_lbl = tk.Label(w, text="", bg=P, fg=T["muted"], wraplength=300, justify="left")
+        place_lbl = tk.Label(fw, text="", bg=P, fg=T["muted"], wraplength=300, justify="left")
         place_lbl.grid(row=row, column=1, sticky="w", padx=6, pady=(6, 0))
-        row += 1
-        sb_ = tk.Button(w, text=_("Enregistrer"), command=ok, bg=T["accent"], fg=T["accent_fg"],
+        sb_ = tk.Button(win, text=_("Enregistrer"), command=ok, bg=T["accent"], fg=T["accent_fg"],
                         activebackground=T["accent_act"], activeforeground=T["accent_fg"],
                         relief="flat", bd=0, highlightthickness=0, padx=16, pady=5, cursor="hand2",
                         font=("Segoe UI", 9, "bold"))
-        sb_.grid(row=row, column=0, columnspan=2, pady=10)
+        sb_.grid(row=2, column=1, sticky="e", padx=18, pady=14)
+        show_tab("trad")
         self._round(sb_, 5, T["accent"], P)
         # toujours au meme endroit : au milieu de l'ecran (avant : place choisie au hasard par Windows)
         try:
-            w.update_idletasks()
-            sw, sh = w.winfo_screenwidth(), w.winfo_screenheight()
-            ww, wh = w.winfo_reqwidth(), w.winfo_reqheight()
-            w.geometry("+%d+%d" % (max(0, (sw - ww) // 2), max(0, (sh - wh) // 2)))
+            win.update_idletasks()
+            sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
+            ww, wh = win.winfo_reqwidth(), win.winfo_reqheight()
+            win.geometry("+%d+%d" % (max(0, (sw - ww) // 2), max(0, (sh - wh) // 2)))
         except tk.TclError:
             pass
 
@@ -5123,7 +7425,8 @@ class App:
         elif has_links and not worth_translating(outside_links):
             pass                                   # seulement des liens ("[Quete] ?") : rien a traduire
         elif lex and lex.strip().lower() == judge.strip().lower():
-            lang = "fr"                            # "re" : mot deja compris en francais, rien a ajouter
+            lang = "?"                             # "ok", "re", "plop" : mot dit pareil partout, rien a
+                                                   # ajouter et pas de badge [FR] (c'etait peut-etre un Anglais)
         elif lex:
             trans, lang = lex, "en"           # lexique : pas d'appel a Google
         elif not mine and foreign_full(judge, cfg["target"]):
@@ -5418,6 +7721,8 @@ class App:
         parts.append(("\n", *marks))
         if trans and not same and trans.strip().lower() != text.strip().lower():
             tmarks = ("trans", "alert") if alert else ("trans",)
+            if kind in ("whisper", "whisper_out"):
+                parts.append(("\u2002\u2002", *tmarks, "wpad"))   # retrait quand la barre est affichee
             parts.append(("\u2192 ", *tmarks))
             codes = [c for _, c in spans if c and not c.startswith("cls_")]
             for seg, code in color_brackets(trans, codes):
@@ -5425,7 +7730,7 @@ class App:
                 parts.append((seg, *tmarks, "link_" + code) if code else (seg, *tmarks, "coins"))
             parts.append(("\n", *tmarks))
         if kind in ("whisper", "whisper_out"):
-            parts = [(p[0], *p[1:], "wbg") for p in parts]   # chuchotement : toute la ligne sur fond rose fonce
+            parts = [(p[0], *p[1:], "wbg", "wbar") for p in parts]   # chuchotement : barre ou fond (reglage)
         self.add(*parts)
         self.line_lang[start_line] = lang if not same else None
         self.line_chan[start_line] = chan
@@ -5850,8 +8155,9 @@ class App:
             self.root.after(100, lambda: self.set_noactivate(True))
 
     def draw_lock(self):
-        """Cadenas ferme (couleur d'accent) ou ouvert (gris)."""
-        cv, locked = self.lock_cv, bool(self.cfg.get("locked"))
+        """Cadenas ferme (couleur d'accent) ou ouvert (gris), dessine a la place de son bouton."""
+        btn, locked = self.lock_cv, bool(self.cfg.get("locked"))
+        cv = _Offset(btn.canvas, btn.x0, btn.y_mid - 11, btn.tag)
         cv.delete("all")
         col = self.T["label_fg"] if self.T["emblem"] else self.T["icon"]
         col = col if locked else self.T["status"]
@@ -5864,6 +8170,10 @@ class App:
             cv.create_arc(10, 1, 19, 12, start=0, extent=180, style="arc", outline=col, width=2)
             cv.create_line(18, 6, 18, 9, fill=col, width=2)
         cv.create_rectangle(11, 13, 12, 16, fill=self.T["bar"], outline=self.T["bar"])   # trou de serrure
+        # le cadenas (tag "_d") passe AU-DESSUS du fond de survol (tag du bouton) : avant, le fond
+        # arrondi etait remonte par-dessus et cachait le cadenas au survol
+        btn.canvas.tag_raise(btn.tag)
+        btn.canvas.tag_raise(btn.tag + "_d")
 
     def toggle_lock(self):
         self.cfg["locked"] = not self.cfg.get("locked")

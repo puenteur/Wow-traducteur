@@ -3,12 +3,14 @@
 ## Notes: Sends the chat to WoW Traducteur (external translator, any language).
 ## Notes-frFR: Annote le tchat avec des traductions FR (abreviations courantes) et active le log pour le traducteur externe.
 ## Author: Yohann
-## Version: 2.0.5
-## SavedVariables: ChatFRDB
+## Version: 2.0.6
+## SavedVariables: ChatFRDB, ChatFRJournal
 
 Dictionary.lua
 Vocabulary.lua
 Vocabulary2.lua
 Vocabulary3.lua
+Vocabulary4.lua
+FrToEn.lua
 Bridge.lua
 ChatFR.lua

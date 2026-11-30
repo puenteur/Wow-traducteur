@@ -11,7 +11,7 @@ L'addon **ChatFR** s'installe depuis CurseForge (mises à jour automatiques).
 ## En bref
 
 1. Python : si tu ne l'as pas, `Lancer le traducteur.bat` propose de l'installer tout seul (réponds **O**). Sinon, installe-le depuis python.org en cochant « Add python.exe to PATH ».
-2. Copie l'addon `ChatFR` dans le dossier `AddOns` de WoW Forever.
+2. Copie l'addon `ChatFR` dans le dossier `AddOns` de WoW Forever. Au premier lancement, ChatFR te demande comment traduire : choisis **« Avec WoW Traducteur »**.
 3. Mets le jeu en mode **Fenêtré** ou **Plein écran (fenêtré)**.
 4. Lance WoW, puis double-clique sur `Lancer le traducteur.bat`.
 5. Attends « Pont image : OK » dans la barre de statut : les messages arrivent traduits.
@@ -38,19 +38,25 @@ Le détail de chaque étape est plus bas.
 - Le traducteur n'envoie jamais rien au jeu lui-même : c'est toujours toi qui colles.
 
 **Remplacer le tchat du jeu (options)**
-- Avec les options de l'addon, tu vois aussi les PNJ, les messages système, la réputation (en bleu), l'expérience, le butin, les ventes au marchand (en vert) et tes dépenses (en rouge), ainsi que tes propres chuchotements envoyés.
+- Avec les options de l'addon (page « Messages envoyés »), tu vois aussi les PNJ, les messages système, la réputation (en bleu), l'expérience, les compétences, le butin, les ventes au marchand (en vert) et tes dépenses (en rouge), ainsi que tes propres chuchotements envoyés.
 
 **Fenêtre**
-- 13 thèmes (Sombre, Alliance, Horde, Parchemin, Givre, Arcane…), appliqués tout de suite.
+- 12 thèmes (Sombre, Alliance, Horde, Ombre, Druide, Arcane, Sables, Clair de lune, Aurora, Beacon, Vellum, Waymark), appliqués tout de suite, chacun avec son fond de tchat moderne dessiné par le programme (lueurs, reliefs, particules).
+- **Mon image de fond** et **Mon logo** : mets ta propre image dans le tchat ou dans la barre du haut (voir « Mon image de fond et mon logo » plus bas).
 - Cadenas pour verrouiller la position et la taille.
 - Se cache quand WoW n'est pas la fenêtre active (touche Windows, Alt+Tab, WoW réduit) et revient avec lui.
 - Se ferme toute seule quand WoW se ferme. Quand une nouvelle version sort, un bouton « Mettre à jour » la télécharge et l'installe en un clic (tes réglages sont gardés). L'addon ChatFR se met à jour avec CurseForge.
 - Alertes sur ton pseudo ou des mots choisis, filtre de canaux, opacité, taille du texte.
 
 **Addon ChatFR en jeu**
-- Fenêtre de traduction hors ligne dans le jeu (dictionnaire de plus de 6 000 mots), facultative.
+- Au premier lancement, une fenêtre de bienvenue te fait choisir :
+  - **ChatFR seul** : traduction mot à mot directement dans le jeu, sans Internet et sans rien à installer (dictionnaire de plus de 9 000 mots et expressions). La fenêtre ChatFR peut **remplacer le tchat de WoW**, avec un onglet **Combat** pour le journal de combat.
+  - **Avec WoW Traducteur** : ChatFR envoie le tchat au traducteur (bande de cases), qui traduit les phrases entières.
+- Changer de mode plus tard : réglages de ChatFR (« Changer ») ou `/cfr mode`.
+- **Traduire EN** : écris en français, ChatFR traduit en anglais (sans Internet) et met la phrase dans la case du tchat ; tu relis et tu appuies sur Entrée. Une case « Traduction » permet aussi de la copier.
+- Réglages modernes : thème (les mêmes 12 que le traducteur), taille du texte, couleur de chaque canal…
 - Bande de cases colorées en haut à gauche (ou dans un autre coin : `/cfr pont coin`), lue par le traducteur.
-- Annonce en jeu des nouvelles versions du traducteur.
+- Lien de téléchargement du traducteur toujours à portée de main : `/cfr trad`.
 
 ## Téléchargement
 
@@ -123,7 +129,8 @@ Le bouton **Réglages** de la fenêtre permet de :
 - **Être alerté** : renseigne « Ton pseudo » et des « Mots surveillés » (séparés par des virgules) ; la ligne est surlignée et un son est joué quand l'un d'eux apparaît.
 - **Ne voir que les messages étrangers** : décoche « Afficher aussi les messages déjà en français ».
 - Régler l'opacité et la taille du texte, garder la fenêtre au premier plan, couper le son, désactiver la fermeture automatique avec WoW.
-- Choisir un thème pour la fenêtre : Sombre, Alliance, Horde, Parchemin, Ombre, Forge, Druide, Arcane, Sables, Marais, Clair de lune, Aube dorée (clair) ou Givre (appliqué tout de suite).
+- Choisir un thème pour la fenêtre : Sombre, Alliance, Horde, Ombre, Druide, Arcane, Sables, Clair de lune, Aurora, Beacon, Vellum (clair) ou Waymark (appliqué tout de suite). Les anciens thèmes (Parchemin, Givre, Forge, Marais, Aube dorée…) sont remplacés tout seuls par le plus proche.
+- **Image de fond dans le tchat** (activé par défaut) : le tchat a un fond moderne propre à chaque thème. Décoche-la pour revenir à l'ancien affichage.
 - **Bouton ✓ ABC** (correcteur d'orthographe, **en bêta**) : corrige ta phrase en français et la copie **sans la traduire**, pour écrire à un joueur français. Il passe par le correcteur en ligne LanguageTool (sans compte). Relis le résultat avant d'envoyer.
 - **Cacher la bande de cases colorées (essai, décoché par défaut)** : pose un petit rectangle « ChatFR » par-dessus la bande. Le traducteur la lit toujours à travers. Il faut Windows 10 à jour ou Windows 11 : sinon, le rectangle est retiré tout seul.
 - **Info-bulles au survol des boutons** (activé par défaut) : une petite explication apparaît quand la souris reste sur un bouton. Les messages du traducteur (« Copié ! », erreurs…) s'affichent dans une petite bulle au-dessus de la barre d'écriture.
@@ -133,15 +140,26 @@ Dans la barre du haut, le **cadenas** verrouille la fenêtre : un clic et elle n
 
 Pour relire les nouveautés de chaque version, ouvre l'aide **« ? »** puis **« Nouveautés des versions »**.
 
+### Mon image de fond et mon logo
+
+Le traducteur ne fournit **aucune image** : tu choisis les tiennes, elles restent sur ton PC (dans `%APPDATA%\WoW-Traducteur\fond`). Utilise des images que tu as le droit d'utiliser.
+
+- **Mon image de fond** : Réglages → Fenêtre → coche « Image de fond dans le tchat », puis « Mon image de fond » → **Choisir…** (JPG, PNG, BMP ou GIF ; un WebP doit d'abord être enregistré en PNG ou JPG). Règle le **voile** (pour que le texte reste lisible) et le **cadrage** (remplir la fenêtre, image entière ou étirée), puis Enregistrer.
+- **Mon logo** (barre du haut) : même onglet, « Mon logo » → **Choisir…** Un PNG à fond transparent rend le mieux ; un fond uni (blanc…) est retiré tout seul.
+- **Retirer** remet le fond dessiné ou l'emblème du thème.
+
+La marche à suivre est aussi dans l'aide **« ? »** du traducteur, en français et en anglais.
+
 Pour **répondre à un joueur**, clique sur son pseudo dans la fenêtre : ta réponse part dans le canal de son message (« Guilde (FR) → » copie `/g ta réponse`, « Commerce (FR) → » copie `/2 ta réponse`…). Pour lui **chuchoter**, fais un **clic droit** sur son pseudo : « À Pseudo (FR) → » copie `/w Pseudo ta réponse`. La croix à côté revient à une réponse normale. Pour un ami Battle.net, la touche **R** de WoW reste plus fiable.
 
 ### Options de l'addon pour le traducteur
 
-Dans les réglages de ChatFR en jeu (clic sur l'icône ChatFR de la minicarte), trois cases décochées par défaut ajoutent d'autres messages dans WoW Traducteur, affichés tels quels sans traduction (ils sont déjà en français) :
+Dans les réglages de ChatFR en jeu (clic sur la pastille « FR » de la minicarte), en mode « Avec WoW Traducteur », la page **« Messages envoyés »** ajoute d'autres messages dans WoW Traducteur, affichés tels quels sans traduction (ils sont déjà en français) :
 
-- **Traducteur : PNJ** : ce que disent, crient et font les PNJ et les boss.
-- **Traducteur : messages système** : absent, invitations, réputation (en bleu), expérience, émotes…
-- **Traducteur : butin et argent** : butin ramassé, pièces gagnées, ventes au marchand (en vert) et dépenses (en rouge).
+- **PNJ** : ce que disent, crient et font les PNJ et les boss.
+- **Messages système** : absent, invitations, émotes…
+- **Butin et argent** : butin ramassé, pièces gagnées, ventes au marchand (en vert) et dépenses (en rouge).
+- **Expérience**, **Réputation** (en bleu) et **Compétences** (métiers et armes qui montent).
 
 Tes chuchotements envoyés (« À Pseudo : … ») s'affichent toujours, sans option.
 
@@ -152,7 +170,10 @@ Avec toutes ces cases cochées, tu peux placer WoW Traducteur par-dessus le tcha
 | Commande | Effet |
 | --- | --- |
 | `/cfr pont` | affiche / masque la bande (à laisser affichée pour le traducteur) |
-| `/cfr hide` · `/cfr show` | cache / affiche la fenêtre ChatFR en jeu (facultative) |
+| `/cfr mode` | rouvre le choix « ChatFR seul » / « Avec WoW Traducteur » |
+| `/cfr trad` | donne le lien de téléchargement du traducteur |
+| `/en ta phrase` | traduit ta phrase en anglais dans la case du tchat (`/en /g …`, `/en /w Pseudo …`, `/en /2 …` pour choisir le canal) |
+| `/cfr hide` · `/cfr show` | cache / affiche la fenêtre ChatFR en jeu |
 | `/cfr` | liste toutes les commandes |
 
 ## Dépannage
