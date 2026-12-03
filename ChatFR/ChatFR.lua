@@ -115,6 +115,9 @@ local SLASHCAP = { IF = "Forgefer", OH = "main gauche", MH = "main droite" }
 local KEEPCAP = { forever = true }
 -- 2.0.6 : avec une Majuscule (pas en debut de message) c'est un nom de lieu : "WTB Port IF --> Darn"
 local CAPNAME = { darn = "Darnassus" }
+-- 2.0.7 : en minuscules, ce n'est pas l'abreviation du jeu : "ah ok" (pas l'hotel des ventes), "bb" = bye bye
+-- (pas Baie-du-Butin). En MAJUSCULES (AH, BB) : l'abreviation, comme avant. false = laisser tel quel.
+local LOWERWORD = { ah = false, bb = "\195\160 plus" }
 local IFNEAR = { port = true, portal = true, portals = true, ports = true, from = true, to = true, at = true, ["in"] = true }
 -- caracteristiques collees a un nombre : "25agi", "15str", "65sp"
 local STATSUF = { agil = true, agi = true, str = true, int = true, sta = true, stam = true, spi = true, sp = true, ap = true,
@@ -172,6 +175,11 @@ local function AnnotateChunk(chunk, sub)
       elseif n == 1 and tk.w == "IF" and ((toks[i - 1] and IFNEAR[toks[i - 1].l]) or chunk:sub(tk.e, tk.e + 3):find(">")
                                           or chunk:sub(math.max(1, tk.s - 4), tk.s - 1):find("[>@]")) then
         t, kk = "Forgefer", key               -- "Port IF -->", "from IF", "IF > Darna"
+      elseif n == 1 and key == "up" and #toks == 1 and chunk:find("^%s+[Uu][Pp][%s!.]*$") then
+        t, kk = "dispo", key                  -- 2.0.7 : "[Transmutation d'arcanite] up" = dispo (pas "haut")
+      elseif n == 1 and LOWERWORD[key] ~= nil and tk.w == key then
+        if LOWERWORD[key] == false then break end
+        t, kk = LOWERWORD[key], key
       elseif n == 1 and i > 1 and CAPNAME[key] and tk.w:find("^%u") then
         t, kk = CAPNAME[key], key
       elseif n == 1 and KEEPCAP[key] and tk.w:find("^%u") then
@@ -1859,6 +1867,7 @@ LooksFrench = function(m)
                        " aime ", " bonjour ", " bonsoir ", " moi ", " toi ", " ils ", " elle ",
                        " ont ", " sont ", " suis ", " fait ", " faire ", " aller ", " veux ",
                        " peux ", " peut ", " cherche ", " groupe ", " donjon ",
+                       " on arrive", " on y va", " on va ", " on peut ", " on fait ", " ça ", " ca va ",
                        " l'", " d'", " j'", " qu'", " c'", " n'", " s'", " m'", " t'" }) do
     if l:find(w, 1, true) then return true end
   end

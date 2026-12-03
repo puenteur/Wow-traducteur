@@ -44,7 +44,7 @@ try:
 except ImportError:  # pas sous Windows
     winsound = None
 
-VERSION = "2.0.6"
+VERSION = "2.0.7"
 # Verification de mise a jour : le fichier version.txt du depot contient le numero de la derniere version.
 VERSION_URL = "https://raw.githubusercontent.com/puenteur/Wow-traducteur/main/version.txt"
 KOFI_URL = "https://ko-fi.com/puenteur"
@@ -68,7 +68,8 @@ enchanting engineering cooking fishing mining herbalism skinning jewelcrafting i
 # Nouveautes affichees une fois dans la fenetre apres une mise a jour (pas au premier lancement).
 NEWS = {
     "fr": ["WoW Traducteur %s" % VERSION,
-           "- Nouveau en %s : nouvelle barre du haut ; 12 thèmes revus (Sombre, Alliance, Horde, Ombre, Druide, Arcane, Sables, Clair de lune, Aurora, Beacon, Vellum, Waymark), les thèmes retirés (Parchemin, Givre, Forge, Marais, Aube dorée…) sont remplacés tout seuls par le plus proche ; tchat avec un fond moderne propre à chaque thème (option « Image de fond dans le tchat ») ; « Mon image de fond » et « Mon logo » : mets ta propre image dans le tchat ou dans la barre du haut (marche à suivre dans l’aide ?) ; un simple clic sur un message ne prend plus le clavier ; meilleures traductions : prix (« for 30s »), Croisé, sac de couchage, IF / @IF = Forgefer, portail de mage, « ill » = I’ll, « damn », « lf1 », crochetage, collier, fautes de frappe (Wepon, summs, Dranasus…). ChatFR 2.0.6 : fenêtre de bienvenue pour choisir « ChatFR seul » ou « Avec WoW Traducteur », nouveaux réglages, traduction FR → EN dans le jeu. Mets aussi ChatFR à jour." % VERSION,
+           "- Nouveau en %s : cliquer sur un message ne change plus la langue de réponse (sauf si « Langue de réponse automatique » est cochée) ; les messages français sans accents (« plutot », « deja »…) et les pseudos ne sont plus traduits ; « DM » = message privé (plus les Mortemines) ; « at 35 » = au niveau 35 ; annonces de l’addon Polestar laissées telles quelles ; meilleures traductions : crochetage, « spots left », « free ur mats », portail de mage, enchanteur, messages serbes / croates / bosniens. Mets aussi ChatFR à jour." % VERSION,
+           "- 2.0.6 : nouvelle barre du haut ; 12 thèmes revus (Sombre, Alliance, Horde, Ombre, Druide, Arcane, Sables, Clair de lune, Aurora, Beacon, Vellum, Waymark), les thèmes retirés (Parchemin, Givre, Forge, Marais, Aube dorée…) sont remplacés tout seuls par le plus proche ; tchat avec un fond moderne propre à chaque thème (option « Image de fond dans le tchat ») ; « Mon image de fond » et « Mon logo » : mets ta propre image dans le tchat ou dans la barre du haut (marche à suivre dans l’aide ?) ; un simple clic sur un message ne prend plus le clavier ; meilleures traductions : prix (« for 30s »), Croisé, sac de couchage, IF / @IF = Forgefer, portail de mage, « ill » = I’ll, « damn », « lf1 », crochetage, collier, fautes de frappe (Wepon, summs, Dranasus…). ChatFR 2.0.6 : fenêtre de bienvenue pour choisir « ChatFR seul » ou « Avec WoW Traducteur », nouveaux réglages, traduction FR → EN dans le jeu. Mets aussi ChatFR à jour." % VERSION,
            "- 2.0.5 : avertissement au premier lancement qui explique comment marche l\u2019outil, avec un bouton pour lire ma demande au support de Blizzard et leur r\u00e9ponse ; ChatFR : cases s\u00e9par\u00e9es pour l\u2019exp\u00e9rience, la r\u00e9putation et les comp\u00e9tences ; fen\u00eatre des R\u00e9glages toujours au milieu de l\u2019\u00e9cran ; ic\u00f4nes de pi\u00e8ces aussi dans les offres de service (\u00ab 3g or free \u00bb) ; un mot seul mal tap\u00e9 n\u2019est plus traduit au hasard ; meilleures traductions : Arme flamboyante, \u00ab LFW portals \u00bb, invocation, Clairi\u00e8res de Tirisfal, Morbent Fel, \u00ab go+1 \u00bb, CD (temps de recharge), barre d\u2019arcanite, \u00ab LFW \u00bb seul. Mets aussi ChatFR \u00e0 jour.",
            "- 2.0.4 : option \u00ab Ne pas traduire \u00bb dans les R\u00e9glages pour laisser certaines langues sans traduction ; chuchotements bien visibles (mot \u00ab Chuchotement \u00bb et bande de fond) ; la fen\u00eatre revient bien apr\u00e8s un passage sur le bureau de Windows ; le cache-bande reste en place quand une info-bulle du jeu passe sur la bande ; la fiche d\u2019un objet ne cache plus la bande de cases ; messages en MAJUSCULES mieux traduits ; noms d\u2019objets entre crochets gard\u00e9s tels quels ; meilleures traductions : \u00ab Crazy \u00bb = c\u2019est dingue, \u00ab sum \u00bb = invocation, parchemin, farmer, h\u00f4tel des ventes, \u00ab /w offer \u00bb, travailleur du cuir, couturier, \u00ab no only \u00bb, portail pour Darnassus, Arme flamboyante, crochetage, Forgefer, kills, retail, \u00ab w8 \u00bb, \u00ab bsoir \u00bb.",
            "- 2.0.3 : bande de cases d\u00e9pla\u00e7able dans un des 4 coins de l\u2019\u00e9cran (/cfr pont coin ou r\u00e9glages de ChatFR) ; r\u00e9glages de ChatFR ouverts une fois au premier lancement, sans les options de l\u2019ancienne fen\u00eatre mot \u00e0 mot ; plus de place pour \u00e9crire quand tu r\u00e9ponds en priv\u00e9 ; su\u00e9dois, danois et norv\u00e9gien courts bien reconnus, et plus de fausse traduction pour le charabia ; prix coll\u00e9 \u00e0 un objet (\u00ab WTS [Objet]3g \u00bb) bien compris ; meilleures traductions : \u00ab /w me \u00bb = chuchote-moi, \u00ab ty bbye \u00bb, \u00ab cyaa \u00bb, \u00ab rerun \u00bb, \u00ab summ \u00bb = invocation, \u00ab rez \u00bb, \u00ab need repair \u00bb, \u00ab last spot \u00bb, \u00ab questing \u00bb, \u00ab LF tail \u00bb = couturier, Rouleau de lin, enchanteur, \u00ab twink \u00bb, \u00ab 29 male \u00bb, pr\u00eatre Sacr\u00e9, \u00ab rog \u00bb = voleur, \u00ab watep \u00bb = eau, \u00ab hon hon hon \u00bb, argot russe (\u00ab \u043f\u0430\u0442\u0438 \u00bb, \u00ab \u0445\u0435\u043b\u043f\u0430\u043d\u0438\u0442\u0435 \u00bb) et n\u00e9erlandais (\u00ab toedels \u00bb). Mets aussi ChatFR \u00e0 jour.",
@@ -89,7 +90,8 @@ NEWS = {
            "- Fen\u00eatre des nouveaut\u00e9s apr\u00e8s chaque mise \u00e0 jour (celle-ci !).",
            "- Meilleures traductions : lfg/lfm, wts/wtb, Deadmines, jargon russe (\u041b\u0424\u0413), mots coll\u00e9s aux liens, petits messages en espagnol ou en letton, moins d'appels inutiles \u00e0 Google."],
     "en": ["WoW Traducteur %s" % VERSION,
-           "- New in %s: new top bar; 12 reworked themes (Sombre, Alliance, Horde, Ombre, Druide, Arcane, Sables, Clair de lune, Aurora, Beacon, Vellum, Waymark), removed themes (Parchemin, Givre, Forge, Marais, Aube dorée…) are replaced by the closest one; modern chat background for each theme (\"Background image in the chat\" option); \"My background image\" and \"My logo\": put your own picture in the chat or the top bar (steps in the ? help); a simple click on a message no longer grabs the keyboard; better translations: prices (\"for 30s\"), Crusader, sleeping bag, IF / @IF = Ironforge, mage portal, \"ill\" = I'll, \"damn\", \"lf1\", lockpicking, necklace, typos (Wepon, summs, Dranasus…). ChatFR 2.0.6: welcome window to choose \"ChatFR only\" or \"With WoW Traducteur\", new settings, FR → EN translation in the game. Update ChatFR too." % VERSION,
+           "- New in %s: clicking a message no longer changes the reply language (unless \"Automatic reply language\" is checked); French messages without accents (\"plutot\", \"deja\"…) and player names are no longer translated; \"DM\" = private message (no more Deadmines); \"at 35\" = at level 35; Polestar addon announcements left as they are; better translations: lockpicking, \"spots left\", \"free ur mats\", mage portal, enchanter, Serbian / Croatian / Bosnian messages. Update ChatFR too." % VERSION,
+           "- 2.0.6: new top bar; 12 reworked themes (Sombre, Alliance, Horde, Ombre, Druide, Arcane, Sables, Clair de lune, Aurora, Beacon, Vellum, Waymark), removed themes (Parchemin, Givre, Forge, Marais, Aube dorée…) are replaced by the closest one; modern chat background for each theme (\"Background image in the chat\" option); \"My background image\" and \"My logo\": put your own picture in the chat or the top bar (steps in the ? help); a simple click on a message no longer grabs the keyboard; better translations: prices (\"for 30s\"), Crusader, sleeping bag, IF / @IF = Ironforge, mage portal, \"ill\" = I'll, \"damn\", \"lf1\", lockpicking, necklace, typos (Wepon, summs, Dranasus…). ChatFR 2.0.6: welcome window to choose \"ChatFR only\" or \"With WoW Traducteur\", new settings, FR → EN translation in the game. Update ChatFR too." % VERSION,
            "- 2.0.5: notice at first launch explaining how the tool works, with a button to read my request to Blizzard support and their answer; ChatFR: separate boxes for experience, reputation and skills; Settings window always in the middle of the screen; coin icons in service offers too (\"3g or free\"); a single mistyped word is no longer translated at random; better translations: Fiery Weapon, \"LFW portals\", summon, Tirisfal Glades, Morbent Fel, \"go+1\", CD (cooldown), arcanite bar, \"LFW\" alone. Update ChatFR too.",
            "- 2.0.4: \"Don't translate\" option in Settings to leave some languages untranslated; whispers easy to spot (the word \"Whisper\" and a background band); the window comes back properly after a trip to the Windows desktop; the strip cover stays in place when a game tooltip passes over the strip; an item card no longer hides the strip of squares; ALL CAPS messages translated better; item names in brackets kept as they are; better translations: \"Crazy\", \"sum\" = summon, scrolls, farming, auction house, \"/w offer\", leatherworker, tailor, \"no only\", portal to Darnassus, Fiery Weapon, lockpicking, Ironforge, kills, retail, \"w8\".",
            "- 2.0.3: strip of squares can go in any of the 4 screen corners (/cfr bridge corner or ChatFR settings); ChatFR settings open once on first launch, without the options of the old word-by-word window; more room to type when you reply in a whisper; short Swedish, Danish and Norwegian messages recognised, and no more fake translation of gibberish; price stuck to an item (\"WTS [Item]3g\") understood; better translations: \"/w me\", \"ty bbye\", \"cyaa\", \"rerun\", \"summ\", \"rez\", \"need repair\", \"last spot\", \"questing\", \"LF tail\", linen bolts, enchanter, \"twink\", \"29 male\", Holy priest, \"rog\", \"watep\", \"hon hon hon\", Russian and Dutch slang. Update ChatFR too.",
@@ -2494,7 +2496,7 @@ HELP_TEXT = """# Comment ça marche
 - Les messages déjà en français ne passent pas par Google.
 # Répondre
 - Écris en français dans la case du bas puis clique sur « Traduire + copier » : la traduction est copiée. Dans WoW : Entrée, Ctrl+V, Entrée.
-- Clique sur un message : la langue de réponse se règle sur celle du joueur.
+- Clique sur un message : ta réponse part dans son canal. Si « Langue de réponse automatique » est cochée (Réglages), la langue de réponse se règle aussi sur celle du joueur ; sinon elle reste celle que tu as choisie (anglais par défaut).
 - Clique sur un pseudo : ta réponse part dans le canal de son message (guilde → /g, groupe → /p, raid → /ra, dire → /s, crier → /y, Commerce → /2…, chuchotement → /w Pseudo). Clic droit sur un pseudo : chuchotement. La croix à côté annule.
 - Option (Réglages) : fiche du joueur au survol de son pseudo (classe, race, niveau si le jeu le connaît).
 - Le traducteur n'envoie jamais rien au jeu : c'est toujours toi qui colles.
@@ -2540,7 +2542,7 @@ HELP_TEXT_EN = """# How it works
 - Messages already in your language are not sent to Google.
 # Replying
 - Write in English in the box at the bottom then click "Translate + copy": the translation is copied. In WoW: Enter, Ctrl+V, Enter.
-- Click a message: the reply language switches to that player's language. You can also pick it in the list next to the button.
+- Click a message: your reply goes to its channel. If "Automatic reply language" is ticked (Settings), the reply language also switches to that player's language; otherwise it stays the one you picked (English by default). You can also pick it in the list next to the button.
 - Click a name: your reply goes to the channel of their message (guild → /g, party → /p, raid → /ra, say → /s, yell → /y, Trade → /2…, whisper → /w Name). Right-click a name: whisper. The cross next to it cancels.
 - Option (Settings): player card when hovering a name (class, race, level when the game knows it).
 - The translator never sends anything to the game: you always paste yourself.
@@ -3388,7 +3390,8 @@ LEX_ENCHANTS = {"fiery weapon": "Arme flamboyante", "fiery weapons": "Arme flamb
                 "speed boots": "Vitesse mineure (bottes)", "minor speed": "Vitesse mineure",
                 "boots - minor speed": "Vitesse mineure (bottes)", "boots: minor speed": "Vitesse mineure (bottes)"}
 # "dm me" / "dm pls" = message prive, pas les Mortemines.
-_PLACE_NOT_BEFORE = {"dm": r"(?!\s*(?:me|him|her|them|u|you|pls|plz)\b)",
+# 2.0.7 : "DM Prices", "// DM" en fin de message = message prive aussi
+_PLACE_NOT_BEFORE = {"dm": r"(?!\s*(?:me|him|her|them|u|you|pls|plz|prices?|for|if|or|with)\b)",
                      # "sv hunter" = chasseur Survie, pas la Vallee de Strangleronce
                      "sv": r"(?!\s*(?:hunters?|hunts?|spec|build|talents?)\b)"}
 
@@ -3444,7 +3447,16 @@ def google_translate_safe(text, target, source="auto", timeout=8):
     names = _protected(target)
     pat = _names_pattern(target)
 
+    # 2.0.7 : message serbe / croate / polonais... : leurs petits mots ne sont pas des abreviations de WoW
+    # ("za" = pour, pas Zul'Aman)
+    slavic = bool(re.search("[\u010d\u0107\u0161\u017e\u0111\u010c\u0106\u0160\u017d\u0110\u0142\u0105\u0119\u0144\u015b\u017a\u017c]", text))
+
     def mask(m):
+        if slavic and len(m.group(0)) <= 3:
+            return m.group(0)
+        # "... // DM" (annonce d'artisan) = ecris-moi en prive, pas les Mortemines
+        if m.group(0).lower() == "dm" and re.search(r"//\s*$", m.string[:m.start()]):
+            return m.group(0)
         key = "Zq%dx" % len(found)
         found[key] = next(v for n, v in names.items() if re.fullmatch(_name_re(n), m.group(0), re.I))
         return key
@@ -3899,6 +3911,7 @@ def locate_bridge(buf, width, height):
 
 # Couleur de classe des joueurs, envoyee par ChatFR ("say#C69B6D") : pseudo -> "#c69b6d"
 NAME_COLS = {}
+SEEN_NAME_WORDS = set()   # 2.0.7 : mots des pseudos vus dans le tchat ("malya", "effluvia")
 OWN_NAMES = set()      # tes propres pseudos (messages "Vous") : le correcteur ne les touche pas
 
 
@@ -4205,6 +4218,9 @@ NOT_FR = set("the an is are was be been i you he she we they it my your his her 
              "ciao grazie voce você não obrigado".split())
 _FOREIGN_CHARS = re.compile("[\u00f1\u00e3\u00f5\u00df\u00e4\u00f6\u00fc\u00e1\u00ed\u00f3\u00fa\u0105\u0119\u0142\u017c\u017a\u015b\u0107\u0144]")
 _FR_ACCENTS = re.compile("[\u00e0\u00e2\u00e7\u00e8\u00e9\u00ea\u00eb\u00ee\u00ef\u00f4\u00f9\u00fb\u0153]")
+# 2.0.7 : mots francais souvent ecrits sans accent ("plutot mana" etait pris pour de l'anglais -> "Pluton mana")
+SURE_FR |= set("plutot plutôt deja déjà tres très apres après bientot bientôt peut-etre peut-être etre être "
+               "meme même voila voilà aussi toujours vraiment".split())
 
 
 # Smileys (":D", ";p", "xD"...) : le "d" de ":D" etait compte comme le "d'" francais, et
@@ -4432,6 +4448,28 @@ EN_JARGON = {k for k in LEX_EXPAND if re.fullmatch(r"[a-z]+", k) and k not in SU
 # Expressions entieres (regex, remplacement) appliquees avant les mots seuls : "LFM Hogger" ne doit pas
 # devenir "cherche plus de Hogger", ni "whisp for inv" "fouette pour inviter".
 LEX_PHRASES = [
+    # --- 2.0.7 (journal du 3/12) ---
+    # "free ur mats/10g with my mats" (Google : "liberez vos materiaux")
+    (r"\bfree\s+(?:ur|your|yr)\s+mats\b", "free with your materials"),
+    (r"\bwith\s+my\s+mats\b", "with my materials"),
+    # "LF rogue with 275 lockpick" (Google : "275 crochets")
+    (r"\b(\d{2,3})\s+lockpick\b", r"\1 lockpicking skill"),
+    # "LFM Enchater with Crusader" (faute de frappe + LFM = cherche)
+    (r"\blfm\s+(?:enchanter|enchater|enchnater)\b", "looking for an enchanter"),
+    (r"\benchater\b", "enchanter"),
+    # "any mages with sw portal?" (Google : "existe-t-il un portail mages avec Hurlevent ?")
+    (r"\bany\s+mages?\s+with\s+(?:an?\s+)?(sw|if|darn|org|uc|tb|stormwind|ironforge|darnassus|orgrimmar)\s+port(?:al)?s?\b",
+     r"is there a mage who can open a portal to \1"),
+    # "LF Enchant Weapon - Fiery Weapon" hors lien (Google : "un enchantement sur Weapon")
+    (r"(?<![:\[]\s)(?<![:\[])\benchant\s+weapon\s*-\s*", "weapon enchantment "),
+    # --- 2.0.7 (journal du 2/12) ---
+    # "open 3 lockboxes skill 225" (Google : "ouvrir 3 competences coffrets verrouilles 225")
+    (r"\blockboxes\s+skill\s+(\d{2,3})\b", r"lockboxes (lockpicking skill \1)"),
+    # "my 90 gold at 35", "a few days after 60" = niveau, pas l'age (Google : "a 35 ans")
+    (r"\b(at|after|before|until|till|by)\s+(?:lvl\s*|level\s+)?([1-6]\d|70)\b(?!\s*(?:g|s|c|gold|silver|copper|%|am|pm|h|hours?|min|mins|minutes?|sec|:|\.\d|,\d|ans|years?|y\.?o)\b)(?![:.,]\d)",
+     r"\1 level \2"),
+    # "2 spots eft" (faute de "left" ; Google : "a gauche")
+    (r"\bspots?\s+eft\b", "spots left"),
     # --- 2.0.6 (journal du 29/11 soir) ---
     # "ill sing :D" en debut de message = I'll (Google : "je vais PAS chanter")
     (r"^ill\s+(?=[a-z])", "I'll "),
@@ -4886,7 +4924,7 @@ def foreign_full(text, target):
 # Annonce de Questie ("{rt1} Questie : ..."). Nom different du motif des liens Questie plus haut :
 # en 1.9.5 les deux s'appelaient _QUESTIE_RE, celui-ci remplacait l'autre et chaque annonce de Questie
 # faisait planter le traitement des messages (plus rien ne s'affichait ensuite).
-_QUESTIE_ANNOUNCE_RE = re.compile(r"^\s*(?:\{[^}]*\}\s*|[\u2605\u25cf\u25c6\u25b2\u263e\u25a0\u2716\u2620]\s*)*Questie\s*:", re.I)
+_QUESTIE_ANNOUNCE_RE = re.compile(r"^\s*(?:\{[^}]*\}\s*|[\u2605\u25cf\u25c6\u25b2\u263e\u25a0\u2716\u2620]\s*)*(?:Questie|Polestar)\s*:", re.I)
 
 
 def is_questie(text):
@@ -5944,6 +5982,11 @@ class App:
                 if lang is None:
                     # message deja dans ta langue (guildien francais...) : reponse sans traduction, copiee telle quelle
                     lang = self.cfg["target"]
+                # 2.0.7 : seulement si "Langue de reponse automatique" est cochee. Decochee (par defaut),
+                # la langue choisie (anglais) reste : un clic sur un message francais de la guilde ne la
+                # remplacait plus par "fr" (reponses plus traduites), et c'etait garde pour la suite.
+                if not self.cfg.get("reply_lang_auto", False):
+                    return
                 if lang and lang != "?" and lang != self.out_lang.get():
                     self.out_lang.set(lang)
                     self.out_result.config(text=_("Langue de reponse : %s") % lang)
@@ -7383,6 +7426,8 @@ class App:
         mine = me_mark or (bool(me) and author.lower() == me)
         if mine and author:
             OWN_NAMES.add(author)
+        if author:
+            SEEN_NAME_WORDS.update(w for w in author.lower().split() if len(w) > 2)
         low = text.lower()
         alert = False
         if not mine:
@@ -7463,6 +7508,10 @@ class App:
                         trans, _x = google_translate_safe(exp, cfg["target"], source="en")
                 elif lang not in ("?", "") and has_protected_name(gtext, cfg["target"]):
                     trans, _x = google_translate_safe(gtext, cfg["target"], source=lang)
+                # 2.0.7 : vrais mots seulement (sans "?" ni ton pseudo ni ceux des joueurs) :
+                # "ezilo malya ?" = 1 mot + ton nom -> pas de "que fais-tu ?" (pris pour du zoulou)
+                _names = set(me.split()) | SEEN_NAME_WORDS
+                _real_words = sum(1 for w in re.findall(r"[^\W\d_]+", gtext.lower()) if w not in _names)
                 if unreliable_detection(judge, lang):
                     # 2-3 mots, langue improbable (ex. "more for hogger" -> norvegien) :
                     # francais mal ecrit, sinon on reessaie en supposant de l'anglais
@@ -7476,7 +7525,7 @@ class App:
                             # (pas juste 1 mot change : "ingenting galt med svensk da" -> "...galt avec svensk da")
                             trans, lang = t2, "en"
                         elif first[0] and first[0].strip().lower() != gtext.strip().lower() \
-                                and not mostly_unchanged(first[0], gtext) and len(gtext.split()) >= 2:
+                                and not mostly_unchanged(first[0], gtext) and _real_words >= 2:
                             # (un seul mot : charabia aussi -- "boshoer" [AF] donnait "putain de foret",
                             # "bsoir" [GD] -> "bsor")
                             # (sinon : charabia, "thu mog raga a raga" [GD] -> "tu es mog raga raga" : rien)
