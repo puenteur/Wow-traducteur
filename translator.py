@@ -5242,7 +5242,7 @@ class App:
             minb.config(text="□", font=("Segoe UI", 11))
         # cadenas : dessine (pas d'emoji, mal affiche par tkinter sous Windows)
         self.lock_cv = bar.add_button("", self.toggle_lock, side="right", width=22, pad=0,
-                                      draw=lambda b: self.draw_lock(), visible=not clear)
+                                      draw=lambda b: self.draw_lock())
         self._minimized = False
         r.bind("<Map>", self._on_map)
         r.bind_all("<Control-Shift-J>", lambda e: self.toggle_journal())   # cache : journal des traductions
@@ -8302,6 +8302,8 @@ class App:
         cv.delete("all")
         col = self.T["label_fg"] if self.T["emblem"] else self.T["icon"]
         col = col if locked else self.T["status"]
+        if getattr(btn.bar, "clear", False):                                  # fond transparent : bien visible
+            col = "#f2c94c" if locked else "#e6e6e6"
         cv.create_rectangle(6, 10, 17, 19, fill=col, outline=col)            # corps
         if locked:
             cv.create_arc(7, 3, 16, 14, start=0, extent=180, style="arc", outline=col, width=2)
