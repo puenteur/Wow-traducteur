@@ -26,7 +26,7 @@ import hashlib
 import base64
 import base64
 
-LANCEUR_VER = 4
+LANCEUR_VER = 5
 HERE = os.path.dirname(os.path.abspath(__file__))
 TR = os.path.join(HERE, "translator.py")
 BAT = "Lancer le traducteur.bat"
@@ -650,6 +650,61 @@ def mark_bad(code):
         pass
 
 
+WOW_CODE = "WoWF"      # code Battle.net de WoW Forever (--exec="launch WoWF") ; "wow_code" dans les reglages pour changer
+
+
+def wow_open():
+    """True si la fenetre de WoW existe deja (meme reduite)."""
+    try:
+        import ctypes
+        u = ctypes.windll.user32
+        return bool(u.FindWindowW("GxWindowClass", None) or u.FindWindowW(None, "World of Warcraft"))
+    except Exception:  # noqa
+        return False
+
+
+def battlenet_exe():
+    """Chemin de Battle.net.exe : dossiers habituels, sinon le registre de Windows."""
+    for base in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles"), r"C:\Program Files (x86)"):
+        if base and os.path.exists(os.path.join(base, "Battle.net", "Battle.net.exe")):
+            return os.path.join(base, "Battle.net", "Battle.net.exe")
+    try:
+        import winreg
+        for root, key in ((winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Battle.net"),
+                          (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Battle.net"),
+                          (winreg.HKEY_CURRENT_USER, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Battle.net")):
+            try:
+                with winreg.OpenKey(root, key) as k:
+                    loc = winreg.QueryValueEx(k, "InstallLocation")[0]
+                exe = os.path.join(loc, "Battle.net.exe")
+                if os.path.exists(exe):
+                    return exe
+            except OSError:
+                pass
+    except Exception:  # noqa
+        pass
+    return None
+
+
+def launch_wow():
+    """Option "Lancer WoW Forever en meme temps" (Reglages du traducteur) : demande a Battle.net d'ouvrir
+    WoW Forever. On ne touche pas au jeu. Jamais bloquant ; rien si WoW est deja ouvert."""
+    if os.name != "nt" or not CFG.get("launch_wow"):
+        return
+    try:
+        if wow_open():
+            return
+        exe = battlenet_exe()
+        if not exe:
+            log("WoW Forever non lance : Battle.net introuvable")
+            return
+        code = str(CFG.get("wow_code") or WOW_CODE)
+        subprocess.Popen([exe, "--exec=launch %s" % code], cwd=os.path.dirname(exe))
+        log("WoW Forever demande a Battle.net (%s)" % code)
+    except Exception as e:  # noqa
+        log("WoW Forever non lance : %r" % (e,))
+
+
 def num(v):
     return tuple(int(x) for x in re.findall(r"\d+", v or ""))
 
@@ -793,6 +848,7 @@ class Launcher:
         r.after(50, self.poll)
         threading.Thread(target=self.run, daemon=True).start()
         threading.Thread(target=ensure_shortcuts, daemon=True).start()
+        threading.Thread(target=launch_wow, daemon=True).start()
         r.mainloop()
 
     # ---- affichage (appele depuis le fil principal) ----
