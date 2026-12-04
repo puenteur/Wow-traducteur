@@ -5421,7 +5421,7 @@ class App:
         bar.add_button(_("⚙ Réglages"), self.open_settings)
         self._clear_btn = bar.add_button(_("Effacer"), self.clear, visible=not clear)
         bar.add_button("?", self.open_help, visible=not clear)
-        bar.add_button(_("Bug"), self.open_bug, visible=not clear)
+        bar.add_button(_("Bug"), self.open_bug)            # (garde aussi en fond transparent)
         # bouton cache, affiche seulement si une nouvelle version existe sur GitHub
         self.update_btn = bar.add_button("", self.do_update, kind="accent", visible=False)
         bar.add_button("✕", self.on_close, side="right", kind="close", font=("Segoe UI", 10), pad=10)
