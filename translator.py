@@ -5351,44 +5351,47 @@ class App:
         out.pack(side="bottom", fill="x", padx=8, pady=(0, 8), before=mid)
         # une seule barre (1.9.8) : [FR -> EN] [ta phrase] [x] | [ABC] [Traduire + copier], sur fond de case
         E = T["entry"]
+        FG, MUT, NAME, ACT = T["fg"], T["muted"], T["name"], T["btn_act"]
+        if clear:      # 2.0.8 : fond transparent -> barre discrete, tres sombre (on voit qu'on peut ecrire la)
+            E, FG, MUT, NAME, ACT = "#0d1014", "#e6e6e6", "#8a8f96", "#f2c94c", "#1c2128"
         bar = tk.Frame(out, bg=E, highlightthickness=0)
         self._outbar = bar
         bar.grid(row=0, column=0, sticky="ew", padx=4, pady=(3, 3))
         out.columnconfigure(0, weight=1)
         bar.columnconfigure(1, weight=1)
-        B = T["btn"]
+        B = E if clear else T["btn"]
         lf = tk.Frame(bar, bg=B)
         lf.grid(row=0, column=0, sticky="ns")
         # destinataire du chuchotement (clic sur un pseudo) : "A Nom (FR) ->" + croix pour annuler
-        self.reply_lbl = tk.Label(lf, text=("%s \u2192" % UI.upper()), bg=B, fg=T["name"],
+        self.reply_lbl = tk.Label(lf, text=("%s \u2192" % UI.upper()), bg=B, fg=NAME,
                                   font=("Segoe UI", 9, "bold"), padx=0)
         self.reply_lbl.pack(side="left", padx=(8, 0))
-        self.reply_x = FlatButton(lf, text="\u2715", command=lambda: self.set_reply_to(None), bg=B, fg=T["muted"],
-                                 activebackground=B, activeforeground=T["fg"], relief="flat", bd=0,
+        self.reply_x = FlatButton(lf, text="\u2715", command=lambda: self.set_reply_to(None), bg=B, fg=MUT,
+                                 activebackground=B, activeforeground=FG, relief="flat", bd=0,
                                  highlightthickness=0, padx=2, pady=0, cursor="hand2", font=("Segoe UI", 8))
         # width=1 : la case prend juste la place restante (avec sa largeur par defaut, dans une petite
         # fenetre, une partie passait sous les boutons et le curseur sortait de la partie visible)
-        self.out_entry = tk.Entry(bar, bg=T["entry"], fg=T["fg"], insertbackground=T["fg"], relief="flat",
+        self.out_entry = tk.Entry(bar, bg=E, fg=FG, insertbackground=FG, relief="flat",
                                   highlightthickness=0, width=1)
         self.out_entry.grid(row=0, column=1, sticky="ew", padx=(8, 0), ipady=4)
         # texte d'aide en gris DANS la case vide (pas du vrai texte : il n'est jamais traduit ni copie)
-        self.out_ph = tk.Label(self.out_entry, text=_("\u00c9cris ici en fran\u00e7ais\u2026"), bg=T["entry"],
-                               fg=T["muted"], anchor="w", padx=0, pady=0, bd=0, cursor="xterm")
+        self.out_ph = tk.Label(self.out_entry, text=_("\u00c9cris ici en fran\u00e7ais\u2026"), bg=E,
+                               fg=MUT, anchor="w", padx=0, pady=0, bd=0, cursor="xterm")
         self.out_ph.bind("<Button-1>", lambda e: (self.out_entry.focus_set(), self.take_keyboard()))
         if not getattr(self, "_ph_loop", False):        # une seule boucle, meme si la fenetre est refaite
             self._ph_loop = True
             self.root.after(150, self._ph_update)
         # croix : efface vite le texte a traduire et le dernier resultat (touche Echap aussi)
-        xb = FlatButton(bar, text="\u2715", command=self.clear_out, bg=T["entry"], fg=T["muted"],
-                  activebackground=T["btn_act"], activeforeground=T["err"], relief="flat", bd=0,
+        xb = FlatButton(bar, text="\u2715", command=self.clear_out, bg=E, fg=MUT,
+                  activebackground=ACT, activeforeground=T["err"], relief="flat", bd=0,
                   highlightthickness=0, padx=2, pady=0, cursor="hand2",
                   font=("Segoe UI", 8))
         xb.grid(row=0, column=2, sticky="ns", padx=(0, 4))    # petite croix
         self._add_hint(xb, _("\u2715 : efface ta phrase (touche \u00c9chap aussi)."))
         self.out_lang = tk.StringVar(value=self.cfg["out_lang"])
         # langue de reponse : bouton "EN ▴" qui ouvre une liste VERS LE HAUT (la fenetre est souvent en bas)
-        self.out_lang_btn = FlatButton(lf, text="", command=self.open_lang_menu, bg=B, fg=T["name"],
-                                      activebackground=T["btn_act"], activeforeground=T["name"], relief="flat", bd=0,
+        self.out_lang_btn = FlatButton(lf, text="", command=self.open_lang_menu, bg=B, fg=NAME,
+                                      activebackground=ACT, activeforeground=NAME, relief="flat", bd=0,
                                       highlightthickness=0, padx=6, cursor="hand2", font=("Segoe UI", 9, "bold"))
         self.out_lang_btn.pack(side="left", fill="y", padx=(2, 2))
         self._add_hint(self.out_lang_btn, _("Langue dans laquelle ta phrase sera traduite (clique pour la changer)."))
@@ -5397,24 +5400,28 @@ class App:
         # en anglais, il faut l'activer soi-meme ("correcteur": true dans les reglages).
         if self.cfg.get("correcteur", UI == "fr"):
             # petit bouton "ABC✓" (symbole des correcteurs) : la case Ecrire garde presque toute sa place
-            tk.Frame(bar, bg=T["btn_act"], width=1).grid(row=0, column=3, sticky="ns")   # petit trait
-            cb = FlatButton(bar, text="\u2713 ABC", command=self.correct_out, bg=T["entry"], fg=T["fg"],
-                           activebackground=T["btn_act"], activeforeground=T["fg"], relief="flat", bd=0,
+            tk.Frame(bar, bg=ACT, width=1).grid(row=0, column=3, sticky="ns")   # petit trait
+            cb = FlatButton(bar, text="\u2713 ABC", command=self.correct_out, bg=E, fg=FG,
+                           activebackground=ACT, activeforeground=FG, relief="flat", bd=0,
                            highlightthickness=0, padx=8, cursor="hand2", font=("Segoe UI", 8, "bold"))
             cb.grid(row=0, column=4, sticky="ns")
             self._add_hint(cb, _("ABC (b\u00eata) : corrige et copie en fran\u00e7ais, SANS traduire. Correcteur en d\u00e9veloppement : relis avant d'envoyer."))
         self.out_lang.trace_add("write", lambda *a: self._show_lang())
         self._show_lang()
-        tb = FlatButton(bar, text=_("Traduire + copier"), command=self.send_out, bg=T["accent"], fg=T["accent_fg"],
-                       activebackground=T["accent_act"], activeforeground=T["accent_fg"],
+        tb = FlatButton(bar, text=_("Traduire + copier"), command=self.send_out,
+                       bg=E if clear else T["accent"], fg=NAME if clear else T["accent_fg"],
+                       activebackground=ACT if clear else T["accent_act"],
+                       activeforeground=NAME if clear else T["accent_fg"],
                        relief="flat", highlightthickness=0, bd=0, padx=12, font=("Segoe UI", 9, "bold"))
         tb.grid(row=0, column=5, sticky="ns")
         # coins arrondis de la barre : 4 petites images posees par-dessus les coins (tkinter n'arrondit pas)
         self._corner_imgs = []
+        TBC = E if clear else T["accent"]
         for corner, inside, rx, ry in (("nw", B, 0, 0), ("sw", B, 0, 1),
-                                       ("ne", T["accent"], 1, 0), ("se", T["accent"], 1, 1)):
+                                       ("ne", TBC, 1, 0), ("se", TBC, 1, 1)):
             try:
-                img = tk.PhotoImage(data=base64.b64encode(corner_png(9, inside, P, corner)).decode("ascii"),
+                img = tk.PhotoImage(data=base64.b64encode(corner_png(9, inside, WIN_HOLE if clear else P,
+                                                                     corner)).decode("ascii"),
                                     format="png")
             except tk.TclError:
                 continue
