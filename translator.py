@@ -445,7 +445,9 @@ EN = {
     "Toujours au premier plan": "Always on top",
     "Afficher aussi les messages deja dans ta langue": "Also show messages already in your language",
     "Se fermer quand WoW se ferme": "Close when WoW closes",
-    "Police du tchat": "Chat font", "Style du texte": "Text style",
+    "Police du tchat": "Chat font", "Style du texte": "Text style", "Appliquer": "Apply",
+    "R\u00e9glages appliqu\u00e9s": "Settings applied",
+    "Applique les changements sans fermer les r\u00e9glages.": "Applies the changes without closing the settings.",
     "Effet sur fond transparent": "Effect on transparent background",
     "Texte normal": "Normal text", "Gras": "Bold", "Italique": "Italic", "Gras italique": "Bold italic",
     "Ombre seule": "Shadow", "Contour noir": "Black outline", "Sans effet": "No effect",
@@ -7378,7 +7380,8 @@ class App:
         wm.grid(row=2, column=1, columnspan=2, sticky="w", padx=6)
         self._round(wm, 4, T["entry"], P)
 
-        def ok():
+        def ok(close=True):
+            """Enregistrer (ferme la fenetre) ou Appliquer (close=False : la fenetre des reglages reste ouverte)."""
             global UI
             new_ui = "en" if uv.get() == "English" else "fr"
             ui_changed = new_ui != UI
@@ -7387,7 +7390,8 @@ class App:
             corr_changed = corr_changed or bool(bv["chat_bg"].get()) != bool(self.cfg.get("chat_bg", True))
             corr_changed = corr_changed or bool(bv["chat_transparent"].get()) != bool(self.cfg.get("chat_transparent", False))
             for key, var, ch, cur in (("font_family", fontv, FONT_CH, str(self.cfg.get("font_family") or "Segoe UI")),
-                                      ("text_style", stylev, STYLE_CH, cur_style),
+                                      ("text_style", stylev, STYLE_CH,
+                                       str(self.cfg.get("text_style") or ("gras" if clear_ui(self.cfg) else "normal"))),
                                       ("text_effect", effv, EFF_CH, str(self.cfg.get("text_effect", "ombre")))):
                 new = {n: k for k, n in ch}.get(var.get(), cur)
                 if new != cur:                         # police / style / effet change : la fenetre est refaite
@@ -7431,10 +7435,25 @@ class App:
             auto_txt = _("Langue de reponse : %s (auto, d'apres %s)").split("%s")[1]
             if not self.cfg.get("reply_lang_auto") and auto_txt in str(self.out_result.cget("text")):
                 self.out_result.config(text="")
-            win.destroy()
+            if close:
+                win.destroy()
+            else:                                        # Appliquer : deja pris en compte, a ne pas refaire
+                clogo["new"], clogo["remove"] = None, False
+                cimg["new"], cimg["remove"] = None, False
             if new_theme:
                 self.apply_theme(self.cfg["theme"])
             self._update_cover()
+            if not close:
+                if ui_changed:                           # langue de l'interface : les reglages sont refaits
+                    win.destroy()
+                    self.open_settings()
+                else:
+                    try:
+                        win.lift()
+                        win.attributes("-topmost", True)
+                    except tk.TclError:
+                        pass
+                    self.status.set(_("R\u00e9glages appliqu\u00e9s"))
 
         def on_chat():
             if self.place_on_chat():
@@ -7449,11 +7468,20 @@ class App:
         self._round(pb, 5, T["entry"], P)
         place_lbl = tk.Label(fw, text="", bg=P, fg=T["muted"], wraplength=300, justify="left")
         place_lbl.grid(row=row, column=1, sticky="w", padx=6, pady=(6, 0))
-        sb_ = tk.Button(win, text=_("Enregistrer"), command=ok, bg=T["accent"], fg=T["accent_fg"],
+        btf = tk.Frame(win, bg=P)
+        btf.grid(row=2, column=1, sticky="e", padx=18, pady=14)
+        ab_ = tk.Button(btf, text=_("Appliquer"), command=lambda: ok(close=False), bg=T["entry"], fg=T["fg"],
+                        activebackground=T["btn_act"], activeforeground=T["fg"],
+                        relief="flat", bd=0, highlightthickness=0, padx=14, pady=5, cursor="hand2",
+                        font=("Segoe UI", 9, "bold"))
+        ab_.pack(side="left", padx=(0, 8))
+        self._round(ab_, 5, T["entry"], P)
+        self._add_hint(ab_, _("Applique les changements sans fermer les r\u00e9glages."))
+        sb_ = tk.Button(btf, text=_("Enregistrer"), command=ok, bg=T["accent"], fg=T["accent_fg"],
                         activebackground=T["accent_act"], activeforeground=T["accent_fg"],
                         relief="flat", bd=0, highlightthickness=0, padx=16, pady=5, cursor="hand2",
                         font=("Segoe UI", 9, "bold"))
-        sb_.grid(row=2, column=1, sticky="e", padx=18, pady=14)
+        sb_.pack(side="left")
         show_tab("trad")
         self._round(sb_, 5, T["accent"], P)
         # toujours au meme endroit : au milieu de l'ecran (avant : place choisie au hasard par Windows)
