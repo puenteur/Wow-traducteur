@@ -874,8 +874,8 @@ local function BuildSettings(title, close)
     end)
   -- 2.0.8 : fond transparent du traducteur -> le tchat de WoW ne doit plus se voir derriere
   S.hidewow = T(L("Cacher le tchat de WoW", "Hide the WoW chat"),
-    L("Pour le fond transparent du traducteur : les messages de WoW deviennent invisibles (la case pour écrire reste).",
-      "For the translator's transparent background: the WoW messages become invisible (the typing box stays)."),
+    L("Le traducteur affiche le tchat à la place (la case pour écrire reste).",
+      "The translator shows the chat instead (the typing box stays)."),
     function() return ChatFRDB.hideWoWChat end,
     function(v)
       ChatFRDB.hideWoWChat = v
@@ -2439,7 +2439,7 @@ local function ApplyMode(mode)
   if mode == "local" then
     -- tout dans le jeu : la fenetre ChatFR affiche le tchat avec les mots traduits
     if ChatFRDB.hideWoWChat then          -- 2.0.8 : option du mode traducteur, plus utile ici
-      ChatFRDB.hideWoWChat = false
+      ChatFRDB.hideWoWChat = nil            -- (repassera cochee par defaut si on rechoisit le traducteur)
       if not ChatFRDB.replacechat and ns.RestoreWoWChat then pcall(ns.RestoreWoWChat) end
     end
     ChatFRDB.hidden = false
@@ -2463,6 +2463,9 @@ local function ApplyMode(mode)
     end
     ChatFRDB.hidden = true
     if win then win:Hide() end
+    -- 2.0.8 : "Cacher le tchat de WoW" coche par defaut (le traducteur affiche le tchat a la place) ;
+    -- decoche par le joueur : on respecte son choix
+    if ChatFRDB.hideWoWChat == nil then ChatFRDB.hideWoWChat = true end
     if ns.ApplyHideWoWChat then pcall(ns.ApplyHideWoWChat) end
     ChatFRDB.chatnotes = false
     ChatFRDB.autolog = true
