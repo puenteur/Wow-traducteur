@@ -4611,6 +4611,29 @@ EN_JARGON = {k for k in LEX_EXPAND if re.fullmatch(r"[a-z]+", k) and k not in SU
 # Expressions entieres (regex, remplacement) appliquees avant les mots seuls : "LFM Hogger" ne doit pas
 # devenir "cherche plus de Hogger", ni "whisp for inv" "fouette pour inviter".
 LEX_PHRASES = [
+    # --- 2.0.8 (journal du 4/12) ---
+    # "LFM Princess run need tank and dps" (Google : "vous avez besoin de tank et DPS")
+    (r"(?<=[a-z0-9])\s+need\s+(?:a\s+)?(tanks?|heals?|healers?|dps)\b", r", looking for \1"),
+    (r"\bneed\s+(?:a\s+)?(tanks?|heals?|healers?|dps)\b", r"looking for \1"),
+    (r"\bprincess\s+run\b", "Maraudon Princess run"),
+    # "LF LOCK PICK 225 SW" (Google : "crocheter les serrures 225")
+    (r"\blf\s+lock\s*pick(?:ing)?\s+(\d{2,3})\b", r"looking for a rogue with \1 lockpicking"),
+    (r"\block\s*pick\s+(\d{2,3})\+?\s+available\b", r"lockpicking \1+ available"),
+    # enchantements : "WRIST +9 Str" (POIGNET), "Mighty Heal & SP 2H Weapon", "8% MS Boots", "All Neck", "15 STR Hand"
+    (r"\bwrist\b", "bracers"),
+    (r"\bmighty\s+heal\s*&\s*sp\s+2h\s+weapon\b", "two-handed weapon healing and spell power"),
+    (r"\b(\d{1,2})\s*%\s*ms\s+boots\b", r"boots \1% movement speed"),
+    (r"\ball\s+neck\b", "all necklace enchants"),
+    (r"\b(\d{1,2})\s*str\s+hand\b", r"gloves +\1 strength"),
+    # "Have Mats, will tip!" (Google : "Ayez le materiel")
+    (r"\bhave\s+mats\b", "I have the materials"),
+    (r"\bwill\s+tip\b", "I will give a tip"),
+    # "LF CZ guild" (Google : "la guilde CZ")
+    (r"\bcz\s+guild\b", "Czech guild"),
+    # "lf mage for 55 water" (Google : "55 d'eau")
+    (r"\b(\d{2})\s+water\b", r"level \1 water"),
+    # "LF Portal, IF to Darnassus" (IF restait IF)
+    (r"\bportal,\s*if\s+to\b", "portal, Ironforge to"),
     # --- 2.0.7 (journal du 3/12) ---
     # "free ur mats/10g with my mats" (Google : "liberez vos materiaux")
     (r"\bfree\s+(?:ur|your|yr)\s+mats\b", "free with your materials"),
@@ -5027,6 +5050,9 @@ def is_coin_only(text):
 # Mots de jeu que Google traduit dans leur sens courant. (mot du message, langue du message, remplacements
 # dans la traduction). Islandais "gildi" = guilde (pas "valeur") ; "unstuck" = se debloquer (pas "se decoller").
 WORD_FIXES = [
+    # 2.0.8 : "FRESHLY BAKED CRUSADER ENCHANT" (Google : "fraichement cuit") ; "Insight" = Intuition
+    (r"(?i)\bbaked\b", "en", [("fra\u00eechement cuite", "toute chaude"), ("fra\u00eechement cuit", "tout chaud")]),
+    (r"(?i)\binsight\b", "en", [("Insight", "Intuition")]),
     # "Arcanite bar CD" : on garde le mot des joueurs, "CD", avec l'explication
     (r"(?i)\bcds?\b", "en", [("temps de recharge", "CD (temps de recharge)")]),
     # "summon" = invocation (Google : "convocation")
