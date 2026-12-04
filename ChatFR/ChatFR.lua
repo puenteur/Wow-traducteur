@@ -1657,7 +1657,7 @@ local function ApplyHideWoWChat()
     HideOneChat(_G.ChatFrame1)
   end
   -- onglets (General, Journal de combat...) : caches, et recaches si le jeu les reaffiche
-  local tabs = { _G.GeneralDockManager }
+  local tabs = {}                          -- (pas GeneralDockManager : des boutons du tchat peuvent etre dedans)
   if type(dock) == "table" then
     for _, cf in ipairs(dock) do
       local n = cf.GetName and cf:GetName()
@@ -1673,6 +1673,16 @@ local function ApplyHideWoWChat()
           if ChatFRDB and ChatFRDB.hideWoWChat and ChatFRDB.mode ~= "local" then self:Hide() end
         end)
       end
+    end
+  end
+  -- boutons du cote (bulle = menu du tchat, haut-parleur = vocal / lecture a voix haute) : restent visibles
+  for _, n in ipairs({ "ChatFrame1ButtonFrame", "ChatFrameMenuButton", "ChatFrameChannelButton",
+                       "ChatFrameToggleVoiceDeafenButton", "ChatFrameToggleVoiceMuteButton",
+                       "TextToSpeechButtonFrame", "TextToSpeechButton", "QuickJoinToastButton" }) do
+    local b = _G[n]
+    if b and b.SetIgnoreParentAlpha then
+      b:SetIgnoreParentAlpha(true)
+      if b.EnableMouse and b:IsObjectType("Button") then b:EnableMouse(true) end
     end
   end
   local qb = _G.CombatLogQuickButtonFrame_Custom          -- barre des filtres du journal de combat
