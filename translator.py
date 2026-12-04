@@ -181,7 +181,7 @@ CONFIG_PATH = os.path.join(DATA_DIR, "translator_config.json")
 # telechargement a la main). Secours : les memes fichiers dans le depot, au tag de la version.
 UPDATE_ZIP = "https://github.com/puenteur/Wow-traducteur/releases/download/v%s/WoW-Traducteur-%s.zip"
 UPDATE_RAW = "https://raw.githubusercontent.com/puenteur/Wow-traducteur/v%s/"
-UPDATE_FILES = ("translator.py", "Lancer le traducteur.bat")
+UPDATE_FILES = ("translator.py", "Lancer le traducteur.bat", "lanceur.py")
 
 
 def _http_get(url, timeout=30):
@@ -8460,10 +8460,115 @@ def single_instance():
         return True
 
 
+# 2.0.8 : petit lanceur (lanceur.py, lance par le .bat) : mise a jour et reparation AVANT d'ouvrir le
+# traducteur. Il est range ici (zlib + base64) pour qu'une mise a jour qui ne telecharge que translator.py
+# l'installe quand meme. Refait avec dev-tools/embed_lanceur.py quand lanceur.py change.
+LANCEUR_VER = 1
+LANCEUR_CODE = (
+    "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"
+    "ByxBy2I="
+)
+
+
+def install_lanceur():
+    """Cree ou met a jour lanceur.py a cote du traducteur (s'il manque ou s'il est plus ancien)."""
+    path = os.path.join(HERE, "lanceur.py")
+    try:
+        cur = open(path, "rb").read() if os.path.exists(path) else b""
+        m = re.search(rb"^LANCEUR_VER = (\d+)", cur, re.M)
+        if m and int(m.group(1)) >= LANCEUR_VER:
+            return
+        data = zlib.decompress(base64.b64decode(LANCEUR_CODE))
+        with open(path + ".new", "wb") as f:
+            f.write(data)
+        os.replace(path + ".new", path)
+    except Exception:  # noqa
+        log_error("installation du lanceur", tb=False)
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "--selftest":      # 2.0.8 : test avant une mise a jour
         print("SELFTEST OK")
         return
+    install_lanceur()
     if not single_instance():
         return
     if os.name == "nt":      # coordonnees en vrais pixels (necessaire pour lire la bande)
