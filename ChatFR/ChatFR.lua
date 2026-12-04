@@ -808,7 +808,7 @@ local function BuildSettings(title, close)
         if ChatFRDB.fontface == "jeu" then ChatFRDB.fontface = nil end
         ApplyFont()
       end),
-    fontoutline = C(L("Contour du texte", "Text outline"), L("Un contour noir rend le texte plus lisible sur un fond transparent.", "A black outline makes text easier to read on a transparent background."),
+    fontoutline = C(L("Contour du texte", "Text outline"), L("Plus lisible sur un fond transparent.", "Easier to read on a transparent background."),
       function()
         local o = ChatFRDB.fontoutline
         if o == nil then return L("Comme le jeu", "Like the game") end
@@ -895,8 +895,10 @@ local function BuildSettings(title, close)
       group = L("Général", "General"), rows = { { S.enabled }, { S.minimap }, { S.theme }, { S.linktips } } },
     { id = "win", mode = "local", label = L("Fenêtre du tchat", "Chat window"), desc = L("La fenêtre ChatFR et sa place à l'écran.", "The ChatFR window and where it goes."),
       group = L("Fenêtre", "Window"), rows = { { S.window }, { S.replace }, { S.combat }, { S.autohide } } },
-    { id = "look", mode = "local", label = L("Police et couleurs", "Font and colors"), desc = L("Taille du texte et couleur de chaque canal.", "Text size and each channel's color."),
+    { id = "look", mode = "local", label = L("Police", "Font"), desc = L("Police, contour, taille du texte et opacité du fond.", "Font, outline, text size and background opacity."),
       group = L("Texte", "Text"), rows = { { S.fontface }, { S.fontoutline }, { S.fontsize }, { S.alpha } } },
+    { id = "col", mode = "local", label = L("Couleurs", "Colors"), desc = L("Couleur de chaque canal (comme dans le tchat de WoW).", "Each channel's color (like in the WoW chat)."),
+      group = L("Couleurs", "Colors"), rows = {} },
     { id = "tr", mode = "local", label = L("Traduction", "Translation"), desc = L("La traduction mot à mot de ChatFR (sans Internet).", "ChatFR's word-by-word translation (no Internet)."),
       group = L("Traduction mot à mot", "Word by word"), rows = { { S.chatnotes }, { S.common }, { S.skipfr }, { S.skipme } } },
     { id = "wt", mode = "trad", label = L("WoW Traducteur", "WoW Translator"), desc = L("Le programme à télécharger, et ce que ChatFR lui transmet.", "The program to download, and what ChatFR passes to it."),
@@ -999,7 +1001,7 @@ local function BuildSettings(title, close)
     end
     -- 2.0.6 : page Police et couleurs : couleur de chaque canal (meme reglage que les couleurs du tchat
     -- de WoW : la couleur change aussi dans le tchat du jeu). Clic sur un canal : palette de couleurs.
-    if sec.id == "look" then
+    if sec.id == "col" then                   -- 2.0.8 : rubrique a part (avant : sous la police, elle depassait)
       local card = CreateFrame("Frame", nil, pg, "BackdropTemplate")
       card:SetHeight(230)
       card:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
