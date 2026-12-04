@@ -6081,8 +6081,8 @@ class App:
 
     def on_chatfr_ver(self, ver):
         """ChatFR envoie sa version toutes les 30 s : si elle differe de la notre, on previent (une fois)."""
-        def num(v):
-            return tuple(int(x) for x in re.findall(r"\d+", v))
+        def num(v):                                # 2.0.8 : 3 premiers numeros seulement (ChatFR 2.0.7.1 = correctif
+            return tuple(int(x) for x in re.findall(r"\d+", v))[:3]     # de l'addon seul, pas une autre version)
         if ver:
             self._chatfr_ver = ver                 # pour le rapport de bug
         if not ver or num(ver) == num(VERSION) or getattr(self, "_ver_warned", None) == ver:
