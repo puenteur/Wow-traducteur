@@ -190,6 +190,26 @@ def _http_get(url, timeout=30):
         return r.read()
 
 
+def selftest_update(code):
+    """2.0.8 : lance le nouveau translator.py a part avec --selftest (il se charge puis s'arrete tout
+    de suite, sans fenetre). S'il plante au chargement, on ne remplace rien (en 2.0.7, une erreur dans
+    la fenetre des nouveautes faisait planter le programme au demarrage)."""
+    tmp = os.path.join(HERE, "translator_test.py")
+    try:
+        with open(tmp, "wb") as f:
+            f.write(code)
+        flags = 0x08000000 if os.name == "nt" else 0          # CREATE_NO_WINDOW
+        r = subprocess.run([sys.executable, tmp, "--selftest"], cwd=HERE, timeout=60, capture_output=True,
+                           creationflags=flags)
+        if r.returncode != 0 or b"SELFTEST OK" not in r.stdout:
+            raise ValueError(_("fichier inattendu") + " (test)")
+    finally:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+
+
 def download_update(latest):
     """-> {nom: contenu} pour UPDATE_FILES. D'abord le zip de la release, sinon le depot."""
     try:
@@ -247,7 +267,8 @@ DEFAULTS = {
     "ui_lang": "",                  # langue de l'interface : "fr" ou "en" (choisie au premier lancement)
     "hints": True,                  # info-bulles au survol des boutons
     "journal": False,               # journal des traductions (cache : /journal), pour corriger les erreurs
-    "cover_band": False,            # rectangle par-dessus la bande de cases (invisible pour la capture)
+    "cover_band": True,             # rectangle par-dessus la bande de cases (invisible pour la capture) ; 2.0.8 : coche par defaut
+    "chat_transparent": False,      # 2.0.8 : fond du tchat transparent (on voit le jeu derriere le texte)
     "player_card": False,           # fiche du joueur (classe, race, niveau) au survol de son pseudo
 }
 
@@ -347,6 +368,8 @@ EN = {
     "ABC (b\u00eata) : corrige et copie en fran\u00e7ais, SANS traduire. Correcteur en d\u00e9veloppement : relis avant d'envoyer.":
         "ABC (beta): corrects and copies in French, WITHOUT translating. Checker still in development: read it before sending.",
     "Cacher la bande de cases color\u00e9es (essai)": "Hide the strip of colored squares (test)",
+    "Cacher la bande de cases color\u00e9es (cadre \u00ab ChatFR \u00bb par-dessus)": "Hide the strip of colored squares (\"ChatFR\" box over it)",
+    "Fond du tchat transparent (on voit le jeu derri\u00e8re)": "Transparent chat background (see the game behind)",
     "Info-bulles au survol des boutons": "Tooltips when hovering buttons",
     "Nouveaut\u00e9s des versions": "What's new (all versions)",
     "Cache-bande d\u00e9sactiv\u00e9 : il emp\u00eachait de lire la bande de cases color\u00e9es.":
@@ -1472,7 +1495,10 @@ class ChatCanvas(tk.Canvas):
 
     def __init__(self, master, app):
         T = app.T
-        tk.Canvas.__init__(self, master, bg=T["bg"], highlightthickness=0, bd=0, takefocus=0)
+        # 2.0.8 : fond transparent -> le fond prend la couleur que Windows rend invisible
+        self.clear = bool(app.cfg.get("chat_transparent")) and sys.platform.startswith("win")
+        tk.Canvas.__init__(self, master, bg=WIN_HOLE if self.clear else T["bg"], highlightthickness=0, bd=0,
+                           takefocus=0)
         self.app, self.T, self.text = app, T, app.text
         self.motif = chat_motif(app.cfg.get("theme", "Sombre"))
         self.top = 0                          # defilement, en pixels
@@ -1858,6 +1884,8 @@ class ChatCanvas(tk.Canvas):
         self._bg_size = (W, H)
         self.delete("bg")
         T = self.T
+        if self.clear:                                           # fond transparent : rien a dessiner
+            return
         img = self._custom_bg(W, H)
         if img is not None:                                      # image choisie par le joueur
             self._bg_img = img
@@ -1992,6 +2020,10 @@ class ChatCanvas(tk.Canvas):
                 if it[0] == "t":
                     st = it[4]
                     f = self._ufont(st["font"]) if st["ul"] else self._font(st["font"])
+                    if self.clear:                     # ombre noire : lisible sur n'importe quel decor du jeu
+                        for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+                            self.create_text(self.PADX + it[1] + dx, ry + r["asc"] - f[1] + dy, text=it[5],
+                                             anchor="nw", fill="#000000", font=f[0], tags=("txt",))
                     self.create_text(self.PADX + it[1], ry + r["asc"] - f[1], text=it[5], anchor="nw",
                                      fill=st["fg"], font=f[0], tags=("txt",))
                 else:
@@ -2486,7 +2518,7 @@ HELP_TEXT = """# Comment ça marche
 # Pour commencer
 - Lance WoW en mode Fenêtré ou Plein écran (fenêtré), puis le traducteur avec « Lancer le traducteur.bat ».
 - Attends « Pont image : OK » : les messages arrivent traduits en 1 à 2 secondes, avec la langue d'origine entre crochets ([EN], [DE]...).
-- Ne recouvre pas la bande de cases colorées : sans elle, le traducteur ne reçoit plus rien.
+- Ne recouvre pas la bande de cases colorées avec une autre fenêtre : sans elle, le traducteur ne reçoit plus rien. Pour ne plus la voir : Réglages → Fenêtre → « Cacher la bande de cases colorées » (coché par défaut) : un cadre « ChatFR » se pose dessus, invisible pour la capture, et le traducteur lit la bande à travers (Windows 10 de 2020 ou plus récent).
 # Traduction du tchat
 - Traduit en direct les messages de toutes les langues (anglais, espagnol, allemand, russe...) vers le français, ou vers la langue choisie dans les Réglages.
 - Tous les canaux : dire, crier, groupe, raid, guilde, chuchotements (en jeu et Battle.net), Général, Commerce, Recherche de groupe...
@@ -2508,6 +2540,7 @@ HELP_TEXT = """# Comment ça marche
 - Onglet « Couleurs (daltonisme) » : couleurs adaptées au daltonisme (rouge-vert ou bleu-jaune), et couleur de chaque canal au choix (roue des couleurs, luminosité, opacité).
 - Cadenas (en haut à droite) : verrouille la position et la taille de la fenêtre.
 - Mon image de fond : Réglages → Fenêtre → coche « Image de fond dans le tchat », puis « Mon image de fond » → Choisir… (JPG, PNG, BMP ou GIF ; un WebP doit d'abord être enregistré en PNG ou JPG). Règle le voile (lisibilité) et le cadrage (remplir, image entière, étirer), puis Enregistrer.
+- Fond transparent : Réglages → Fenêtre → « Fond du tchat transparent » : on voit le jeu derrière le texte (le texte a une ombre noire pour rester lisible). Un clic dans le vide du tchat passe au jeu ; clique sur un message ou utilise la barre de défilement.
 - Mon logo (barre du haut) : même onglet, « Mon logo » → Choisir… Un PNG à fond transparent rend le mieux ; un fond uni (blanc…) est retiré tout seul. « Retirer » remet le fond dessiné ou l'emblème du thème.
 - Le traducteur ne fournit aucune image : tu choisis les tiennes, elles restent sur ton PC (dossier %APPDATA%\\WoW-Traducteur\\fond). Utilise des images que tu as le droit d'utiliser, sous ta responsabilité.
 - Se cache quand WoW n'est pas la fenêtre active et revient avec lui (option dans les Réglages).
@@ -2533,7 +2566,7 @@ HELP_TEXT_EN = """# How it works
 # Getting started
 - Run WoW in Windowed or Fullscreen (windowed) mode, then start the translator with "Lancer le traducteur.bat".
 - Wait for "Image bridge: OK": messages arrive translated within 1 to 2 seconds, with the original language in brackets ([DE], [FR]...).
-- Don't cover the strip of colored squares: without it, the translator receives nothing.
+- Don't cover the strip of colored squares with another window: without it, the translator receives nothing. To stop seeing it: Settings → Window → "Hide the strip of colored squares" (on by default): a "ChatFR" box sits on it, invisible to the capture, and the translator reads the strip through it (Windows 10 from 2020 or newer).
 # Chat translation
 - Translates messages from any language (French, Spanish, German, Russian...) into English live, or into the language chosen in Settings.
 - All channels: say, yell, party, raid, guild, whispers (in game and Battle.net), General, Trade, Looking for Group...
@@ -2554,6 +2587,7 @@ HELP_TEXT_EN = """# How it works
 - "Colors (color blindness)" tab: colors suited to color blindness (red-green or blue-yellow), and any color you like for each channel (color wheel, brightness, opacity).
 - Padlock (top right): locks the window position and size.
 - My background image: Settings → Window → tick "Background image in the chat", then "My background image" → Choose… (JPG, PNG, BMP or GIF; save a WebP as PNG or JPG first). Adjust the veil (readability) and the framing (fill, whole image, stretch), then Save.
+- Transparent background: Settings → Window → "Transparent chat background": you see the game behind the text (the text has a black shadow to stay readable). A click on an empty part of the chat goes to the game; click a message or use the scroll bar.
 - My logo (top bar): same tab, "My logo" → Choose… A PNG with a transparent background works best; a plain background (white…) is removed automatically. "Remove" brings back the drawn background or the theme emblem.
 - The translator doesn't come with any image: you choose your own, they stay on your PC (%APPDATA%\\WoW-Traducteur\\fond folder). Use images you are allowed to use, at your own risk.
 - Hides when WoW is not the active window and comes back with it (option in Settings).
@@ -2819,6 +2853,8 @@ def load_config():
         pass
     if cfg.get("theme") in THEME_REPLACED:      # theme retire en 2.0.6 : le plus proche a la place
         cfg["theme"] = THEME_REPLACED[cfg["theme"]]
+    if not cfg.get("cover208"):                 # 2.0.8 : cache-bande active une fois pour tous (decochable)
+        cfg["cover_band"], cfg["cover208"] = True, True
     return cfg
 
 
@@ -5123,6 +5159,12 @@ class App:
     # ---- interface -------------------------------------------------------
     def apply_window_cfg(self):
         self.root.attributes("-topmost", bool(self.cfg["topmost"]))
+        if sys.platform.startswith("win"):          # 2.0.8 : fond du tchat transparent
+            clear = bool(self.cfg.get("chat_transparent")) and getattr(self, "chat", None) is not None
+            try:
+                self.root.attributes("-transparentcolor", WIN_HOLE if clear else "")
+            except tk.TclError:
+                pass
         try:
             self.root.attributes("-alpha", float(self.cfg["alpha"]))
         except tk.TclError:
@@ -5196,7 +5238,8 @@ class App:
         # projet "Fond" : tchat dessine sur un canevas avec une image de fond (le tk.Text reste, cache,
         # il garde le texte et ses tags). Desactive ou en cas de probleme : l'ancien tk.Text, affiche.
         self.chat = None
-        if self.cfg.get("chat_bg", True) and not getattr(self, "_chat_bg_failed", False):
+        if ((self.cfg.get("chat_bg", True) or self.cfg.get("chat_transparent"))
+                and not getattr(self, "_chat_bg_failed", False)):
             try:
                 self.chat = ChatCanvas(mid, self)
             except Exception:  # noqa
@@ -6880,7 +6923,6 @@ class App:
         field("adv", _("Source (pont ou log)"), "source", 8)
         field("adv", _("Fichier de log (si source=log)"), "log_path", 52)
         check("adv", _("Mises a jour automatiques (au lancement)"), "auto_update")
-        check("adv", _("Cacher la bande de cases color\u00e9es (essai)"), "cover_band")
         # curseurs aux couleurs du theme (avant : gris de Windows)
         st = ttk.Style()
         st.configure("Theme.Horizontal.TScale", background=T["accent"], troughcolor=T["btn_act"],
@@ -6949,7 +6991,9 @@ class App:
         check("fen", _("Se cacher quand un menu du jeu s'ouvre (menu du tchat, clic droit)"), "hide_on_menu")
         check("fen", _("Se fermer quand WoW se ferme"), "autoclose")
         check("fen", _("Info-bulles au survol des boutons"), "hints")
+        check("fen", _("Cacher la bande de cases color\u00e9es (cadre \u00ab ChatFR \u00bb par-dessus)"), "cover_band")
         check("fen", _("Image de fond dans le tchat"), "chat_bg")
+        check("fen", _("Fond du tchat transparent (on voit le jeu derri\u00e8re)"), "chat_transparent")
         # "Mon image de fond" : une image de ton PC (rien n'est fourni avec le programme)
         cimg = {"new": None, "remove": False}
         row = label("fen", _("Mon image de fond"))
@@ -7071,6 +7115,7 @@ class App:
             corr_changed = bool(bv["correcteur"].get()) != bool(self.cfg.get("correcteur", UI == "fr"))
             # tchat avec image de fond active / desactive : la fenetre est refaite
             corr_changed = corr_changed or bool(bv["chat_bg"].get()) != bool(self.cfg.get("chat_bg", True))
+            corr_changed = corr_changed or bool(bv["chat_transparent"].get()) != bool(self.cfg.get("chat_transparent", False))
             # mon image de fond : nouvelle, retiree ou voile change -> le tchat est refait
             if clogo["new"] or clogo["remove"]:          # mon logo : la barre est refaite
                 self.set_custom_logo(clogo["new"])
@@ -7588,6 +7633,7 @@ class App:
                 if ('VERSION = "%s"' % latest).encode() not in code:
                     raise ValueError(_("fichier inattendu"))
                 compile(code, "translator.py", "exec")
+                selftest_update(code)            # 2.0.8 : le nouveau fichier doit au moins se charger
                 for name, data in got.items():
                     path = os.path.join(HERE, name)
                     if os.path.exists(path):
@@ -8415,6 +8461,9 @@ def single_instance():
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--selftest":      # 2.0.8 : test avant une mise a jour
+        print("SELFTEST OK")
+        return
     if not single_instance():
         return
     if os.name == "nt":      # coordonnees en vrais pixels (necessaire pour lire la bande)

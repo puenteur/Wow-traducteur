@@ -139,13 +139,26 @@ local function FrenchFix(t)
   return t
 end
 
+-- 2.0.8 : majuscules russes -> minuscules (string.lower ne touche pas a l'alphabet cyrillique) :
+-- "ЛФГ" se cherche comme "лфг" dans le dictionnaire
+local function RuLower(w)
+  if not w:find("[\208\209]") then return w end
+  return (w:gsub("\208([\128-\175])", function(c)
+    local b = c:byte()
+    if b == 129 then return "\209\145" end                         -- Ё -> ё
+    if b >= 144 and b <= 159 then return "\208" .. string.char(b + 32) end   -- А..П -> а..п
+    if b >= 160 and b <= 175 then return "\209" .. string.char(b - 32) end   -- Р..Я -> р..я
+    return "\208" .. c
+  end))
+end
+
 -- Annote un morceau de texte (sans liens) : plus longue expression d'abord
 local function AnnotateChunk(chunk, sub)
   local toks = {}
   for st, w, en in chunk:gmatch("()([%w'\128-\255]+)()") do   -- 2.0.6 : lettres accentuees = dans le mot
     local prev = toks[#toks]
     local sep = prev and chunk:sub(prev.e, st - 1) or ""
-    toks[#toks + 1] = { s = st, e = en, l = w:lower(), w = w,
+    toks[#toks + 1] = { s = st, e = en, l = RuLower(w:lower()), w = w,
       cap = (prev ~= nil and w:find("^%u%l+$") ~= nil and not sep:find("[%.!?]")) }
   end
   if #toks == 0 then return chunk end
