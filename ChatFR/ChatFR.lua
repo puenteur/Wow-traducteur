@@ -1639,16 +1639,35 @@ ns.ApplyReplaceChat = ApplyReplaceChat
 -- 2.0.8 : mode "avec WoW Traducteur" + option "Cacher le tchat de WoW" : l'onglet General devient invisible
 -- (pour le fond transparent du traducteur). Les messages arrivent toujours (journal, bande de cases),
 -- la case pour ecrire reste visible. Meme methode que "Remplacer le tchat de WoW".
-local function ApplyHideWoWChat()
-  if not ChatFRDB or ChatFRDB.mode == "local" or not ChatFRDB.hideWoWChat then return end
-  local cf = _G.ChatFrame1
-  if not cf then return end
+local function HideOneChat(cf)
+  if not cf or not cf.SetAlpha then return end
   cf:SetAlpha(0)
   if cf.EnableMouse then cf:EnableMouse(false) end
   if cf.EnableMouseWheel then cf:EnableMouseWheel(false) end
   if cf.SetHyperlinksEnabled then cf:SetHyperlinksEnabled(false) end   -- pas de liens invisibles cliquables
-  local eb = _G.ChatFrame1EditBox
-  if eb and eb.SetIgnoreParentAlpha then eb:SetIgnoreParentAlpha(true) end
+end
+local hideHooked
+local function ApplyHideWoWChat()
+  if not ChatFRDB or ChatFRDB.mode == "local" or not ChatFRDB.hideWoWChat then return end
+  -- tous les onglets ranges avec General (journal de combat, commerce...) ; les fenetres detachees restent
+  local dock = _G.GENERAL_CHAT_DOCK and _G.GENERAL_CHAT_DOCK.DOCKED_CHAT_FRAMES
+  if type(dock) == "table" and #dock > 0 then
+    for _, cf in ipairs(dock) do HideOneChat(cf) end
+  else
+    HideOneChat(_G.ChatFrame1)
+  end
+  local qb = _G.CombatLogQuickButtonFrame_Custom          -- barre des filtres du journal de combat
+  if qb and qb.SetAlpha then qb:SetAlpha(0) end
+  for i = 1, (_G.NUM_CHAT_WINDOWS or 10) do
+    local eb = _G["ChatFrame" .. i .. "EditBox"]
+    if eb and eb.SetIgnoreParentAlpha then eb:SetIgnoreParentAlpha(true) end
+  end
+  -- un onglet range plus tard dans le tchat (ou le journal de combat qui se charge) : cache aussi
+  if not hideHooked and hooksecurefunc then
+    hideHooked = true
+    if _G.FCF_DockFrame then hooksecurefunc("FCF_DockFrame", function() if ns.ApplyHideWoWChat then pcall(ns.ApplyHideWoWChat) end end) end
+    if _G.FCF_Tab_OnClick then hooksecurefunc("FCF_Tab_OnClick", function() if ns.ApplyHideWoWChat then pcall(ns.ApplyHideWoWChat) end end) end
+  end
 end
 ns.ApplyHideWoWChat = ApplyHideWoWChat
 
