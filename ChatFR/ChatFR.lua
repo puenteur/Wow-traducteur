@@ -793,6 +793,19 @@ local function BuildSettings(title, close)
       ChatFRDB.bridgecorner = CORNER_NEXT[ChatFRDB.bridgecorner or "TOPLEFT"] or "TOPLEFT"
       if ns.BridgeLayout then ns.BridgeLayout() end
     end)
+  -- 2.0.8 : fond transparent du traducteur -> le tchat de WoW ne doit plus se voir derriere
+  S.hidewow = T(L("Cacher le tchat de WoW", "Hide the WoW chat"),
+    L("Pour le fond transparent du traducteur : les messages de WoW deviennent invisibles (la case pour écrire reste).",
+      "For the translator's transparent background: the WoW messages become invisible (the typing box stays)."),
+    function() return ChatFRDB.hideWoWChat end,
+    function(v)
+      ChatFRDB.hideWoWChat = v
+      if v then
+        if ns.ApplyHideWoWChat then pcall(ns.ApplyHideWoWChat) end
+      elseif ns.RestoreWoWChat then
+        pcall(ns.RestoreWoWChat)                -- rechargement (bouton securise) pour le remettre en place
+      end
+    end)
   local function BR(key, label, d)
     return T(label, d, function() return ChatFRDB[key] end, function(v) ChatFRDB[key] = v end)
   end
@@ -808,7 +821,7 @@ local function BuildSettings(title, close)
     { id = "tr", mode = "local", label = L("Traduction", "Translation"), desc = L("La traduction mot à mot de ChatFR (sans Internet).", "ChatFR's word-by-word translation (no Internet)."),
       group = L("Traduction mot à mot", "Word by word"), rows = { { S.chatnotes }, { S.common }, { S.skipfr }, { S.skipme } } },
     { id = "wt", mode = "trad", label = L("WoW Traducteur", "WoW Translator"), desc = L("Le programme à télécharger, et ce que ChatFR lui transmet.", "The program to download, and what ChatFR passes to it."),
-      group = L("Liaison avec le traducteur", "Link with the translator"), rows = { { S.log }, { S.bridge }, { S.corner } } },
+      group = L("Liaison avec le traducteur", "Link with the translator"), rows = { { S.log }, { S.bridge }, { S.corner }, { S.hidewow } } },
     { id = "msg", mode = "trad", label = L("Messages envoyés", "Messages sent"), desc = L("Messages du jeu envoyés en plus au traducteur.", "Game messages also sent to the translator."),
       group = L("En plus du tchat", "Besides the chat"),
       rows = { { BR("brNpc", L("PNJ", "NPCs"), L("Ce que disent les personnages du jeu.", "What game characters say.")) },
@@ -1623,6 +1636,22 @@ local function ApplyReplaceChat()
 end
 ns.ApplyReplaceChat = ApplyReplaceChat
 
+-- 2.0.8 : mode "avec WoW Traducteur" + option "Cacher le tchat de WoW" : l'onglet General devient invisible
+-- (pour le fond transparent du traducteur). Les messages arrivent toujours (journal, bande de cases),
+-- la case pour ecrire reste visible. Meme methode que "Remplacer le tchat de WoW".
+local function ApplyHideWoWChat()
+  if not ChatFRDB or ChatFRDB.mode == "local" or not ChatFRDB.hideWoWChat then return end
+  local cf = _G.ChatFrame1
+  if not cf then return end
+  cf:SetAlpha(0)
+  if cf.EnableMouse then cf:EnableMouse(false) end
+  if cf.EnableMouseWheel then cf:EnableMouseWheel(false) end
+  if cf.SetHyperlinksEnabled then cf:SetHyperlinksEnabled(false) end   -- pas de liens invisibles cliquables
+  local eb = _G.ChatFrame1EditBox
+  if eb and eb.SetIgnoreParentAlpha then eb:SetIgnoreParentAlpha(true) end
+end
+ns.ApplyHideWoWChat = ApplyHideWoWChat
+
 -- 2.0.6 : retour au tchat de WoW (option decochee, ou passage a "Avec WoW Traducteur") : le jeu ne remet
 -- pas bien son tchat en place sans recharger l'interface, et il refuse ReloadUI() lance par un addon
 -- (teste le 29/11). -> alerte avec un bouton "Recharger maintenant" : bouton securise du jeu qui tape
@@ -2269,6 +2298,10 @@ local function ApplyMode(mode)
   ChatFRDB.showfr = true
   if mode == "local" then
     -- tout dans le jeu : la fenetre ChatFR affiche le tchat avec les mots traduits
+    if ChatFRDB.hideWoWChat then          -- 2.0.8 : option du mode traducteur, plus utile ici
+      ChatFRDB.hideWoWChat = false
+      if not ChatFRDB.replacechat and ns.RestoreWoWChat then pcall(ns.RestoreWoWChat) end
+    end
     ChatFRDB.hidden = false
     if win then win:Show() end
     ChatFRDB.chatnotes = false            -- deja dans la fenetre ChatFR : pas en double dans le tchat
@@ -2290,6 +2323,7 @@ local function ApplyMode(mode)
     end
     ChatFRDB.hidden = true
     if win then win:Hide() end
+    if ns.ApplyHideWoWChat then pcall(ns.ApplyHideWoWChat) end
     ChatFRDB.chatnotes = false
     ChatFRDB.autolog = true
     if LoggingChat and not LoggingChat() then LoggingChat(true) end
@@ -2908,6 +2942,7 @@ f:SetScript("OnEvent", function(_, event, name, author, a3, a4, a5, a6, a7, a8, 
     pcall(ApplyTheme)
     pcall(HookReplaceChat)
     pcall(ApplyReplaceChat)
+    pcall(ApplyHideWoWChat)
     if ChatFRDB.mode == "local" and not ChatFRDB.replacechat and not ChatFRDB.keepPlaced then
       pcall(PlaceAboveWoWChat)            -- 2.0.6 : "Garder les deux" : au-dessus du tchat de WoW
     end
