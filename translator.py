@@ -270,7 +270,9 @@ DEFAULTS = {
     "cover_band": True,             # rectangle par-dessus la bande de cases (invisible pour la capture) ; 2.0.8 : coche par defaut
     "chat_transparent": False,      # 2.0.8 : fond du tchat transparent (on voit le jeu derriere le texte)
     "launch_wow": False,            # 2.0.8 : le lanceur ouvre aussi WoW Forever (par Battle.net)
-    "clear_text": "gras",           # 2.0.8 : texte sur fond transparent : "gras" (gras + ombre), "ombre", "contour"
+    "font_family": "Segoe UI",      # 2.0.8 : police du tchat
+    "text_style": "",               # 2.0.8 : "normal", "gras", "italique", "gras_italique" ("" : gras si fond transparent)
+    "text_effect": "ombre",         # 2.0.8 : effet du texte sur fond transparent : "ombre", "contour", "aucun"
     "player_card": False,           # fiche du joueur (classe, race, niveau) au survol de son pseudo
 }
 
@@ -443,8 +445,10 @@ EN = {
     "Toujours au premier plan": "Always on top",
     "Afficher aussi les messages deja dans ta langue": "Also show messages already in your language",
     "Se fermer quand WoW se ferme": "Close when WoW closes",
-    "Texte sur fond transparent": "Text on transparent background",
-    "Gras + ombre": "Bold + shadow", "Ombre seule": "Shadow only", "Contour noir": "Black outline",
+    "Police du tchat": "Chat font", "Style du texte": "Text style",
+    "Effet sur fond transparent": "Effect on transparent background",
+    "Texte normal": "Normal text", "Gras": "Bold", "Italique": "Italic", "Gras italique": "Bold italic",
+    "Ombre seule": "Shadow", "Contour noir": "Black outline", "Sans effet": "No effect",
     "Lancer WoW Forever en m\u00eame temps (par Battle.net)": "Start WoW Forever at the same time (through Battle.net)",
     "Se cacher quand WoW n'est pas la fenetre active": "Hide when WoW is not the active window",
     "Langue de reponse automatique (dernier message etranger)": "Automatic reply language (last foreign message)",
@@ -1522,8 +1526,8 @@ class ChatCanvas(tk.Canvas):
         T = app.T
         # 2.0.8 : fond transparent -> le fond prend la couleur que Windows rend invisible
         self.clear = clear_ui(app.cfg)
-        # 2.0.8 : style du texte sur fond transparent (Reglages -> Fenetre)
-        self.clear_style = str(app.cfg.get("clear_text", "gras")) if self.clear else ""
+        # 2.0.8 : effet du texte sur fond transparent (Reglages -> Fenetre)
+        self.clear_style = str(app.cfg.get("text_effect", "ombre")) if self.clear else ""
         tk.Canvas.__init__(self, master, bg=WIN_HOLE if self.clear else T["bg"], highlightthickness=0, bd=0,
                            takefocus=0)
         self.app, self.T, self.text = app, T, app.text
@@ -1570,8 +1574,6 @@ class ChatCanvas(tk.Canvas):
         f = self._fonts.get(spec)
         if f is None:
             f = tkfont.Font(root=self, font=spec)
-            if getattr(self, "clear_style", "") == "gras":   # fond transparent : lettres plus epaisses, plus lisibles
-                f.configure(weight="bold")
             m = f.metrics()
             self._fonts[spec] = f = (f, m["ascent"], m["descent"])
         return f
@@ -2051,7 +2053,7 @@ class ChatCanvas(tk.Canvas):
                     f = self._ufont(st["font"]) if st["ul"] else self._font(st["font"])
                     if self.clear:                     # fond transparent : ombre decalee, ou contour noir
                         offs = (((1, 0), (-1, 0), (0, 1), (0, -1)) if self.clear_style == "contour"
-                                else ((1, 1),))
+                                else () if self.clear_style == "aucun" else ((1, 1),))
                         for dx, dy in offs:
                             self.create_text(self.PADX + it[1] + dx, ry + r["asc"] - f[1] + dy, text=it[5],
                                              anchor="nw", fill="#000000", font=f[0], tags=("txt",))
@@ -2383,6 +2385,8 @@ def wow_grammar(text):
     return re.sub(r"\|2\s*", "de ", text)
 TRANS_COLOR = "#6fd3ff"
 WIN_HOLE = "#010203"   # couleur rendue transparente (coins arrondis de la fenetre)
+
+CHAT_FONTS = ("Segoe UI", "Arial", "Verdana", "Tahoma", "Calibri", "Trebuchet MS", "Georgia", "Consolas")
 
 
 def clear_ui(cfg):
@@ -5237,6 +5241,18 @@ class App:
         save_config(self.cfg)
 
     # ---- ne pas prendre le clavier a WoW ----------------------------------
+    def chat_font(self, bold=False, delta=0):
+        """2.0.8 : police du tchat selon les Reglages (police, gras, italique). bold : texte deja en gras
+        (traductions, pseudo...). Style par defaut : gras sur fond transparent (plus lisible), sinon normal."""
+        fam = str(self.cfg.get("font_family") or "Segoe UI")
+        st = str(self.cfg.get("text_style") or ("gras" if clear_ui(self.cfg) else "normal"))
+        opts = []
+        if bold or st in ("gras", "gras_italique"):
+            opts.append("bold")
+        if st in ("italique", "gras_italique"):
+            opts.append("italic")
+        return (fam, int(self.cfg["font_size"]) + delta) + tuple(opts)
+
     def _wheel_catcher_loop(self):
         """2.0.8 : fond transparent -> dans le vide, Windows envoie la souris au jeu et la molette ne
         faisait plus defiler le tchat. Une fenetre presque invisible (opacite 1 %) est posee juste
@@ -5434,7 +5450,7 @@ class App:
         mid = tk.Frame(r, bg=WIN_HOLE if clear else T["bg"])
         mid.pack(fill="both", expand=True, padx=8, pady=(2, 0))     # le tchat descend jusqu'a la barre
         self.text = tk.Text(mid, bg=T["bg"], fg=T["fg"], wrap="word", relief="flat", state="disabled",
-                            font=("Segoe UI", int(self.cfg["font_size"])), cursor="arrow",
+                            font=self.chat_font(), cursor="arrow",
                             insertbackground=T["fg"], spacing1=3, padx=2, height=4, highlightthickness=0, bd=0)
         style = ttk.Style()
         try:
@@ -5484,13 +5500,13 @@ class App:
             self.text.tag_configure(k, foreground=T.get("whisper", COLORS["whisper"]))
         # traduction en gras : c'est elle qu'on lit, elle doit ressortir plus que le message d'origine
         self.text.tag_configure("trans", foreground=T["trans"], lmargin1=18, lmargin2=18,
-                                font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
+                                font=self.chat_font(bold=True))
         self.text.bind("<Motion>", self.on_motion)          # survol des liens -> fiche de l'objet
         self.text.bind("<Leave>", self.on_text_leave)
         # chuchotements : bande de fond + mot "Chuchotement" en gras (visible meme sans distinguer le rose)
         # style choisi dans les Reglages (barre a gauche / bande de fond / rien) : voir apply_whisper_style
         self.apply_whisper_style()
-        self.text.tag_configure("wlabel", font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
+        self.text.tag_configure("wlabel", font=self.chat_font(bold=True))
         self.text.tag_configure("alert", background=T["alert_bg"])
         self.text.tag_configure("badge", foreground=T["badge"])
         self.text.tag_configure("err", foreground=T["err"])
@@ -5500,15 +5516,15 @@ class App:
             self.text.tag_configure("pingimg_%d" % i, elide=True)
         self.text.tag_configure("me", foreground=T["me"])
         self.text.tag_configure("name", foreground=T["name"],    # apres les canaux : la couleur du pseudo prime
-                                font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
+                                font=self.chat_font(bold=True))
         # ton propre pseudo : en gras comme les autres, mais pas "cliquable pour repondre"
-        self.text.tag_configure("myname", font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
+        self.text.tag_configure("myname", font=self.chat_font(bold=True))
         # lien Ko-fi du message d'accueil (au lancement du traducteur seulement, jamais dans le jeu)
         self.text.tag_configure("kofi", foreground="#6fa8ff" if not T["colors"] else "#0058b0", underline=True)
         self.text.tag_bind("kofi", "<Button-1>", lambda e: webbrowser.open(KOFI_URL))
         self.text.tag_bind("kofi", "<Enter>", lambda e: self.text.config(cursor="hand2"))
         self.text.tag_bind("kofi", "<Leave>", lambda e: self.text.config(cursor=""))
-        self.text.tag_configure("news", foreground=T["name"], font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
+        self.text.tag_configure("news", foreground=T["name"], font=self.chat_font(bold=True))
         self.apply_colors()                      # palette pour daltoniens / couleurs choisies a la main
         for i, (_w, _s, c) in enumerate(PING_ICONS):             # icones des pings, dans leur couleur
             self.text.tag_configure("ping_%d" % i, foreground=c)
@@ -7228,16 +7244,26 @@ class App:
         check("fen", _("Cacher la bande de cases color\u00e9es (cadre \u00ab ChatFR \u00bb par-dessus)"), "cover_band")
         check("fen", _("Image de fond dans le tchat"), "chat_bg")
         check("fen", _("Fond du tchat transparent (on voit le jeu derri\u00e8re)"), "chat_transparent")
-        CT = [("gras", _("Gras + ombre")), ("ombre", _("Ombre seule")), ("contour", _("Contour noir"))]
-        ctv = tk.StringVar(value=dict(CT).get(str(self.cfg.get("clear_text", "gras")), CT[0][1]))
-        row = label("fen", _("Texte sur fond transparent"))
-        cm = tk.OptionMenu(fw, ctv, *[n for _k, n in CT])
-        cm.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
-                     relief="flat", highlightthickness=0, bd=0)
-        cm["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
-        self._modern_menu(cm)
-        cm.grid(row=row, column=1, sticky="w", padx=6)
-        self._round(cm, 4, T["entry"], P)
+        def menu(nm, text, choices, cur):
+            """Liste de choix (valeur enregistree, nom affiche) -> StringVar du nom affiche."""
+            v = tk.StringVar(value=dict(choices).get(cur, choices[0][1]))
+            rw = label(nm, text)
+            mm = tk.OptionMenu(fw, v, *[n for _k, n in choices])
+            mm.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
+                         relief="flat", highlightthickness=0, bd=0)
+            mm["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
+            self._modern_menu(mm)
+            mm.grid(row=rw, column=1, sticky="w", padx=6)
+            self._round(mm, 4, T["entry"], P)
+            return v
+        FONT_CH = [(f, f) for f in CHAT_FONTS]
+        STYLE_CH = [("normal", _("Texte normal")), ("gras", _("Gras")), ("italique", _("Italique")),
+                    ("gras_italique", _("Gras italique"))]
+        EFF_CH = [("ombre", _("Ombre seule")), ("contour", _("Contour noir")), ("aucun", _("Sans effet"))]
+        cur_style = str(self.cfg.get("text_style") or ("gras" if clear_ui(self.cfg) else "normal"))
+        fontv = menu("fen", _("Police du tchat"), FONT_CH, str(self.cfg.get("font_family") or "Segoe UI"))
+        stylev = menu("fen", _("Style du texte"), STYLE_CH, cur_style)
+        effv = menu("fen", _("Effet sur fond transparent"), EFF_CH, str(self.cfg.get("text_effect", "ombre")))
         # "Mon image de fond" : une image de ton PC (rien n'est fourni avec le programme)
         cimg = {"new": None, "remove": False}
         row = label("fen", _("Mon image de fond"))
@@ -7360,10 +7386,13 @@ class App:
             # tchat avec image de fond active / desactive : la fenetre est refaite
             corr_changed = corr_changed or bool(bv["chat_bg"].get()) != bool(self.cfg.get("chat_bg", True))
             corr_changed = corr_changed or bool(bv["chat_transparent"].get()) != bool(self.cfg.get("chat_transparent", False))
-            new_ct = {n: k for k, n in CT}.get(ctv.get(), "gras")
-            if new_ct != self.cfg.get("clear_text", "gras"):
-                self.cfg["clear_text"] = new_ct
-                corr_changed = True
+            for key, var, ch, cur in (("font_family", fontv, FONT_CH, str(self.cfg.get("font_family") or "Segoe UI")),
+                                      ("text_style", stylev, STYLE_CH, cur_style),
+                                      ("text_effect", effv, EFF_CH, str(self.cfg.get("text_effect", "ombre")))):
+                new = {n: k for k, n in ch}.get(var.get(), cur)
+                if new != cur:                         # police / style / effet change : la fenetre est refaite
+                    self.cfg[key] = new
+                    corr_changed = True
             # mon image de fond : nouvelle, retiree ou voile change -> le tchat est refait
             if clogo["new"] or clogo["remove"]:          # mon logo : la barre est refaite
                 self.set_custom_logo(clogo["new"])
@@ -7389,11 +7418,11 @@ class App:
                 UI = new_ui
             new_theme = tv.get() != self.cfg.get("theme", "Sombre") or ui_changed or corr_changed   # refait la fenetre
             self.cfg["theme"] = tv.get()
-            self.text.configure(font=("Segoe UI", self.cfg["font_size"]))
-            self.text.tag_configure("name", font=("Segoe UI", self.cfg["font_size"], "bold"))
-            self.text.tag_configure("myname", font=("Segoe UI", self.cfg["font_size"], "bold"))
-            self.text.tag_configure("trans", font=("Segoe UI", self.cfg["font_size"], "bold"))
-            self.text.tag_configure("wlabel", font=("Segoe UI", self.cfg["font_size"], "bold"))
+            self.text.configure(font=self.chat_font())
+            self.text.tag_configure("name", font=self.chat_font(bold=True))
+            self.text.tag_configure("myname", font=self.chat_font(bold=True))
+            self.text.tag_configure("trans", font=self.chat_font(bold=True))
+            self.text.tag_configure("wlabel", font=self.chat_font(bold=True))
             if getattr(self, "chat", None) is not None:
                 self.chat.restyle()                      # taille du texte : tout est redessine
             self.apply_window_cfg()
