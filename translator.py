@@ -7224,6 +7224,25 @@ class App:
         av = tk.DoubleVar(value=float(self.cfg["alpha"]))
         row = label("fen", _("Opacite"))
         slider(av, 0.3, 1.0, "%.2f", 0.05, fw).grid(row=row, column=1, sticky="w", padx=6)
+        def menu(nm, text, choices, cur):
+            """Liste de choix (valeur enregistree, nom affiche) -> StringVar du nom affiche."""
+            v = tk.StringVar(value=dict(choices).get(cur, choices[0][1]))
+            rw = label(nm, text)
+            mm = tk.OptionMenu(fw, v, *[n for _k, n in choices])
+            mm.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
+                         relief="flat", highlightthickness=0, bd=0)
+            mm["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
+            self._modern_menu(mm)
+            mm.grid(row=rw, column=1, sticky="w", padx=6)
+            self._round(mm, 4, T["entry"], P)
+            return v
+        FONT_CH = [(f, f) for f in CHAT_FONTS]
+        STYLE_CH = [("normal", _("Texte normal")), ("gras", _("Gras")), ("italique", _("Italique")),
+                    ("gras_italique", _("Gras italique"))]
+        EFF_CH = [("ombre", _("Ombre seule")), ("contour", _("Contour noir")), ("aucun", _("Sans effet"))]
+        cur_style = str(self.cfg.get("text_style") or ("gras" if clear_ui(self.cfg) else "normal"))
+        fontv = menu("fen", _("Police du tchat"), FONT_CH, str(self.cfg.get("font_family") or "Segoe UI"))
+        stylev = menu("fen", _("Style du texte"), STYLE_CH, cur_style)
         fv = tk.DoubleVar(value=int(self.cfg["font_size"]))
         row = label("fen", _("Taille du texte"))
         slider(fv, 8, 20, "%d", 1, fw).grid(row=row, column=1, sticky="w", padx=6)
@@ -7246,25 +7265,6 @@ class App:
         check("fen", _("Cacher la bande de cases color\u00e9es (cadre \u00ab ChatFR \u00bb par-dessus)"), "cover_band")
         check("fen", _("Image de fond dans le tchat"), "chat_bg")
         check("fen", _("Fond du tchat transparent (on voit le jeu derri\u00e8re)"), "chat_transparent")
-        def menu(nm, text, choices, cur):
-            """Liste de choix (valeur enregistree, nom affiche) -> StringVar du nom affiche."""
-            v = tk.StringVar(value=dict(choices).get(cur, choices[0][1]))
-            rw = label(nm, text)
-            mm = tk.OptionMenu(fw, v, *[n for _k, n in choices])
-            mm.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
-                         relief="flat", highlightthickness=0, bd=0)
-            mm["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
-            self._modern_menu(mm)
-            mm.grid(row=rw, column=1, sticky="w", padx=6)
-            self._round(mm, 4, T["entry"], P)
-            return v
-        FONT_CH = [(f, f) for f in CHAT_FONTS]
-        STYLE_CH = [("normal", _("Texte normal")), ("gras", _("Gras")), ("italique", _("Italique")),
-                    ("gras_italique", _("Gras italique"))]
-        EFF_CH = [("ombre", _("Ombre seule")), ("contour", _("Contour noir")), ("aucun", _("Sans effet"))]
-        cur_style = str(self.cfg.get("text_style") or ("gras" if clear_ui(self.cfg) else "normal"))
-        fontv = menu("fen", _("Police du tchat"), FONT_CH, str(self.cfg.get("font_family") or "Segoe UI"))
-        stylev = menu("fen", _("Style du texte"), STYLE_CH, cur_style)
         effv = menu("fen", _("Effet sur fond transparent"), EFF_CH, str(self.cfg.get("text_effect", "ombre")))
         # "Mon image de fond" : une image de ton PC (rien n'est fourni avec le programme)
         cimg = {"new": None, "remove": False}
