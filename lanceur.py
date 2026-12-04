@@ -7,6 +7,8 @@ Lance par "Lancer le traducteur.bat". Avant d'ouvrir le traducteur :
      (l'ancien est garde en translator.py.old) ;
   3. lance le traducteur et surveille son demarrage ;
   4. s'il plante au demarrage : retelecharge la derniere version, sinon remet translator.py.old.
+     Une version qui a plante (et dont la precedente marche) est notee comme cassee : elle n'est plus
+     reinstallee tant que le fichier publie n'a pas change (correction).
 Volontairement petit et simple : il ne doit jamais casser. En cas de souci (pas d'Internet,
 GitHub en panne...), il lance simplement le traducteur.
 """
@@ -20,8 +22,9 @@ import time
 import urllib.request
 import zipfile
 import io
+import hashlib
 
-LANCEUR_VER = 2
+LANCEUR_VER = 3
 HERE = os.path.dirname(os.path.abspath(__file__))
 TR = os.path.join(HERE, "translator.py")
 BAT = "Lancer le traducteur.bat"
@@ -79,6 +82,33 @@ def log(msg):
     try:
         with open(os.path.join(data_dir(), "erreurs.txt"), "a", encoding="utf-8") as f:
             f.write("%s  lanceur : %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), msg))
+    except Exception:  # noqa
+        pass
+
+
+BAD_FILE = "lanceur_versions_cassees.json"
+
+
+def sig(code):
+    return hashlib.sha256(code).hexdigest()
+
+
+def bad_list():
+    try:
+        with open(os.path.join(data_dir(), BAD_FILE), encoding="utf-8") as f:
+            return list(json.load(f))
+    except Exception:  # noqa
+        return []
+
+
+def mark_bad(code):
+    """Retient ce translator.py comme casse (10 derniers gardes)."""
+    try:
+        lst = [h for h in bad_list() if h != sig(code)] + [sig(code)]
+        with open(os.path.join(data_dir(), BAD_FILE), "w", encoding="utf-8") as f:
+            json.dump(lst[-10:], f)
+        log("version %s notee comme cassee : elle ne sera plus installee tant qu'elle n'est pas corrigee"
+            % (version_of(code) or "?"))
     except Exception:  # noqa
         pass
 
@@ -328,8 +358,20 @@ class Launcher:
         try:
             got = download(ver, lambda f: self.say("frac", f))
             self.say("frac", None)
+            if sig(got["translator.py"]) in bad_list():          # deja essayee : elle plantait
+                log("mise a jour %s ignoree : cette version plantait, en attente de sa correction" % ver)
+                self.say("title", "WoW Traducteur")
+                self.say("status", T("La version %s a un problème : on garde ta version en attendant sa correction.",
+                                     "Version %s has a problem: keeping your version until it's fixed.") % ver)
+                time.sleep(SHOW_INFO)
+                return False
             self.say("status", T("Vérification…", "Checking…"))
-            check_code(got["translator.py"], ver)
+            try:
+                check_code(got["translator.py"], ver)
+            except Exception:  # noqa
+                if version_of(got["translator.py"]) == ver:      # bon fichier mais il ne se charge pas
+                    mark_bad(got["translator.py"])
+                raise
             self.say("status", T("Installation…", "Installing…"))
             install(got["translator.py"], got.get(BAT))
             log("mise a jour vers %s faite" % ver)
@@ -376,11 +418,14 @@ class Launcher:
         detail = read(os.path.join(data_dir(), "lanceur_demarrage.txt"))[-600:].decode("utf-8", "replace")
         log("le traducteur n'a pas demarre : %s" % detail.strip().replace("\n", " | "))
         self.say("show")
+        crashed = read(TR)
         if allow_repair and self.repair(latest):
             p, err = self.start(updated_from)
             ok = self.started_ok(p)
             err.close()
             if ok:
+                if crashed and read(TR) != crashed:    # une autre version marche : celle-ci etait cassee
+                    mark_bad(crashed)
                 self.say("close")
                 return
         self.say("show")
@@ -405,7 +450,7 @@ class Launcher:
             try:
                 got = download(latest, lambda f: self.say("frac", f))
                 self.say("frac", None)
-                if got["translator.py"] != current:
+                if got["translator.py"] != current and sig(got["translator.py"]) not in bad_list():
                     check_code(got["translator.py"], latest)
                     install(got["translator.py"], got.get(BAT))
                     log("reparation : version %s retelechargee" % latest)
