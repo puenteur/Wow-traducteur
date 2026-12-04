@@ -5161,11 +5161,19 @@ class App:
                     cat.attributes("-alpha", 0.01)
                     cat.attributes("-topmost", True)
                     cat.bind("<MouseWheel>", lambda e: self.chat._on_wheel(e) if getattr(self, "chat", None) else None)
+                    for seq in ("<ButtonPress-1>", "<ButtonRelease-1>", "<ButtonPress-3>", "<ButtonRelease-3>"):
+                        cat.bind(seq, lambda e, q=seq: self._catcher_click(e, q))
                     cat.update_idletasks()
                     self._catcher_noactivate(cat)
                     self._catcher_geo = None
                 c = self.chat
-                geo = "%dx%d+%d+%d" % (c.winfo_width(), c.winfo_height(), c.winfo_rootx(), c.winfo_rooty())
+                x0, y0 = c.winfo_rootx(), c.winfo_rooty()
+                x1, y1 = x0 + c.winfo_width(), y0 + c.winfo_height()
+                ob = getattr(self, "_outbar", None)            # + la barre pour repondre (transparente aussi)
+                if ob is not None and ob.winfo_ismapped():
+                    x0, x1 = min(x0, ob.winfo_rootx()), max(x1, ob.winfo_rootx() + ob.winfo_width())
+                    y1 = max(y1, ob.winfo_rooty() + ob.winfo_height())
+                geo = "%dx%d+%d+%d" % (x1 - x0, y1 - y0, x0, y0)
                 if cat.state() != "normal":
                     cat.deiconify()
                     self._catcher_geo = None
@@ -5178,6 +5186,29 @@ class App:
         except Exception:  # noqa
             pass
         self.root.after(150, self._wheel_catcher_loop)
+
+    def _catcher_click(self, e, seq):
+        """Clic recu par la couche invisible (sur une partie transparente) : on le passe a ce qui est
+        dessine a cet endroit dans le traducteur (case pour ecrire, bouton, tchat)."""
+        try:
+            # (pas winfo_containing : sous Windows, un point transparent "appartient" a la couche elle-meme)
+            w = self.root
+            while True:
+                for ch in reversed(w.winfo_children()):
+                    if isinstance(ch, tk.Toplevel) or not ch.winfo_ismapped():
+                        continue
+                    x, y = ch.winfo_rootx(), ch.winfo_rooty()
+                    if x <= e.x_root < x + ch.winfo_width() and y <= e.y_root < y + ch.winfo_height():
+                        w = ch
+                        break
+                else:
+                    break
+            if w is self.root:
+                return
+            w.event_generate(seq, x=e.x_root - w.winfo_rootx(), y=e.y_root - w.winfo_rooty(),
+                             rootx=e.x_root, rooty=e.y_root)
+        except tk.TclError:
+            pass
 
     def _catcher_noactivate(self, win):
         if os.name != "nt":
@@ -5397,13 +5428,15 @@ class App:
 
         P = T["panel"]
         out = tk.Frame(r, bg=WIN_HOLE if clear else P)
-        out.pack(side="bottom", fill="x", padx=8, pady=(0, 8), before=mid)
+        out.pack(side="bottom", fill="x", padx=8, pady=(0, 16 if clear else 8), before=mid)   # (transparent : la poignee ne cache pas le contour)
         # une seule barre (1.9.8) : [FR -> EN] [ta phrase] [x] | [ABC] [Traduire + copier], sur fond de case
         E = T["entry"]
         FG, MUT, NAME, ACT = T["fg"], T["muted"], T["name"], T["btn_act"]
-        if clear:      # 2.0.8 : fond transparent -> barre discrete, tres sombre (on voit qu'on peut ecrire la)
-            E, FG, MUT, NAME, ACT = "#0d1014", "#e6e6e6", "#8a8f96", "#f2c94c", "#1c2128"
-        bar = tk.Frame(out, bg=E, highlightthickness=0)
+        RING = "#c8cdd2"
+        if clear:      # 2.0.8 : fond transparent -> barre transparente, juste un contour fin (le jeu se voit dedans)
+            E, FG, MUT, NAME, ACT = WIN_HOLE, "#ececec", "#b9bec4", "#f2c94c", "#2a3038"
+        bar = tk.Frame(out, bg=E, highlightthickness=1 if clear else 0, highlightbackground=RING,
+                       highlightcolor=RING)
         self._outbar = bar
         bar.grid(row=0, column=0, sticky="ew", padx=4, pady=(3, 3))
         out.columnconfigure(0, weight=1)
@@ -5450,7 +5483,7 @@ class App:
         # en anglais, il faut l'activer soi-meme ("correcteur": true dans les reglages).
         if self.cfg.get("correcteur", UI == "fr"):
             # petit bouton "ABC✓" (symbole des correcteurs) : la case Ecrire garde presque toute sa place
-            tk.Frame(bar, bg=ACT, width=1).grid(row=0, column=3, sticky="ns")   # petit trait
+            tk.Frame(bar, bg="#6a7078" if clear else ACT, width=1).grid(row=0, column=3, sticky="ns")   # petit trait
             cb = FlatButton(bar, text="\u2713 ABC", command=self.correct_out, bg=E, fg=FG,
                            activebackground=ACT, activeforeground=FG, relief="flat", bd=0,
                            highlightthickness=0, padx=8, cursor="hand2", font=("Segoe UI", 8, "bold"))
@@ -5470,14 +5503,15 @@ class App:
         for corner, inside, rx, ry in (("nw", B, 0, 0), ("sw", B, 0, 1),
                                        ("ne", TBC, 1, 0), ("se", TBC, 1, 1)):
             try:
-                img = tk.PhotoImage(data=base64.b64encode(corner_png(9, inside, WIN_HOLE if clear else P,
-                                                                     corner)).decode("ascii"),
-                                    format="png")
+                png = (corner_png(9, WIN_HOLE, WIN_HOLE, corner, ring=RING, ring_w=1, hard_out=True) if clear
+                       else corner_png(9, inside, P, corner))
+                img = tk.PhotoImage(data=base64.b64encode(png).decode("ascii"), format="png")
             except tk.TclError:
                 continue
             self._corner_imgs.append(img)
             tk.Label(bar, image=img, bd=0, padx=0, pady=0, highlightthickness=0).place(
-                relx=rx, rely=ry, anchor={"nw": "nw", "sw": "sw", "ne": "ne", "se": "se"}[corner])
+                relx=rx, rely=ry, anchor={"nw": "nw", "sw": "sw", "ne": "ne", "se": "se"}[corner],
+                bordermode="outside" if clear else "inside")
         self._add_hint(tb, _("Traduit ta phrase dans la langue choisie et copie la traduction."))
         # plus de ligne d'info sous la barre : les messages ("Copie !", erreurs...) s'affichent dans une
         # petite bulle au-dessus de la barre, et les explications des boutons en info-bulle au survol
