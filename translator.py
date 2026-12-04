@@ -2042,10 +2042,9 @@ class ChatCanvas(tk.Canvas):
                 if it[0] == "t":
                     st = it[4]
                     f = self._ufont(st["font"]) if st["ul"] else self._font(st["font"])
-                    if self.clear:                     # ombre noire : lisible sur n'importe quel decor du jeu
-                        for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
-                            self.create_text(self.PADX + it[1] + dx, ry + r["asc"] - f[1] + dy, text=it[5],
-                                             anchor="nw", fill="#000000", font=f[0], tags=("txt",))
+                    if self.clear:                     # ombre noire decalee (comme le tchat du jeu) : lisible et net
+                        self.create_text(self.PADX + it[1] + 1, ry + r["asc"] - f[1] + 1, text=it[5],
+                                         anchor="nw", fill="#000000", font=f[0], tags=("txt",))
                     self.create_text(self.PADX + it[1], ry + r["asc"] - f[1], text=it[5], anchor="nw",
                                      fill=st["fg"], font=f[0], tags=("txt",))
                 else:
@@ -2568,7 +2567,7 @@ HELP_TEXT = """# Comment ça marche
 - Cadenas (en haut à droite) : verrouille la position et la taille de la fenêtre.
 - Mon image de fond : Réglages → Fenêtre → coche « Image de fond dans le tchat », puis « Mon image de fond » → Choisir… (JPG, PNG, BMP ou GIF ; un WebP doit d'abord être enregistré en PNG ou JPG). Règle le voile (lisibilité) et le cadrage (remplir, image entière, étirer), puis Enregistrer.
 - Lancer WoW Forever en même temps : Réglages → Fenêtre. En ouvrant le traducteur par « Lancer le traducteur.bat » (ou le raccourci WoW Traducteur), Battle.net ouvre aussi WoW Forever (s'il n'est pas déjà ouvert). Il faut être connecté à Battle.net ; parfois il faut cliquer sur « Jouer ».
-- Fond transparent : Réglages → Fenêtre → « Fond du tchat transparent » : on voit le jeu derrière le texte (le texte a une ombre noire pour rester lisible). Un clic dans le vide du tchat passe au jeu ; clique sur un message ou utilise la barre de défilement. Pour ne plus voir le tchat de WoW derrière : dans ChatFR (/chatfr), rubrique « WoW Traducteur », coche « Cacher le tchat de WoW ».
+- Fond transparent : Réglages → Fenêtre → « Fond du tchat transparent » : on voit le jeu derrière le texte (le texte a une petite ombre noire pour rester lisible). La molette fait défiler le tchat quand la souris est dessus. Les boutons du haut, les messages et la barre pour répondre restent cliquables. Pour ne plus voir le tchat de WoW derrière : dans ChatFR (/chatfr), rubrique « WoW Traducteur », coche « Cacher le tchat de WoW ».
 - Mon logo (barre du haut) : même onglet, « Mon logo » → Choisir… Un PNG à fond transparent rend le mieux ; un fond uni (blanc…) est retiré tout seul. « Retirer » remet le fond dessiné ou l'emblème du thème.
 - Le traducteur ne fournit aucune image : tu choisis les tiennes, elles restent sur ton PC (dossier %APPDATA%\\WoW-Traducteur\\fond). Utilise des images que tu as le droit d'utiliser, sous ta responsabilité.
 - Se cache quand WoW n'est pas la fenêtre active et revient avec lui (option dans les Réglages).
@@ -2616,7 +2615,7 @@ HELP_TEXT_EN = """# How it works
 - Padlock (top right): locks the window position and size.
 - My background image: Settings → Window → tick "Background image in the chat", then "My background image" → Choose… (JPG, PNG, BMP or GIF; save a WebP as PNG or JPG first). Adjust the veil (readability) and the framing (fill, whole image, stretch), then Save.
 - Start WoW Forever at the same time: Settings → Window. When you open the translator with "Lancer le traducteur.bat" (or the WoW Traducteur shortcut), Battle.net also opens WoW Forever (if it isn't already open). You must be logged in to Battle.net; sometimes you have to click "Play".
-- Transparent background: Settings → Window → "Transparent chat background": you see the game behind the text (the text has a black shadow to stay readable). A click on an empty part of the chat goes to the game; click a message or use the scroll bar. To stop seeing the WoW chat behind it: in ChatFR (/chatfr), "WoW Translator" section, tick "Hide the WoW chat".
+- Transparent background: Settings → Window → "Transparent chat background": you see the game behind the text (the text has a black shadow to stay readable). The mouse wheel scrolls the chat when the mouse is over it. The top buttons, the messages and the reply bar stay clickable. To stop seeing the WoW chat behind it: in ChatFR (/chatfr), "WoW Translator" section, tick "Hide the WoW chat".
 - My logo (top bar): same tab, "My logo" → Choose… A PNG with a transparent background works best; a plain background (white…) is removed automatically. "Remove" brings back the drawn background or the theme emblem.
 - The translator doesn't come with any image: you choose your own, they stay on your PC (%APPDATA%\\WoW-Traducteur\\fond folder). Use images you are allowed to use, at your own risk.
 - Hides when WoW is not the active window and comes back with it (option in Settings).
@@ -5145,6 +5144,56 @@ class App:
         save_config(self.cfg)
 
     # ---- ne pas prendre le clavier a WoW ----------------------------------
+    def _wheel_catcher_loop(self):
+        """2.0.8 : fond transparent -> dans le vide, Windows envoie la souris au jeu et la molette ne
+        faisait plus defiler le tchat. Une fenetre presque invisible (opacite 1 %) est posee juste
+        DERRIERE la zone du tchat : elle recoit la molette et fait defiler. Elle ne prend jamais le clavier."""
+        try:
+            want = (clear_ui(self.cfg) and getattr(self, "chat", None) is not None
+                    and not getattr(self, "_rolled", None) and self.root.state() == "normal"
+                    and self.root.winfo_viewable())
+            cat = getattr(self, "_catcher", None)
+            if want:
+                if cat is None:
+                    cat = self._catcher = tk.Toplevel(self.root)
+                    cat.overrideredirect(True)
+                    cat.configure(bg="#000000")
+                    cat.attributes("-alpha", 0.01)
+                    cat.attributes("-topmost", True)
+                    cat.bind("<MouseWheel>", lambda e: self.chat._on_wheel(e) if getattr(self, "chat", None) else None)
+                    cat.update_idletasks()
+                    self._catcher_noactivate(cat)
+                    self._catcher_geo = None
+                c = self.chat
+                geo = "%dx%d+%d+%d" % (c.winfo_width(), c.winfo_height(), c.winfo_rootx(), c.winfo_rooty())
+                if cat.state() != "normal":
+                    cat.deiconify()
+                    self._catcher_geo = None
+                if geo != self._catcher_geo:
+                    self._catcher_geo = geo
+                    cat.geometry(geo)
+                    cat.lower(self.root)                 # toujours sous le traducteur (texte et boutons cliquables)
+            elif cat is not None and cat.state() == "normal":
+                cat.withdraw()
+        except Exception:  # noqa
+            pass
+        self.root.after(150, self._wheel_catcher_loop)
+
+    def _catcher_noactivate(self, win):
+        if os.name != "nt":
+            return
+        try:
+            u = ctypes.windll.user32
+            get = getattr(u, "GetWindowLongPtrW", None) or u.GetWindowLongW
+            put = getattr(u, "SetWindowLongPtrW", None) or u.SetWindowLongW
+            get.restype, get.argtypes = ctypes.c_ssize_t, [ctypes.c_void_p, ctypes.c_int]
+            put.restype, put.argtypes = ctypes.c_ssize_t, [ctypes.c_void_p, ctypes.c_int, ctypes.c_ssize_t]
+            u.GetParent.restype, u.GetParent.argtypes = ctypes.c_void_p, [ctypes.c_void_p]
+            h = u.GetParent(win.winfo_id()) or win.winfo_id()
+            put(h, -20, get(h, -20) | 0x08000000 | 0x00000080)   # WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW
+        except Exception:  # noqa
+            pass
+
     def set_noactivate(self, on):
         """WS_EX_NOACTIVATE : un clic sur la fenetre (lien, defilement, bouton) ne lui donne pas le
         clavier, WoW le garde (on peut continuer a bouger, parler aux PNJ). Seule la zone "Ecrire"
@@ -5381,6 +5430,7 @@ class App:
         if not getattr(self, "_ph_loop", False):        # une seule boucle, meme si la fenetre est refaite
             self._ph_loop = True
             self.root.after(150, self._ph_update)
+            self.root.after(500, self._wheel_catcher_loop)
         # croix : efface vite le texte a traduire et le dernier resultat (touche Echap aussi)
         xb = FlatButton(bar, text="\u2715", command=self.clear_out, bg=E, fg=MUT,
                   activebackground=ACT, activeforeground=T["err"], relief="flat", bd=0,
