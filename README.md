@@ -55,7 +55,7 @@ Le détail de chaque étape est plus bas.
 - Changer de mode plus tard : réglages de ChatFR (« Changer ») ou `/cfr mode`.
 - **Traduire EN** : écris en français, ChatFR traduit en anglais (sans Internet) et met la phrase dans la case du tchat ; tu relis et tu appuies sur Entrée. Une case « Traduction » permet aussi de la copier.
 - Réglages modernes : thème (les mêmes 12 que le traducteur), taille du texte, couleur de chaque canal…
-- Bande de cases colorées en haut à gauche (ou dans un autre coin : `/cfr pont coin`), lue par le traducteur.
+- Bande de cases colorées en bas à gauche (ou dans un autre coin : `/cfr pont coin`), lue par le traducteur.
 - Lien de téléchargement du traducteur toujours à portée de main : `/cfr trad`.
 
 ## Téléchargement
@@ -73,7 +73,7 @@ Deux morceaux, **tous les deux obligatoires** :
 
 | Morceau | Où | Rôle |
 | --- | --- | --- |
-| Addon **ChatFR** | dans le jeu | récupère chaque message du tchat et l'affiche dans une petite bande de cases colorées en haut à gauche de l'écran (ou dans un autre coin) |
+| Addon **ChatFR** | dans le jeu | récupère chaque message du tchat et l'affiche dans une petite bande de cases colorées en bas à gauche de l'écran (ou dans un autre coin) |
 | **WoW Traducteur** (`translator.py`) | sur Windows | lit cette bande par capture d'écran, traduit avec Google Traduction et affiche le résultat dans sa fenêtre |
 
 Pourquoi une bande de couleurs ? Un addon WoW n'a pas accès à Internet, et le client n'écrit le fichier de log du tchat qu'à la fermeture du jeu. La bande est le seul moyen de faire sortir le texte du jeu en direct. **Sans l'addon, le traducteur ne reçoit rien.**

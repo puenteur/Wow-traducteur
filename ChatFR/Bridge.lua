@@ -115,7 +115,8 @@ local function Layout()
   -- u = taille d'une case (CELL pixels) : INSET est en pixels
   -- coin choisi avec /cfr pont coin (haut-gauche par defaut) ; le traducteur cherche dans les 4 coins
   local corner = ChatFRDB and ChatFRDB.bridgecorner
-  if corner ~= "TOPRIGHT" and corner ~= "BOTTOMLEFT" and corner ~= "BOTTOMRIGHT" then corner = "TOPLEFT" end
+  -- 2.0.8 : en bas a gauche par defaut (avant : en haut a gauche)
+  if corner ~= "TOPRIGHT" and corner ~= "TOPLEFT" and corner ~= "BOTTOMRIGHT" then corner = "BOTTOMLEFT" end
   local d = INSET * u / CELL
   local sx = (corner == "TOPRIGHT" or corner == "BOTTOMRIGHT") and -d or d
   local sy = (corner == "BOTTOMLEFT" or corner == "BOTTOMRIGHT") and d or -d

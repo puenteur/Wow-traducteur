@@ -867,9 +867,9 @@ local function BuildSettings(title, close)
                         BOTTOMRIGHT = L("Bas droite", "Bottom right"), BOTTOMLEFT = L("Bas gauche", "Bottom left") }
   local CORNER_NEXT = { TOPLEFT = "TOPRIGHT", TOPRIGHT = "BOTTOMRIGHT", BOTTOMRIGHT = "BOTTOMLEFT", BOTTOMLEFT = "TOPLEFT" }
   S.corner = C(L("Coin de la bande", "Strip corner"), L("Où placer la bande de cases.", "Where to put the strip."),
-    function() return CORNER_NAME[ChatFRDB.bridgecorner or "TOPLEFT"] or CORNER_NAME.TOPLEFT end,
+    function() return CORNER_NAME[ChatFRDB.bridgecorner or "BOTTOMLEFT"] or CORNER_NAME.BOTTOMLEFT end,
     function()
-      ChatFRDB.bridgecorner = CORNER_NEXT[ChatFRDB.bridgecorner or "TOPLEFT"] or "TOPLEFT"
+      ChatFRDB.bridgecorner = CORNER_NEXT[ChatFRDB.bridgecorner or "BOTTOMLEFT"] or "BOTTOMLEFT"
       if ns.BridgeLayout then ns.BridgeLayout() end
     end)
   -- 2.0.8 : fond transparent du traducteur -> le tchat de WoW ne doit plus se voir derriere
@@ -3529,9 +3529,9 @@ SlashCmdList["CHATFR"] = function(msg)
     local ORDER = { TOPLEFT = "TOPRIGHT", TOPRIGHT = "BOTTOMRIGHT", BOTTOMRIGHT = "BOTTOMLEFT", BOTTOMLEFT = "TOPLEFT" }
     local PICK = { hg = "TOPLEFT", hd = "TOPRIGHT", bg = "BOTTOMLEFT", bd = "BOTTOMRIGHT",
                    tl = "TOPLEFT", tr = "TOPRIGHT", bl = "BOTTOMLEFT", br = "BOTTOMRIGHT" }
-    local cur = ChatFRDB.bridgecorner or "TOPLEFT"
+    local cur = ChatFRDB.bridgecorner or "BOTTOMLEFT"
     if arg == "coin" or arg == "corner" then
-      ChatFRDB.bridgecorner = ORDER[cur] or "TOPLEFT"
+      ChatFRDB.bridgecorner = ORDER[cur] or "BOTTOMLEFT"
     elseif PICK[arg] then
       ChatFRDB.bridgecorner = PICK[arg]
     else

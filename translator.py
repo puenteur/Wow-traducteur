@@ -2636,7 +2636,7 @@ def effective_colors(T, cfg):
 # Fenetre "?" : ce que font le traducteur et l'addon. "# " = titre, "- " = puce.
 HELP_TEXT = """# Comment ça marche
 - Deux morceaux travaillent ensemble : l'addon ChatFR dans le jeu, et ce traducteur sur Windows.
-- Un addon WoW n'a pas accès à Internet. ChatFR écrit donc chaque message du tchat sous forme d'une petite bande de cases colorées, en haut à gauche de l'écran (ou dans un autre coin : /cfr pont coin).
+- Un addon WoW n'a pas accès à Internet. ChatFR écrit donc chaque message du tchat sous forme d'une petite bande de cases colorées, en bas à gauche de l'écran (ou dans un autre coin : /cfr pont coin).
 - Le traducteur fait une capture de cette bande plusieurs fois par seconde, la décode, envoie le texte à Google Traduction, puis affiche le message et sa traduction ici.
 - La barre du haut indique l'état : « Pont image : OK (N messages reçus) » veut dire que tout fonctionne. Un autre message veut dire que la bande n'est pas visible (WoW réduit, fenêtre par-dessus, mode plein écran exclusif).
 - Rien n'est envoyé au jeu : le traducteur lit l'écran, il ne touche ni au jeu ni au clavier.
@@ -2673,7 +2673,7 @@ HELP_TEXT = """# Comment ça marche
 - Se ferme toute seule quand WoW se ferme. Un bouton apparaît quand une nouvelle version est disponible.
 - Bouton « Bug » : décris un problème, ajoute des captures si tu veux, et envoie-le par mail à wowtrad.support@proton.me (le mail part de ta propre boîte mail).
 # Addon ChatFR
-- La bande de cases colorées (en haut à gauche, ou dans le coin choisi) transmet le tchat au traducteur : ne la recouvre pas.
+- La bande de cases colorées (en bas à gauche, ou dans le coin choisi) transmet le tchat au traducteur : ne la recouvre pas.
 - /cfr pont : affiche ou masque la bande. /cfr : liste des commandes.
 - Fenêtre de traduction hors ligne dans le jeu, facultative (/cfr show, /cfr hide).
 # Soutenir le projet
@@ -2685,7 +2685,7 @@ HELP_TEXT = """# Comment ça marche
 
 HELP_TEXT_EN = """# How it works
 - Two parts work together: the ChatFR addon in the game, and this translator on Windows.
-- A WoW addon has no Internet access. So ChatFR writes each chat message as a small strip of colored squares at the top left of the screen (or another corner: /cfr bridge corner).
+- A WoW addon has no Internet access. So ChatFR writes each chat message as a small strip of colored squares at the bottom left of the screen (or another corner: /cfr bridge corner).
 - The translator captures that strip several times per second, decodes it, sends the text to Google Translate, then shows the message and its translation here.
 - The top bar shows the status: "Image bridge: OK (N messages received)" means everything works. Any other message means the strip is not visible (WoW minimized, a window on top, exclusive fullscreen).
 - Nothing is sent to the game: the translator only reads the screen, it never touches the game or the keyboard.
@@ -2721,7 +2721,7 @@ HELP_TEXT_EN = """# How it works
 - Closes by itself when WoW closes. A button appears when a new version is available.
 - "Bug" button: describe a problem, add screenshots if you like, and send it by email to wowtrad.support@proton.me (the email is sent from your own mailbox).
 # ChatFR addon
-- The strip of colored squares (top left, or the corner you chose) sends the chat to the translator: don't cover it.
+- The strip of colored squares (bottom left, or the corner you chose) sends the chat to the translator: don't cover it.
 - /cfr pont: shows or hides the strip. /cfr: list of commands.
 # Support the project
 - WoW Traducteur and ChatFR are and will stay free, with no donor-only features.
