@@ -7243,6 +7243,7 @@ class App:
         cur_style = str(self.cfg.get("text_style") or ("gras" if clear_ui(self.cfg) else "normal"))
         fontv = menu("fen", _("Police du tchat"), FONT_CH, str(self.cfg.get("font_family") or "Segoe UI"))
         stylev = menu("fen", _("Style du texte"), STYLE_CH, cur_style)
+        effv = menu("fen", _("Effet sur fond transparent"), EFF_CH, str(self.cfg.get("text_effect", "ombre")))
         fv = tk.DoubleVar(value=int(self.cfg["font_size"]))
         row = label("fen", _("Taille du texte"))
         slider(fv, 8, 20, "%d", 1, fw).grid(row=row, column=1, sticky="w", padx=6)
@@ -7265,7 +7266,6 @@ class App:
         check("fen", _("Cacher la bande de cases color\u00e9es (cadre \u00ab ChatFR \u00bb par-dessus)"), "cover_band")
         check("fen", _("Image de fond dans le tchat"), "chat_bg")
         check("fen", _("Fond du tchat transparent (on voit le jeu derri\u00e8re)"), "chat_transparent")
-        effv = menu("fen", _("Effet sur fond transparent"), EFF_CH, str(self.cfg.get("text_effect", "ombre")))
         # "Mon image de fond" : une image de ton PC (rien n'est fourni avec le programme)
         cimg = {"new": None, "remove": False}
         row = label("fen", _("Mon image de fond"))
