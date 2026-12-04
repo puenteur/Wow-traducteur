@@ -1656,11 +1656,41 @@ local function ApplyHideWoWChat()
   else
     HideOneChat(_G.ChatFrame1)
   end
+  -- onglets (General, Journal de combat...) : caches, et recaches si le jeu les reaffiche
+  local tabs = { _G.GeneralDockManager }
+  if type(dock) == "table" then
+    for _, cf in ipairs(dock) do
+      local n = cf.GetName and cf:GetName()
+      if n then tabs[#tabs + 1] = _G[n .. "Tab"] end
+    end
+  end
+  for _, t in ipairs(tabs) do
+    if t and t.Hide then
+      t:Hide()
+      if not t.chatfrHideHook and t.HookScript then
+        t.chatfrHideHook = true
+        t:HookScript("OnShow", function(self)
+          if ChatFRDB and ChatFRDB.hideWoWChat and ChatFRDB.mode ~= "local" then self:Hide() end
+        end)
+      end
+    end
+  end
   local qb = _G.CombatLogQuickButtonFrame_Custom          -- barre des filtres du journal de combat
   if qb and qb.SetAlpha then qb:SetAlpha(0) end
+  -- case pour ecrire : invisible, elle apparait quand tu ecris (Entree) et disparait apres
   for i = 1, (_G.NUM_CHAT_WINDOWS or 10) do
     local eb = _G["ChatFrame" .. i .. "EditBox"]
-    if eb and eb.SetIgnoreParentAlpha then eb:SetIgnoreParentAlpha(true) end
+    if eb and eb.SetIgnoreParentAlpha then
+      eb:SetIgnoreParentAlpha(true)
+      eb:SetAlpha((eb.HasFocus and eb:HasFocus()) and 1 or 0)
+      if not eb.chatfrHideHook and eb.HookScript then
+        eb.chatfrHideHook = true
+        eb:HookScript("OnEditFocusGained", function(self) self:SetAlpha(1) end)
+        eb:HookScript("OnEditFocusLost", function(self)
+          if ChatFRDB and ChatFRDB.hideWoWChat and ChatFRDB.mode ~= "local" then self:SetAlpha(0) end
+        end)
+      end
+    end
   end
   -- un onglet range plus tard dans le tchat (ou le journal de combat qui se charge) : cache aussi
   if not hideHooked and hooksecurefunc then

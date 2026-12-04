@@ -5287,7 +5287,8 @@ class App:
         if self.chat is not None:
             sb = ttk.Scrollbar(mid, command=self.chat.yview, style="Dark.Vertical.TScrollbar")
             self.chat.scrollcmd = sb.set
-            sb.pack(side="right", fill="y")
+            if not clear:                              # fond transparent : pas de barre (la molette fait defiler)
+                sb.pack(side="right", fill="y")
             self.chat.pack(side="left", fill="both", expand=True)
             self.chat.bind("<Motion>", self.on_motion)
             self.chat.bind("<Leave>", self.on_text_leave)
