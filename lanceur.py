@@ -21,7 +21,7 @@ import urllib.request
 import zipfile
 import io
 
-LANCEUR_VER = 1
+LANCEUR_VER = 2
 HERE = os.path.dirname(os.path.abspath(__file__))
 TR = os.path.join(HERE, "translator.py")
 BAT = "Lancer le traducteur.bat"
@@ -29,6 +29,9 @@ VERSION_URL = "https://raw.githubusercontent.com/puenteur/Wow-traducteur/main/ve
 UPDATE_ZIP = "https://github.com/puenteur/Wow-traducteur/releases/download/v%s/WoW-Traducteur-%s.zip"
 DOWNLOAD_URL = "github.com/puenteur/Wow-traducteur/releases/latest/download/WoW-Traducteur.zip"
 START_WATCH = 12      # secondes de surveillance du demarrage du traducteur
+MIN_CHECK = 1.5       # la fenetre reste lisible : duree mini de "Recherche de mise a jour"
+SHOW_INFO = 1.5       # duree du message "Tu as la derniere version" / "Pas de connexion"
+HIDE_AFTER = 4        # le traducteur tourne depuis ce nombre de secondes : fondu puis on se cache
 
 # couleurs des themes du traducteur : fond, texte, accent, texte discret, bordure
 THEMES = {"Sombre": ("#101418", "#e6e6e6", "#1f6f9f", "#8a97a6", "#2a343f"),
@@ -193,7 +196,7 @@ class Launcher:
         self.bar = tk.Canvas(box, height=5, bg=_mix(bg, fg), highlightthickness=0, bd=0)
         self.bar.pack(fill="x", padx=16, pady=(10, 0))
         self.fill = self.bar.create_rectangle(0, 0, 0, 5, fill=acc, width=0)
-        self.pos, self.frac, self.busy = 0.0, None, True
+        self.pos, self.frac, self.busy, self.fading = 0.0, None, True, False
         self.btns = tk.Frame(box, bg=bg)
         self.msgs = []
         self.lock = threading.Lock()
@@ -228,9 +231,14 @@ class Launcher:
                 self.status.config(text=a)
             elif kind == "frac":
                 self.frac = a
-            elif kind == "hide":                         # le traducteur s'ouvre : on s'efface (surveillance continue)
-                self.root.withdraw()
+            elif kind == "hide":                         # le traducteur s'ouvre : fondu (surveillance continue)
+                self.fade(1.0)
             elif kind == "show":
+                self.fading = False
+                try:
+                    self.root.attributes("-alpha", 1.0)
+                except self.tk.TclError:
+                    pass
                 self.root.deiconify()
                 self.root.attributes("-topmost", True)
             elif kind == "close":
@@ -260,6 +268,23 @@ class Launcher:
         r.geometry("%dx%d+%d+%d" % (W, H, (r.winfo_screenwidth() - W) // 2, (r.winfo_screenheight() - H) // 2))
 
     # ---- travail (fil a part) ----
+    def fade(self, a):
+        """Disparition douce (~0,5 s) au lieu de disparaitre d'un coup."""
+        if a == 1.0:
+            self.fading = True
+        if not self.fading:
+            return
+        try:
+            if a <= 0.05:
+                self.root.withdraw()
+                self.root.attributes("-alpha", 1.0)
+                self.fading = False
+                return
+            self.root.attributes("-alpha", a)
+            self.root.after(40, lambda: self.fade(a - 0.08))
+        except self.tk.TclError:
+            self.root.withdraw()
+
     def say(self, kind, a=None):
         with self.lock:
             self.msgs.append((kind, a))
@@ -272,6 +297,7 @@ class Launcher:
             self.launch_and_watch(None, allow_repair=False)
 
     def work(self):
+        t0 = time.time()
         local = version_of(read(TR))
         latest = None
         try:
@@ -280,10 +306,20 @@ class Launcher:
                 latest = None
         except Exception as e:  # noqa
             log("pas de verification de mise a jour : %r" % (e,))
+        time.sleep(max(0.0, MIN_CHECK - (time.time() - t0)))   # sinon la fenetre passe trop vite
         updated_from = None
         if latest and num(latest) > num(local):
             if self.update_to(latest):
                 updated_from = local or "?"
+        elif latest:
+            self.busy = False
+            self.say("status", T("Tu as la dernière version (%s).", "You have the latest version (%s).")
+                     % (local or latest))
+            time.sleep(SHOW_INFO)
+            self.busy = True
+        else:
+            self.say("status", T("Pas de connexion : on lance ta version.", "No connection: starting your version."))
+            time.sleep(SHOW_INFO)
         self.launch_and_watch(updated_from, allow_repair=True, latest=latest)
 
     def update_to(self, ver):
@@ -322,7 +358,7 @@ class Launcher:
             rc = p.poll()
             if rc is not None:
                 return rc == 0
-            if time.time() - t0 > 3 and not hidden:      # il tourne : on laisse la place a sa fenetre
+            if time.time() - t0 > HIDE_AFTER and not hidden:      # il tourne : on laisse la place a sa fenetre
                 self.say("hide")
                 hidden = True
             time.sleep(0.2)
