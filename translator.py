@@ -821,6 +821,9 @@ class HButton:
                              fill=fill, outline=fill, tags=(self.tag,))
         if self.draw:
             self.draw(self)
+        elif self.kind == "grip":                         # poignee pour deplacer (fond transparent)
+            c.create_text(self.x0 + self.w / 2 + 1, y + 1, text=self.text, fill="#000000", font=self.font, tags=(self.tag,))
+            c.create_text(self.x0 + self.w / 2, y, text=self.text, fill="#e6e6e6", font=self.font, tags=(self.tag,))
         else:
             if self.kind == "accent":
                 fg = T["accent_fg"]
@@ -830,6 +833,10 @@ class HButton:
                 fg = T["status"]
             else:
                 fg = T["fg"] if self.hover else T["btn_fg"]
+            if getattr(self.bar, "clear", False) and not fill:   # fond transparent : texte clair + ombre noire
+                fg = "#f2f2f2"
+                c.create_text(self.x0 + self.w / 2 + 1, y + 1, text=self.text, fill="#000000", font=self.font,
+                              tags=(self.tag,))
             c.create_text(self.x0 + self.w / 2, y, text=self.text, fill=fg, font=self.font, tags=(self.tag,))
 
 
@@ -843,9 +850,9 @@ class HeaderBar(tk.Canvas):
     """Barre du haut : fond decore (aurore + etoiles ou rose des vents) et boutons poses dessus."""
     H = 30
 
-    def __init__(self, master, T, motif="stars"):
-        tk.Canvas.__init__(self, master, height=self.H, bg=T["bar"], highlightthickness=0, bd=0)
-        self.T, self.motif = T, motif
+    def __init__(self, master, T, motif="stars", clear=False):
+        tk.Canvas.__init__(self, master, height=self.H, bg=WIN_HOLE if clear else T["bar"], highlightthickness=0, bd=0)
+        self.T, self.motif, self.clear = T, motif, clear
         self.items = []                          # boutons, image et texte, dans l'ordre
         self._status = ""
         self._bg_w = None
@@ -914,6 +921,8 @@ class HeaderBar(tk.Canvas):
 
     def _paint_status(self):
         self.delete("status")
+        if self.clear:                           # fond transparent : pas de texte d'etat
+            return
         room = getattr(self, "_right_start", 0) - getattr(self, "_left_end", 0) - 14
         full = self._status
         if room < 20 or not full:
@@ -935,6 +944,8 @@ class HeaderBar(tk.Canvas):
             return
         self._bg_w = w
         self.delete("bg")
+        if self.clear:                           # fond transparent : pas de decor
+            return
         T = self.T
         if getattr(self, "_aur", None) is None:
             self._aur = _aurora_image(T, self.H, compass=(self.motif == "compass"))
@@ -968,13 +979,22 @@ class HeaderBar(tk.Canvas):
                 it.paint()
         self.config(cursor="hand2" if b else "")
 
+    def _grip_at(self, x):
+        for b in self.items:
+            if b.visible and b.kind == "grip" and b.x0 <= x <= b.x0 + b.w:
+                return b
+        return None
+
     def _on_motion(self, e):
         if self._press_btn is None:
-            self._set_hover(self._btn_at(e.x))
+            b = self._btn_at(e.x)
+            self._set_hover(b)
+            if b is None and self._grip_at(e.x):
+                self.config(cursor="fleur")
 
     def _on_press(self, e):
         self._press_btn = self._btn_at(e.x)
-        if self._press_btn is None and self._drag:
+        if self._press_btn is None and self._drag:     # (fond transparent : seule la poignee recoit le clic)
             self._drag[0](e)
 
     def _on_move(self, e):
@@ -1498,7 +1518,7 @@ class ChatCanvas(tk.Canvas):
     def __init__(self, master, app):
         T = app.T
         # 2.0.8 : fond transparent -> le fond prend la couleur que Windows rend invisible
-        self.clear = bool(app.cfg.get("chat_transparent")) and sys.platform.startswith("win")
+        self.clear = clear_ui(app.cfg)
         tk.Canvas.__init__(self, master, bg=WIN_HOLE if self.clear else T["bg"], highlightthickness=0, bd=0,
                            takefocus=0)
         self.app, self.T, self.text = app, T, app.text
@@ -2271,6 +2291,11 @@ def wow_grammar(text):
     return re.sub(r"\|2\s*", "de ", text)
 TRANS_COLOR = "#6fd3ff"
 WIN_HOLE = "#010203"   # couleur rendue transparente (coins arrondis de la fenetre)
+
+
+def clear_ui(cfg):
+    """2.0.8 : "Fond du tchat transparent" (Windows) : fond, barre du haut et cadre deviennent invisibles."""
+    return bool(cfg.get("chat_transparent")) and sys.platform.startswith("win")
 NAME_COLOR = "#e8b964"      # pseudo des autres joueurs
 ALERT_BG = "#5a4a00"
 
@@ -5022,7 +5047,7 @@ class App:
                 log_error("fenetre")
         self.root.report_callback_exception = _tk_err
         self.root.title("WoW Traducteur")
-        self.root.configure(bg=self.T["bg"])
+        self.root.configure(bg=WIN_HOLE if clear_ui(self.cfg) else self.T["bg"])
         self.root.overrideredirect(True)      # pas de barre de titre Windows : on a la notre
         # coins arrondis de la fenetre : la fenetre est DECOUPEE en forme arrondie (SetWindowRgn).
         # (1.9.8 : couleur rendue transparente -> fenetre "en couches", ou Windows redessinait mal
@@ -5036,8 +5061,8 @@ class App:
             gw, gh = min(540, sw), min(300, sh)                      # en bas a gauche, au-dessus des barres
             geo = "%dx%d+%d+%d" % (gw, gh, int(sw * 0.016), max(0, int(sh * 0.885) - gh))
         self.root.geometry(geo)
-        self.root.configure(highlightthickness=self.T["border_w"], highlightbackground=self.T["border"],
-                            highlightcolor=self.T["border"])
+        self.root.configure(highlightthickness=0 if clear_ui(self.cfg) else self.T["border_w"],
+                            highlightbackground=self.T["border"], highlightcolor=self.T["border"])
         self.root.minsize(MIN_W, MIN_H)
         self.inq = queue.Queue()
         self.outq = queue.Queue()
@@ -5170,7 +5195,7 @@ class App:
     def apply_window_cfg(self):
         self.root.attributes("-topmost", bool(self.cfg["topmost"]))
         if sys.platform.startswith("win"):          # 2.0.8 : fond du tchat transparent
-            clear = bool(self.cfg.get("chat_transparent")) and getattr(self, "chat", None) is not None
+            clear = clear_ui(self.cfg)
             try:
                 self.root.attributes("-transparentcolor", WIN_HOLE if clear else "")
             except tk.TclError:
@@ -5187,24 +5212,27 @@ class App:
         # 2.0.6 : barre du haut moderne, dessinee sur un canevas (comme Polestar) : une image de fond
         # aux couleurs du theme (aurore, etoiles ou rose des vents, dessinees par le programme), et
         # les boutons poses DESSUS (plats, fond arrondi seulement au survol). Voir HeaderBar.
-        bar = HeaderBar(r, T, motif=THEME_MOTIF.get(self.cfg.get("theme", "Sombre"), "stars"))
+        clear = clear_ui(self.cfg)                     # 2.0.8 : fond transparent -> barre minimale, sans decor
+        bar = HeaderBar(r, T, motif=THEME_MOTIF.get(self.cfg.get("theme", "Sombre"), "stars"), clear=clear)
         self._bar = bar
         bar.pack(fill="x")
-        tk.Frame(r, bg=_mix(T["accent"], BAR, 0.45), height=1).pack(fill="x")    # trait d'accent
-        logo = self._logo_image(BAR)                   # "Mon logo" (image du joueur), a la place de l'embleme
-        if logo is not None:
+        tk.Frame(r, bg=WIN_HOLE if clear else _mix(T["accent"], BAR, 0.45), height=1).pack(fill="x")    # trait d'accent
+        logo = None if clear else self._logo_image(BAR)  # "Mon logo" (image du joueur), a la place de l'embleme
+        if clear:
+            bar.add_button("\u2725", None, kind="grip", font=("Segoe UI Symbol", 11), pad=6)   # poignee : deplacer
+        elif logo is not None:
             self._emblem_img = logo
             bar.add_image(self._emblem_img)
         elif T["emblem"]:
             self._emblem_img = tk.PhotoImage(data=base64.b64encode(emblem_png(T["emblem"], BAR)).decode("ascii"),
                                              format="png")
             bar.add_image(self._emblem_img)
-        if T["label"]:
+        if T["label"] and not clear:
             bar.add_label(T["label"], T["label_fg"])
         bar.add_button(_("⚙ Réglages"), self.open_settings)
-        self._clear_btn = bar.add_button(_("Effacer"), self.clear)
-        bar.add_button("?", self.open_help)
-        bar.add_button(_("Bug"), self.open_bug)
+        self._clear_btn = bar.add_button(_("Effacer"), self.clear, visible=not clear)
+        bar.add_button("?", self.open_help, visible=not clear)
+        bar.add_button(_("Bug"), self.open_bug, visible=not clear)
         # bouton cache, affiche seulement si une nouvelle version existe sur GitHub
         self.update_btn = bar.add_button("", self.do_update, kind="accent", visible=False)
         bar.add_button("✕", self.on_close, side="right", kind="close", font=("Segoe UI", 10), pad=10)
@@ -5214,7 +5242,7 @@ class App:
             minb.config(text="□", font=("Segoe UI", 11))
         # cadenas : dessine (pas d'emoji, mal affiche par tkinter sous Windows)
         self.lock_cv = bar.add_button("", self.toggle_lock, side="right", width=22, pad=0,
-                                      draw=lambda b: self.draw_lock())
+                                      draw=lambda b: self.draw_lock(), visible=not clear)
         self._minimized = False
         r.bind("<Map>", self._on_map)
         r.bind_all("<Control-Shift-J>", lambda e: self.toggle_journal())   # cache : journal des traductions
@@ -5230,7 +5258,7 @@ class App:
         # glisser la barre (hors boutons) pour deplacer la fenetre
         bar.on_drag(self._drag_start, self._drag_move, lambda e: self._save_geometry())
 
-        mid = tk.Frame(r, bg=T["bg"])
+        mid = tk.Frame(r, bg=WIN_HOLE if clear else T["bg"])
         mid.pack(fill="both", expand=True, padx=8, pady=(2, 0))     # le tchat descend jusqu'a la barre
         self.text = tk.Text(mid, bg=T["bg"], fg=T["fg"], wrap="word", relief="flat", state="disabled",
                             font=("Segoe UI", int(self.cfg["font_size"])), cursor="arrow",
@@ -5240,7 +5268,8 @@ class App:
             style.theme_use("clam")
         except tk.TclError:
             pass
-        style.configure("Dark.Vertical.TScrollbar", background=T["scroll"], troughcolor=T["bg"], bordercolor=T["bg"],
+        tc = WIN_HOLE if clear else T["bg"]            # fond transparent : seul le curseur de defilement se voit
+        style.configure("Dark.Vertical.TScrollbar", background=T["scroll"], troughcolor=tc, bordercolor=tc,
                         lightcolor=T["scroll"], darkcolor=T["scroll"], gripcount=0, width=7)
         style.map("Dark.Vertical.TScrollbar", background=[("active", T["scroll_act"])])
         style.layout("Dark.Vertical.TScrollbar", [("Vertical.Scrollbar.trough", {"sticky": "ns", "children": [
@@ -5317,7 +5346,7 @@ class App:
         self.text.bind("<Button-3>", self.on_right_click)    # clic droit sur un pseudo : chuchotement
 
         P = T["panel"]
-        out = tk.Frame(r, bg=P)
+        out = tk.Frame(r, bg=WIN_HOLE if clear else P)
         out.pack(side="bottom", fill="x", padx=8, pady=(0, 8), before=mid)
         # une seule barre (1.9.8) : [FR -> EN] [ta phrase] [x] | [ABC] [Traduire + copier], sur fond de case
         E = T["entry"]
@@ -5407,7 +5436,7 @@ class App:
         self.set_reply_to(getattr(self, "reply_to", None), quiet=True,      # garde le canal (theme change...)
                           kind=getattr(self, "reply_kind", None), chan=getattr(self, "reply_chan", None))
 
-        grip = tk.Label(r, text="\u25e2", bg=T["bg"], fg=T["scroll_act"], font=("Segoe UI", 9))
+        grip = tk.Label(r, text="\u25e2", bg=WIN_HOLE if clear else T["bg"], fg=T["scroll_act"], font=("Segoe UI", 9))
         try:
             grip.configure(cursor="size_nw_se")
         except tk.TclError:
@@ -5591,7 +5620,8 @@ class App:
         for wdg in self.root.winfo_children():
             if not isinstance(wdg, tk.Toplevel):
                 wdg.destroy()
-        self.root.configure(bg=self.T["bg"], highlightthickness=self.T["border_w"],
+        clr = clear_ui(self.cfg)
+        self.root.configure(bg=WIN_HOLE if clr else self.T["bg"], highlightthickness=0 if clr else self.T["border_w"],
                             highlightbackground=self.T["border"], highlightcolor=self.T["border"])
         self.build_ui()
         self.text.configure(state="normal")
@@ -8199,6 +8229,8 @@ class App:
             except tk.TclError:
                 pass
         self._win_corners = []
+        if clear_ui(self.cfg):                         # fond transparent : pas de cadre, donc pas de coins
+            return
         for c in ("nw", "ne", "sw", "se"):
             inside = T["bar"] if (c[0] == "n" or rolled) else T["bg"]
             try:
