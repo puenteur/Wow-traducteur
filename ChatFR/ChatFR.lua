@@ -404,13 +404,56 @@ end
 
 local settingsPanel
 
+-- 2.0.8 : police et contour du texte de la fenetre ChatFR (Reglages -> Police et couleurs)
+local FONT_FACES = {
+  { key = "jeu" },                                           -- police du tchat du jeu (par defaut)
+  { key = "friz", file = "Fonts\\FRIZQT__.TTF", name = "Friz Quadrata" },
+  { key = "arialn", file = "Fonts\\ARIALN.TTF", name = "Arial Narrow" },
+  { key = "morpheus", file = "Fonts\\MORPHEUS.TTF", name = "Morpheus" },
+  { key = "skurri", file = "Fonts\\skurri.ttf", name = "Skurri" },
+}
+local FONT_OUTLINES = { "", "OUTLINE", "THICKOUTLINE" }
+local fontFamN = 0
+ns.FONT_FACES, ns.FONT_OUTLINES = FONT_FACES, FONT_OUTLINES
+
 local function ApplyFont()
   if not msgs or not ChatFontNormal or not ChatFontNormal.GetFont then return end
   local path, size, flags = ChatFontNormal:GetFont()
   local sz = (ChatFRDB and ChatFRDB.fontsize) or size or 14
-  if path then
-    msgs:SetFont(path, sz, flags)
-    if msgsC then msgsC:SetFont(path, sz, flags) end
+  local face, fl = ChatFRDB and ChatFRDB.fontface, ChatFRDB and ChatFRDB.fontoutline
+  local file
+  for _, f in ipairs(FONT_FACES) do if f.key == face then file = f.file end end
+  if not file and fl == nil then                 -- reglages d'origine : exactement comme avant
+    if path then
+      msgs:SetFont(path, sz, flags)
+      if msgsC then msgsC:SetFont(path, sz, flags) end
+    end
+    return
+  end
+  if fl == nil then fl = flags or "" end
+  file = file or path
+  if not file then return end
+  -- famille de polices : la police choisie pour l'alphabet latin, celles du jeu pour le russe et l'asie
+  local obj
+  if CreateFontFamily then
+    local members = {}
+    for _, a in ipairs({ "roman", "korean", "simplifiedchinese", "traditionalchinese", "russian" }) do
+      local f = file
+      if a ~= "roman" and ChatFontNormal.GetFontObjectForAlphabet then
+        local ok, o = pcall(ChatFontNormal.GetFontObjectForAlphabet, ChatFontNormal, a)
+        if ok and o and o.GetFont then f = o:GetFont() or f end
+      end
+      members[#members + 1] = { alphabet = a, file = f, height = sz, flags = fl }
+    end
+    fontFamN = fontFamN + 1
+    local ok, o = pcall(CreateFontFamily, "ChatFRFont" .. fontFamN, members)
+    if ok and o then obj = o end
+  end
+  for _, m in ipairs({ msgs, msgsC }) do
+    if m then
+      if obj then m:SetFontObject(obj) else m:SetFont(file, sz, fl) end
+      if m.SetShadowOffset then m:SetShadowColor(0, 0, 0, 1); m:SetShadowOffset(1, -1) end
+    end
   end
 end
 
@@ -750,6 +793,42 @@ local function BuildSettings(title, close)
         ChatFRDB.fontsize = math.max(9, math.min(24, v))
         ApplyFont()
       end },
+    fontface = C(L("Police", "Font"), L("Police du texte de la fenêtre ChatFR.", "Font of the ChatFR window text."),
+      function()
+        for _, f in ipairs(ns.FONT_FACES) do
+          if f.key == (ChatFRDB.fontface or "jeu") then return f.name or L("Celle du tchat", "Chat's font") end
+        end
+        return L("Celle du tchat", "Chat's font")
+      end,
+      function()
+        local list, cur = ns.FONT_FACES, ChatFRDB.fontface or "jeu"
+        for i, f in ipairs(list) do
+          if f.key == cur then ChatFRDB.fontface = list[i % #list + 1].key; break end
+        end
+        if ChatFRDB.fontface == "jeu" then ChatFRDB.fontface = nil end
+        ApplyFont()
+      end),
+    fontoutline = C(L("Contour du texte", "Text outline"), L("Un contour noir rend le texte plus lisible sur un fond transparent.", "A black outline makes text easier to read on a transparent background."),
+      function()
+        local o = ChatFRDB.fontoutline
+        if o == nil then return L("Comme le jeu", "Like the game") end
+        return ({ [""] = L("Aucun", "None"), OUTLINE = L("Fin", "Thin"), THICKOUTLINE = L("Épais", "Thick") })[o] or o
+      end,
+      function()
+        local seq = { [""] = "OUTLINE", OUTLINE = "THICKOUTLINE", THICKOUTLINE = false }
+        local o = ChatFRDB.fontoutline
+        if o == nil then ChatFRDB.fontoutline = ""
+        elseif seq[o] == false then ChatFRDB.fontoutline = nil
+        else ChatFRDB.fontoutline = seq[o] end
+        ApplyFont()
+      end),
+    alpha = { kind = "step", label = L("Opacité du fond", "Background opacity"), desc = L("0 % : fond transparent, on voit le jeu derrière.", "0 %: transparent background, you see the game behind."),
+      text = function() return tostring(math.floor((ChatFRDB.alpha or 0.92) * 100 + 0.5)) .. " %" end,
+      step = function(d)
+        local v = math.floor((ChatFRDB.alpha or 0.92) * 10 + 0.5) + d
+        ChatFRDB.alpha = math.max(0, math.min(10, v)) / 10
+        ApplyTheme()
+      end },
     autohide = T(L("Masquer pendant les fenêtres du jeu", "Hide while game windows are open"), L("Sac, carte, banque... : la fenêtre se cache.", "Bags, map, bank...: the window hides."),
       function() return ChatFRDB.autohide end, function(v) ChatFRDB.autohide = v end),
     chatnotes = T(L("Annotations dans le tchat de WoW", "Notes in the WoW chat"), L("Les mots traduits aussi dans le tchat du jeu.", "Translated words in the game chat too."),
@@ -817,7 +896,7 @@ local function BuildSettings(title, close)
     { id = "win", mode = "local", label = L("Fenêtre du tchat", "Chat window"), desc = L("La fenêtre ChatFR et sa place à l'écran.", "The ChatFR window and where it goes."),
       group = L("Fenêtre", "Window"), rows = { { S.window }, { S.replace }, { S.combat }, { S.autohide } } },
     { id = "look", mode = "local", label = L("Police et couleurs", "Font and colors"), desc = L("Taille du texte et couleur de chaque canal.", "Text size and each channel's color."),
-      group = L("Texte", "Text"), rows = { { S.fontsize } } },
+      group = L("Texte", "Text"), rows = { { S.fontface }, { S.fontoutline }, { S.fontsize }, { S.alpha } } },
     { id = "tr", mode = "local", label = L("Traduction", "Translation"), desc = L("La traduction mot à mot de ChatFR (sans Internet).", "ChatFR's word-by-word translation (no Internet)."),
       group = L("Traduction mot à mot", "Word by word"), rows = { { S.chatnotes }, { S.common }, { S.skipfr }, { S.skipme } } },
     { id = "wt", mode = "trad", label = L("WoW Traducteur", "WoW Translator"), desc = L("Le programme à télécharger, et ce que ChatFR lui transmet.", "The program to download, and what ChatFR passes to it."),
@@ -3420,12 +3499,12 @@ SlashCmdList["CHATFR"] = function(msg)
     Say(L("annotations dans le tchat principal ", "annotations in the main chat ") .. (ChatFRDB.chatnotes and L("activees.", "enabled.") or L("desactivees.", "disabled.")))
   elseif msg == "alpha" then
     local a = tonumber(arg)
-    if a and a >= 0.2 and a <= 1 then
+    if a and a >= 0 and a <= 1 then
       ChatFRDB.alpha = a
       ApplyTheme()
       Say(L("opacite du fond : ", "background opacity: ") .. a)
     else
-      Say(L("/cfr alpha 0.2 a 1 (1 = fond opaque)", "/cfr alpha 0.2 to 1 (1 = opaque background)"))
+      Say(L("/cfr alpha 0 a 1 (0 = fond transparent, 1 = fond opaque)", "/cfr alpha 0 to 1 (0 = transparent background, 1 = opaque)"))
     end
   elseif msg == "mode" then
     local okM, errM = pcall(ShowModeChooser)
