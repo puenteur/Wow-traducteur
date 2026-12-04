@@ -2176,6 +2176,74 @@ local function ShowTradNotice()
   noticeFrame:Show()
 end
 
+-- 2.0.7.1 : la 2.0.7 de WoW Traducteur ne demarrait pas (corrigee le 4/12). Fenetre remontree a chaque
+-- connexion tant que le joueur n'a pas clique "OK" (seulement si ChatFR est utilise avec le traducteur).
+local BUG_NOTICE = "207"
+local bugFrame
+local function ShowBugNotice()
+  if not bugFrame then
+    local p = CreateFrame("Frame", "ChatFRBugNotice", UIParent, "BackdropTemplate")
+    bugFrame = p
+    p:SetSize(480, 290)
+    p:SetPoint("CENTER", 0, 120)
+    p:SetFrameStrata("DIALOG")
+    p:SetClampedToScreen(true)
+    p:SetMovable(true)
+    p:EnableMouse(true)
+    p:RegisterForDrag("LeftButton")
+    p:SetScript("OnDragStart", function(self) self:StartMoving() end)
+    p:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
+    p:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 2 })
+    p:SetBackdropColor(0, 0, 0, 0.95)
+    p:SetBackdropBorderColor(1, 0.82, 0, 1)
+
+    local title = p:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    title:SetPoint("TOP", 0, -14)
+    title:SetText(L("WoW Traducteur 2.0.7 : bug corrig\195\169", "WoW Traducteur 2.0.7: bug fixed"))
+
+    local body = p:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    body:SetPoint("TOP", title, "BOTTOM", 0, -12)
+    body:SetWidth(450)
+    body:SetJustifyH("LEFT")
+    body:SetText(L("La premi\195\168re version 2.0.7 de WoW Traducteur avait un bug : |cffffd100le programme ne s'ouvrait plus|r.\n" ..
+                   "C'est corrig\195\169. Si ton traducteur ne d\195\169marre plus :\n\n" ..
+                   "|cffffd1001.|r Ret\195\169l\195\169charge WoW Traducteur avec ce lien (clique dessus puis Ctrl+C pour le copier).\n" ..
+                   "|cffffd1002.|r Ouvre le zip et remplace ton dossier |cffffd100Traducteur|r par celui du zip.\n" ..
+                   "|cffffd1003.|r Relance le traducteur.\n\n" ..
+                   "Tes r\195\169glages sont conserv\195\169s. Si ton traducteur s'ouvre normalement, tu n'as rien \195\160 faire.\n" ..
+                   "D\195\169sol\195\169 pour la g\195\170ne !",
+                   "The first version 2.0.7 of WoW Traducteur had a bug: |cffffd100the program no longer opened|r.\n" ..
+                   "It's fixed. If your translator doesn't start anymore:\n\n" ..
+                   "|cffffd1001.|r Download WoW Traducteur again with this link (click it then Ctrl+C to copy it).\n" ..
+                   "|cffffd1002.|r Open the zip and replace your |cffffd100Traducteur|r folder with the one in the zip.\n" ..
+                   "|cffffd1003.|r Start the translator again.\n\n" ..
+                   "Your settings are kept. If your translator opens normally, you have nothing to do.\n" ..
+                   "Sorry for the trouble!"))
+
+    local eb = CreateFrame("EditBox", nil, p, "InputBoxTemplate")
+    eb:SetSize(440, 24)
+    eb:SetPoint("TOP", body, "BOTTOM", 0, -10)
+    eb:SetAutoFocus(false)
+    eb:SetText(TRAD_URL)
+    eb:SetCursorPosition(0)
+    eb:SetScript("OnTextChanged", function(self, user) if user then self:SetText(TRAD_URL) end end)
+    eb:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+    eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+
+    local ok = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+    ok:SetSize(120, 24)
+    ok:SetPoint("BOTTOM", 0, 14)
+    ok:SetText("OK")
+    ok:SetScript("OnClick", function()
+      ChatFRDB.bugNotice = BUG_NOTICE           -- ne plus afficher
+      p:Hide()
+    end)
+    p:SetHeight(body:GetStringHeight() + 140)
+  end
+  bugFrame:Show()
+end
+
 -- 2.0.6 : premier lancement : le joueur choisit "ChatFR seul" ou "avec WoW Traducteur",
 -- et les reglages sont mis comme il faut pour ce choix (modifiables ensuite dans les reglages).
 local function ApplyMode(mode)
@@ -2886,6 +2954,17 @@ f:SetScript("OnEvent", function(_, event, name, author, a3, a4, a5, a6, a7, a8, 
         if not okN then Say(L("annonce indisponible : ", "notice unavailable: ") .. tostring(errN)) end
       end
       if C_Timer and C_Timer.After then C_Timer.After(5, notice) else notice() end
+    end
+    -- 2.0.7.1 : bug de demarrage de WoW Traducteur 2.0.7 (pas pour "ChatFR seul" ni une nouvelle installation)
+    if ChatFRDB.bugNotice ~= BUG_NOTICE and ChatFRDB.mode ~= "local" and not ns.freshInstall
+       and not (ChatFRDB.needMode and not ChatFRDB.mode) then
+      local function bug()
+        Say(L("|cffffd100WoW Traducteur 2.0.7|r ne s'ouvre plus ? Bug corrig\195\169, ret\195\169l\195\169charge-le : ",
+              "|cffffd100WoW Traducteur 2.0.7|r doesn't open? Bug fixed, download it again: ") .. TRAD_URL)
+        local okB, errB = pcall(ShowBugNotice)
+        if not okB then Say("notice: " .. tostring(errB)) end
+      end
+      if C_Timer and C_Timer.After then C_Timer.After(7, bug) else bug() end
     end
     if ChatFRDB.autolog and LoggingChat and not LoggingChat() and not ChatFRDB.needMode then
       LoggingChat(true)
