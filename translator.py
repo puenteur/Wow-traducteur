@@ -2184,54 +2184,85 @@ class ChatCanvas(tk.Canvas):
 
 class ClearScroll(tk.Canvas):
     """2.0.8 : barre de defilement du fond transparent, dans le style de la barre pour repondre :
-    contour fin arrondi + curseur clair (on l'attrape pour faire defiler). Molette dessus aussi."""
-    W = 11
+    petite fleche en haut et en bas (maintenir = defile en continu), contour fin arrondi et curseur clair
+    qu'on attrape. (La molette ne peut pas servir : WoW la lit directement sur la souris.)"""
+    W = 13
+    A = 14                                            # hauteur de la zone de chaque fleche
 
     def __init__(self, master, chat, ring="#c8cdd2"):
         tk.Canvas.__init__(self, master, width=self.W, bg=WIN_HOLE, highlightthickness=0, bd=0, cursor="arrow")
         self.chat, self.ring = chat, ring
         self.first, self.last = 0.0, 1.0
         self._grab = None
+        self._rep = None
         self.bind("<Configure>", lambda e: self._paint())
         self.bind("<ButtonPress-1>", self._press)
         self.bind("<B1-Motion>", self._move)
-        self.bind("<ButtonRelease-1>", lambda e: setattr(self, "_grab", None))
+        self.bind("<ButtonRelease-1>", self._release)
         self.bind("<MouseWheel>", lambda e: self.chat._on_wheel(e))
 
     def set(self, first, last):
         self.first, self.last = float(first), float(last)
         self._paint()
 
+    def _track(self):
+        return self.A + 2, self.winfo_height() - self.A - 2
+
     def _thumb(self):
-        h = max(1, self.winfo_height() - 4)
-        y0 = 2 + self.first * h
-        y1 = max(y0 + 18, 2 + self.last * h)
-        if y1 > 2 + h:
-            y0, y1 = max(2, 2 + h - (y1 - y0)), 2 + h
+        t0, t1 = self._track()
+        h = max(1, t1 - t0)
+        y0 = t0 + self.first * h
+        y1 = max(y0 + 16, t0 + self.last * h)
+        if y1 > t1:
+            y0, y1 = max(t0, t1 - (y1 - y0)), t1
         return y0, y1
 
     def _paint(self):
         self.delete("all")
         h = self.winfo_height()
-        if h <= 4:
+        if h <= 2 * self.A + 10:
             return
-        self.create_polygon(_round_pts(1, 1, self.W - 2, h - 2, 4), smooth=True, fill="", outline=self.ring)
+        W, r = self.W, self.ring
+        m = W / 2.0
+        # fleches (avec une ombre noire, lisibles sur le jeu)
+        for dx, col in ((1, "#000000"), (0, r)):
+            self.create_polygon(m - 4 + dx, 10 + dx, m + 4 + dx, 10 + dx, m + dx, 4 + dx, fill=col, outline=col)
+            self.create_polygon(m - 4 + dx, h - 10 + dx, m + 4 + dx, h - 10 + dx, m + dx, h - 4 + dx,
+                                fill=col, outline=col)
+        t0, t1 = self._track()
+        self.create_polygon(_round_pts(2, t0, W - 3, t1, 4), smooth=True, fill="", outline=r)
         y0, y1 = self._thumb()
-        self.create_polygon(_round_pts(3, y0 + 1, self.W - 4, y1 - 1, 2), smooth=True, fill=self.ring,
-                            outline=self.ring)
+        self.create_polygon(_round_pts(4, y0 + 1, W - 5, y1 - 1, 2), smooth=True, fill=r, outline=r)
+
+    def _step(self, n, first=False):
+        self.chat.yview("scroll", n * 3, "units")
+        self._rep = self.after(350 if first else 70, lambda: self._step(n))
 
     def _press(self, e):
+        h = self.winfo_height()
+        if e.y < self.A + 2:                           # fleche du haut : remonte (maintenir = en continu)
+            self._step(-1, True)
+            return
+        if e.y > h - self.A - 2:                       # fleche du bas : descend
+            self._step(1, True)
+            return
         y0, y1 = self._thumb()
         if y0 <= e.y <= y1:
             self._grab = (e.y, self.first)
         else:                                          # clic a cote du curseur : une page
             self.chat.yview("scroll", -1 if e.y < y0 else 1, "pages")
 
+    def _release(self, _e=None):
+        self._grab = None
+        if self._rep:
+            self.after_cancel(self._rep)
+            self._rep = None
+
     def _move(self, e):
         if self._grab is None:
             return
-        h = max(1, self.winfo_height() - 4)
-        self.chat.yview("moveto", self._grab[1] + (e.y - self._grab[0]) / float(h))
+        t0, t1 = self._track()
+        self.chat.yview("moveto", self._grab[1] + (e.y - self._grab[0]) / float(max(1, t1 - t0)))
 
 
 class FlatButton(tk.Label):
