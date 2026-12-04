@@ -5229,11 +5229,6 @@ class App:
                     self._catcher_noactivate(cat)
                     self._catcher_geo = None
                 c = self.chat
-                self._hook_wheel(cat)
-                self._hook_wheel(c)
-                for w in c.master.winfo_children():          # barre de defilement fine
-                    if isinstance(w, ClearScroll):
-                        self._hook_wheel(w)
                 x0, y0 = c.winfo_rootx(), c.winfo_rooty()
                 x1, y1 = x0 + c.winfo_width(), y0 + c.winfo_height()
                 ob = getattr(self, "_outbar", None)            # + la barre pour repondre (transparente aussi)
@@ -5248,66 +5243,11 @@ class App:
                     self._catcher_geo = geo
                     cat.geometry(geo)
                     cat.lower(self.root)                 # toujours sous le traducteur (texte et boutons cliquables)
-            else:
-                if cat is not None and cat.state() == "normal":
-                    cat.withdraw()
-                if getattr(self, "chat", None) is not None:   # fond normal : la molette marche aussi sans le clavier
-                    self._hook_wheel(self.chat)
+            elif cat is not None and cat.state() == "normal":
+                cat.withdraw()
         except Exception:  # noqa
             pass
         self.root.after(150, self._wheel_catcher_loop)
-
-    def _hook_wheel(self, widget):
-        """2.0.8 (Windows) : tkinter envoie la molette a la fenetre qui a le clavier ; le traducteur
-        laisse le clavier a WoW, donc la molette se perdait. On la recoit directement de Windows sur
-        cette fenetre (tchat, couche invisible, barre de defilement) et on fait defiler le tchat."""
-        if os.name != "nt":
-            return
-        try:
-            u = ctypes.windll.user32
-            hooked = self.__dict__.setdefault("_wheel_hooked", {})
-            q = self.__dict__.setdefault("_wheel_q", [])
-            WNDPROC = ctypes.WINFUNCTYPE(ctypes.c_ssize_t, ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t,
-                                         ctypes.c_ssize_t)
-            get = getattr(u, "GetWindowLongPtrW", None) or u.GetWindowLongW
-            put = getattr(u, "SetWindowLongPtrW", None) or u.SetWindowLongW
-            get.restype, get.argtypes = ctypes.c_ssize_t, [ctypes.c_void_p, ctypes.c_int]
-            put.restype, put.argtypes = ctypes.c_ssize_t, [ctypes.c_void_p, ctypes.c_int, ctypes.c_ssize_t]
-            u.CallWindowProcW.restype = ctypes.c_ssize_t
-            u.CallWindowProcW.argtypes = [ctypes.c_ssize_t, ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t,
-                                          ctypes.c_ssize_t]
-            u.GetParent.restype, u.GetParent.argtypes = ctypes.c_void_p, [ctypes.c_void_p]
-            hw = widget.winfo_id()
-            for h in (hw, u.GetParent(hw)):
-                if not h or h in hooked:
-                    continue
-                old = get(h, -4)                                     # GWLP_WNDPROC
-
-                def proc(hh, msg, wp, lp, old=old):
-                    if msg == 0x020A:                                # WM_MOUSEWHEEL
-                        try:
-                            q.append(ctypes.c_short((wp >> 16) & 0xFFFF).value)
-                            return 0
-                        except Exception:  # noqa
-                            pass
-                    return u.CallWindowProcW(old, hh, msg, wp, lp)
-                cb = WNDPROC(proc)
-                hooked[h] = (cb, old)                                # garde la fonction en vie
-                put(h, -4, ctypes.cast(cb, ctypes.c_void_p).value)
-        except Exception:  # noqa
-            log_error("molette du tchat", tb=False)
-
-    def _wheel_pump(self):
-        """Fait defiler le tchat avec les crans de molette recus de Windows (voir _hook_wheel)."""
-        q = self.__dict__.setdefault("_wheel_q", [])
-        while q:
-            d = q.pop(0)
-            if getattr(self, "chat", None) is not None:
-                try:
-                    self.chat._on_wheel(type("E", (), {"delta": d})())
-                except tk.TclError:
-                    pass
-        self.root.after(30, self._wheel_pump)
 
     def _catcher_click(self, e, seq):
         """Clic recu par la couche invisible (sur une partie transparente) : on le passe a ce qui est
@@ -5594,7 +5534,6 @@ class App:
             self._ph_loop = True
             self.root.after(150, self._ph_update)
             self.root.after(500, self._wheel_catcher_loop)
-            self.root.after(500, self._wheel_pump)
         # croix : efface vite le texte a traduire et le dernier resultat (touche Echap aussi)
         xb = FlatButton(bar, text="\u2715", command=self.clear_out, bg=E, fg=MUT,
                   activebackground=ACT, activeforeground=T["err"], relief="flat", bd=0,
