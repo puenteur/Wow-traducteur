@@ -271,7 +271,7 @@ DEFAULTS = {
     "chat_transparent": False,      # 2.0.8 : fond du tchat transparent (on voit le jeu derriere le texte)
     "launch_wow": False,            # 2.0.8 : le lanceur ouvre aussi WoW Forever (par Battle.net)
     "font_family": "Segoe UI",      # 2.0.8 : police du tchat
-    "text_style": "",               # 2.0.8 : "normal", "gras", "italique", "gras_italique" ("" : gras si fond transparent)
+    "text_style": "normal",         # 2.0.8 : "normal", "gras", "italique", "gras_italique"
     "text_effect": "ombre",         # 2.0.8 : effet du texte sur fond transparent : "ombre", "contour", "aucun"
     "player_card": False,           # fiche du joueur (classe, race, niveau) au survol de son pseudo
 }
@@ -5245,9 +5245,9 @@ class App:
     # ---- ne pas prendre le clavier a WoW ----------------------------------
     def chat_font(self, bold=False, delta=0):
         """2.0.8 : police du tchat selon les Reglages (police, gras, italique). bold : texte deja en gras
-        (traductions, pseudo...). Style par defaut : gras sur fond transparent (plus lisible), sinon normal."""
+        (traductions, pseudo...). Par defaut : texte normal (+ ombre sur fond transparent)."""
         fam = str(self.cfg.get("font_family") or "Segoe UI")
-        st = str(self.cfg.get("text_style") or ("gras" if clear_ui(self.cfg) else "normal"))
+        st = str(self.cfg.get("text_style") or "normal")
         opts = []
         if bold or st in ("gras", "gras_italique"):
             opts.append("bold")
@@ -7240,7 +7240,7 @@ class App:
         STYLE_CH = [("normal", _("Texte normal")), ("gras", _("Gras")), ("italique", _("Italique")),
                     ("gras_italique", _("Gras italique"))]
         EFF_CH = [("ombre", _("Ombre seule")), ("contour", _("Contour noir")), ("aucun", _("Sans effet"))]
-        cur_style = str(self.cfg.get("text_style") or ("gras" if clear_ui(self.cfg) else "normal"))
+        cur_style = str(self.cfg.get("text_style") or "normal")
         fontv = menu("fen", _("Police du tchat"), FONT_CH, str(self.cfg.get("font_family") or "Segoe UI"))
         stylev = menu("fen", _("Style du texte"), STYLE_CH, cur_style)
         effv = menu("fen", _("Effet sur fond transparent"), EFF_CH, str(self.cfg.get("text_effect", "ombre")))
@@ -7391,7 +7391,7 @@ class App:
             corr_changed = corr_changed or bool(bv["chat_transparent"].get()) != bool(self.cfg.get("chat_transparent", False))
             for key, var, ch, cur in (("font_family", fontv, FONT_CH, str(self.cfg.get("font_family") or "Segoe UI")),
                                       ("text_style", stylev, STYLE_CH,
-                                       str(self.cfg.get("text_style") or ("gras" if clear_ui(self.cfg) else "normal"))),
+                                       str(self.cfg.get("text_style") or "normal")),
                                       ("text_effect", effv, EFF_CH, str(self.cfg.get("text_effect", "ombre")))):
                 new = {n: k for k, n in ch}.get(var.get(), cur)
                 if new != cur:                         # police / style / effet change : la fenetre est refaite
