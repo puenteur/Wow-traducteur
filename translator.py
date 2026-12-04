@@ -270,6 +270,7 @@ DEFAULTS = {
     "cover_band": True,             # rectangle par-dessus la bande de cases (invisible pour la capture) ; 2.0.8 : coche par defaut
     "chat_transparent": False,      # 2.0.8 : fond du tchat transparent (on voit le jeu derriere le texte)
     "launch_wow": False,            # 2.0.8 : le lanceur ouvre aussi WoW Forever (par Battle.net)
+    "clear_text": "gras",           # 2.0.8 : texte sur fond transparent : "gras" (gras + ombre), "ombre", "contour"
     "player_card": False,           # fiche du joueur (classe, race, niveau) au survol de son pseudo
 }
 
@@ -442,6 +443,8 @@ EN = {
     "Toujours au premier plan": "Always on top",
     "Afficher aussi les messages deja dans ta langue": "Also show messages already in your language",
     "Se fermer quand WoW se ferme": "Close when WoW closes",
+    "Texte sur fond transparent": "Text on transparent background",
+    "Gras + ombre": "Bold + shadow", "Ombre seule": "Shadow only", "Contour noir": "Black outline",
     "Lancer WoW Forever en m\u00eame temps (par Battle.net)": "Start WoW Forever at the same time (through Battle.net)",
     "Se cacher quand WoW n'est pas la fenetre active": "Hide when WoW is not the active window",
     "Langue de reponse automatique (dernier message etranger)": "Automatic reply language (last foreign message)",
@@ -1519,6 +1522,8 @@ class ChatCanvas(tk.Canvas):
         T = app.T
         # 2.0.8 : fond transparent -> le fond prend la couleur que Windows rend invisible
         self.clear = clear_ui(app.cfg)
+        # 2.0.8 : style du texte sur fond transparent (Reglages -> Fenetre)
+        self.clear_style = str(app.cfg.get("clear_text", "gras")) if self.clear else ""
         tk.Canvas.__init__(self, master, bg=WIN_HOLE if self.clear else T["bg"], highlightthickness=0, bd=0,
                            takefocus=0)
         self.app, self.T, self.text = app, T, app.text
@@ -1565,6 +1570,8 @@ class ChatCanvas(tk.Canvas):
         f = self._fonts.get(spec)
         if f is None:
             f = tkfont.Font(root=self, font=spec)
+            if getattr(self, "clear_style", "") == "gras":   # fond transparent : lettres plus epaisses, plus lisibles
+                f.configure(weight="bold")
             m = f.metrics()
             self._fonts[spec] = f = (f, m["ascent"], m["descent"])
         return f
@@ -2042,9 +2049,12 @@ class ChatCanvas(tk.Canvas):
                 if it[0] == "t":
                     st = it[4]
                     f = self._ufont(st["font"]) if st["ul"] else self._font(st["font"])
-                    if self.clear:                     # ombre noire decalee (comme le tchat du jeu) : lisible et net
-                        self.create_text(self.PADX + it[1] + 1, ry + r["asc"] - f[1] + 1, text=it[5],
-                                         anchor="nw", fill="#000000", font=f[0], tags=("txt",))
+                    if self.clear:                     # fond transparent : ombre decalee, ou contour noir
+                        offs = (((1, 0), (-1, 0), (0, 1), (0, -1)) if self.clear_style == "contour"
+                                else ((1, 1),))
+                        for dx, dy in offs:
+                            self.create_text(self.PADX + it[1] + dx, ry + r["asc"] - f[1] + dy, text=it[5],
+                                             anchor="nw", fill="#000000", font=f[0], tags=("txt",))
                     self.create_text(self.PADX + it[1], ry + r["asc"] - f[1], text=it[5], anchor="nw",
                                      fill=st["fg"], font=f[0], tags=("txt",))
                 else:
@@ -2170,6 +2180,58 @@ class ChatCanvas(tk.Canvas):
         self.clipboard_clear()
         self.clipboard_append(txt)
         return True
+
+
+class ClearScroll(tk.Canvas):
+    """2.0.8 : barre de defilement du fond transparent, dans le style de la barre pour repondre :
+    contour fin arrondi + curseur clair (on l'attrape pour faire defiler). Molette dessus aussi."""
+    W = 11
+
+    def __init__(self, master, chat, ring="#c8cdd2"):
+        tk.Canvas.__init__(self, master, width=self.W, bg=WIN_HOLE, highlightthickness=0, bd=0, cursor="arrow")
+        self.chat, self.ring = chat, ring
+        self.first, self.last = 0.0, 1.0
+        self._grab = None
+        self.bind("<Configure>", lambda e: self._paint())
+        self.bind("<ButtonPress-1>", self._press)
+        self.bind("<B1-Motion>", self._move)
+        self.bind("<ButtonRelease-1>", lambda e: setattr(self, "_grab", None))
+        self.bind("<MouseWheel>", lambda e: self.chat._on_wheel(e))
+
+    def set(self, first, last):
+        self.first, self.last = float(first), float(last)
+        self._paint()
+
+    def _thumb(self):
+        h = max(1, self.winfo_height() - 4)
+        y0 = 2 + self.first * h
+        y1 = max(y0 + 18, 2 + self.last * h)
+        if y1 > 2 + h:
+            y0, y1 = max(2, 2 + h - (y1 - y0)), 2 + h
+        return y0, y1
+
+    def _paint(self):
+        self.delete("all")
+        h = self.winfo_height()
+        if h <= 4:
+            return
+        self.create_polygon(_round_pts(1, 1, self.W - 2, h - 2, 4), smooth=True, fill="", outline=self.ring)
+        y0, y1 = self._thumb()
+        self.create_polygon(_round_pts(3, y0 + 1, self.W - 4, y1 - 1, 2), smooth=True, fill=self.ring,
+                            outline=self.ring)
+
+    def _press(self, e):
+        y0, y1 = self._thumb()
+        if y0 <= e.y <= y1:
+            self._grab = (e.y, self.first)
+        else:                                          # clic a cote du curseur : une page
+            self.chat.yview("scroll", -1 if e.y < y0 else 1, "pages")
+
+    def _move(self, e):
+        if self._grab is None:
+            return
+        h = max(1, self.winfo_height() - 4)
+        self.chat.yview("moveto", self._grab[1] + (e.y - self._grab[0]) / float(h))
 
 
 class FlatButton(tk.Label):
@@ -5365,10 +5427,13 @@ class App:
                 log_error("tchat avec image de fond (creation)")
                 self.chat = None
         if self.chat is not None:
-            sb = ttk.Scrollbar(mid, command=self.chat.yview, style="Dark.Vertical.TScrollbar")
-            self.chat.scrollcmd = sb.set
-            if not clear:                              # fond transparent : pas de barre (la molette fait defiler)
+            if clear:                                  # fond transparent : barre fine a contour
+                sb = ClearScroll(mid, self.chat)
+                sb.pack(side="right", fill="y", padx=(4, 0), pady=(2, 2))
+            else:
+                sb = ttk.Scrollbar(mid, command=self.chat.yview, style="Dark.Vertical.TScrollbar")
                 sb.pack(side="right", fill="y")
+            self.chat.scrollcmd = sb.set
             self.chat.pack(side="left", fill="both", expand=True)
             self.chat.bind("<Motion>", self.on_motion)
             self.chat.bind("<Leave>", self.on_text_leave)
@@ -5434,7 +5499,8 @@ class App:
         FG, MUT, NAME, ACT = T["fg"], T["muted"], T["name"], T["btn_act"]
         RING = "#c8cdd2"
         if clear:      # 2.0.8 : fond transparent -> barre transparente, juste un contour fin (le jeu se voit dedans)
-            E, FG, MUT, NAME, ACT = WIN_HOLE, "#ececec", "#b9bec4", "#f2c94c", "#2a3038"
+            E, FG, MUT, NAME, ACT = WIN_HOLE, "#ffffff", "#e2e6ea", "#ffd34d", "#2a3038"
+        BF = ("Segoe UI", 10, "bold") if clear else None   # textes de la barre : gras, un peu plus grands
         bar = tk.Frame(out, bg=E, highlightthickness=1 if clear else 0, highlightbackground=RING,
                        highlightcolor=RING)
         self._outbar = bar
@@ -5446,7 +5512,7 @@ class App:
         lf.grid(row=0, column=0, sticky="ns")
         # destinataire du chuchotement (clic sur un pseudo) : "A Nom (FR) ->" + croix pour annuler
         self.reply_lbl = tk.Label(lf, text=("%s \u2192" % UI.upper()), bg=B, fg=NAME,
-                                  font=("Segoe UI", 9, "bold"), padx=0)
+                                  font=BF or ("Segoe UI", 9, "bold"), padx=0)
         self.reply_lbl.pack(side="left", padx=(8, 0))
         self.reply_x = FlatButton(lf, text="\u2715", command=lambda: self.set_reply_to(None), bg=B, fg=MUT,
                                  activebackground=B, activeforeground=FG, relief="flat", bd=0,
@@ -5455,10 +5521,14 @@ class App:
         # fenetre, une partie passait sous les boutons et le curseur sortait de la partie visible)
         self.out_entry = tk.Entry(bar, bg=E, fg=FG, insertbackground=FG, relief="flat",
                                   highlightthickness=0, width=1)
+        if BF:
+            self.out_entry.configure(font=BF)
         self.out_entry.grid(row=0, column=1, sticky="ew", padx=(8, 0), ipady=4)
         # texte d'aide en gris DANS la case vide (pas du vrai texte : il n'est jamais traduit ni copie)
         self.out_ph = tk.Label(self.out_entry, text=_("\u00c9cris ici en fran\u00e7ais\u2026"), bg=E,
                                fg=MUT, anchor="w", padx=0, pady=0, bd=0, cursor="xterm")
+        if BF:
+            self.out_ph.configure(font=BF)
         self.out_ph.bind("<Button-1>", lambda e: (self.out_entry.focus_set(), self.take_keyboard()))
         if not getattr(self, "_ph_loop", False):        # une seule boucle, meme si la fenetre est refaite
             self._ph_loop = True
@@ -5475,7 +5545,7 @@ class App:
         # langue de reponse : bouton "EN ▴" qui ouvre une liste VERS LE HAUT (la fenetre est souvent en bas)
         self.out_lang_btn = FlatButton(lf, text="", command=self.open_lang_menu, bg=B, fg=NAME,
                                       activebackground=ACT, activeforeground=NAME, relief="flat", bd=0,
-                                      highlightthickness=0, padx=6, cursor="hand2", font=("Segoe UI", 9, "bold"))
+                                      highlightthickness=0, padx=6, cursor="hand2", font=BF or ("Segoe UI", 9, "bold"))
         self.out_lang_btn.pack(side="left", fill="y", padx=(2, 2))
         self._add_hint(self.out_lang_btn, _("Langue dans laquelle ta phrase sera traduite (clique pour la changer)."))
         # correcteur (orthographe / grammaire) : corrige le texte de la case, sans le traduire.
@@ -5486,7 +5556,7 @@ class App:
             tk.Frame(bar, bg="#6a7078" if clear else ACT, width=1).grid(row=0, column=3, sticky="ns")   # petit trait
             cb = FlatButton(bar, text="\u2713 ABC", command=self.correct_out, bg=E, fg=FG,
                            activebackground=ACT, activeforeground=FG, relief="flat", bd=0,
-                           highlightthickness=0, padx=8, cursor="hand2", font=("Segoe UI", 8, "bold"))
+                           highlightthickness=0, padx=8, cursor="hand2", font=BF or ("Segoe UI", 8, "bold"))
             cb.grid(row=0, column=4, sticky="ns")
             self._add_hint(cb, _("ABC (b\u00eata) : corrige et copie en fran\u00e7ais, SANS traduire. Correcteur en d\u00e9veloppement : relis avant d'envoyer."))
         self.out_lang.trace_add("write", lambda *a: self._show_lang())
@@ -5495,7 +5565,7 @@ class App:
                        bg=E if clear else T["accent"], fg=NAME if clear else T["accent_fg"],
                        activebackground=ACT if clear else T["accent_act"],
                        activeforeground=NAME if clear else T["accent_fg"],
-                       relief="flat", highlightthickness=0, bd=0, padx=12, font=("Segoe UI", 9, "bold"))
+                       relief="flat", highlightthickness=0, bd=0, padx=12, font=BF or ("Segoe UI", 9, "bold"))
         tb.grid(row=0, column=5, sticky="ns")
         # coins arrondis de la barre : 4 petites images posees par-dessus les coins (tkinter n'arrondit pas)
         self._corner_imgs = []
@@ -7127,6 +7197,16 @@ class App:
         check("fen", _("Cacher la bande de cases color\u00e9es (cadre \u00ab ChatFR \u00bb par-dessus)"), "cover_band")
         check("fen", _("Image de fond dans le tchat"), "chat_bg")
         check("fen", _("Fond du tchat transparent (on voit le jeu derri\u00e8re)"), "chat_transparent")
+        CT = [("gras", _("Gras + ombre")), ("ombre", _("Ombre seule")), ("contour", _("Contour noir"))]
+        ctv = tk.StringVar(value=dict(CT).get(str(self.cfg.get("clear_text", "gras")), CT[0][1]))
+        row = label("fen", _("Texte sur fond transparent"))
+        cm = tk.OptionMenu(fw, ctv, *[n for _k, n in CT])
+        cm.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
+                     relief="flat", highlightthickness=0, bd=0)
+        cm["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
+        self._modern_menu(cm)
+        cm.grid(row=row, column=1, sticky="w", padx=6)
+        self._round(cm, 4, T["entry"], P)
         # "Mon image de fond" : une image de ton PC (rien n'est fourni avec le programme)
         cimg = {"new": None, "remove": False}
         row = label("fen", _("Mon image de fond"))
@@ -7249,6 +7329,10 @@ class App:
             # tchat avec image de fond active / desactive : la fenetre est refaite
             corr_changed = corr_changed or bool(bv["chat_bg"].get()) != bool(self.cfg.get("chat_bg", True))
             corr_changed = corr_changed or bool(bv["chat_transparent"].get()) != bool(self.cfg.get("chat_transparent", False))
+            new_ct = {n: k for k, n in CT}.get(ctv.get(), "gras")
+            if new_ct != self.cfg.get("clear_text", "gras"):
+                self.cfg["clear_text"] = new_ct
+                corr_changed = True
             # mon image de fond : nouvelle, retiree ou voile change -> le tchat est refait
             if clogo["new"] or clogo["remove"]:          # mon logo : la barre est refaite
                 self.set_custom_logo(clogo["new"])
