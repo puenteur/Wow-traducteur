@@ -240,7 +240,8 @@ local function AnnotateChunk(chunk, sub)
     else
       if sub then
         local tk = toks[i]
-        if not tk.cap and #tk.l >= 2 and not tk.l:find("^%d+$") then
+        -- 2.0.8 : "9def", "24hp", "70armor" (stats avec chiffres) ne comptent pas comme mots inconnus
+        if not tk.cap and #tk.l >= 2 and not tk.l:find("%d") then
           stats.total = stats.total + 1
           if #tk.l >= 3 and tk.l:find("^%a[%a']*$") and not COMMON[tk.l] and not FRENCH[tk.l] then
             unknown[#unknown + 1] = tk.l

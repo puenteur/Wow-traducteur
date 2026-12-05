@@ -1695,4 +1695,21 @@ going through=passer
 come online=te connecter
 the thing is=le truc, c'est que
 boosters=boosters
+-- ===== 2.0.8 : benedictions de paladin, enchantements (journal du 5/12) =====
+blessing of might=Bénédiction de puissance
+blessing of kings=Bénédiction des rois
+blessing of wisdom=Bénédiction de sagesse
+blessing of salvation=Bénédiction de salut
+blessing of light=Bénédiction de lumière
+blessing of sanctuary=Bénédiction du sanctuaire
+greater blessing of might=Bénédiction de puissance supérieure
+greater blessing of kings=Bénédiction des rois supérieure
+greater blessing of wisdom=Bénédiction de sagesse supérieure
+greater blessing of salvation=Bénédiction de salut supérieure
+bom=Bénédiction de puissance
+bok=Bénédiction des rois
+glove=gants
+cloack=cape
+strg=force
+intel=intelligence
 ]]
