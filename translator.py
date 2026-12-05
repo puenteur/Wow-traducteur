@@ -932,8 +932,7 @@ class HeaderBar(tk.Canvas):
 
     def _paint_status(self):
         self.delete("status")
-        if self.clear:                           # fond transparent : pas de texte d'etat
-            return
+        # 2.0.9 : texte d'etat aussi en fond transparent ("Pont image : OK (N messages recus)"), avec une ombre
         room = getattr(self, "_right_start", 0) - getattr(self, "_left_end", 0) - 14
         full = self._status
         if room < 20 or not full:
@@ -947,8 +946,12 @@ class HeaderBar(tk.Canvas):
                 txt = txt[:-1]
             if txt != full and not txt.endswith("msg"):
                 txt = txt.rstrip() + "…"
-        self.create_text(self._right_start - 6, self.H // 2, text=txt, anchor="e", fill=self.T["status"],
-                         font=f, tags=("status",))
+        x, y = self._right_start - 6, self.H // 2
+        if self.clear:                           # sur le jeu : texte clair + ombre noire (lisible partout)
+            self.create_text(x + 1, y + 1, text=txt, anchor="e", fill="#000000", font=f, tags=("status",))
+            self.create_text(x, y, text=txt, anchor="e", fill="#f2f2f2", font=f, tags=("status",))   # comme les boutons
+            return
+        self.create_text(x, y, text=txt, anchor="e", fill=self.T["status"], font=f, tags=("status",))
 
     def _paint_bg(self, w):
         if self._bg_w == w:
