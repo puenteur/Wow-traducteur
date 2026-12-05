@@ -26,7 +26,7 @@ import hashlib
 import base64
 import base64
 
-LANCEUR_VER = 5
+LANCEUR_VER = 6
 HERE = os.path.dirname(os.path.abspath(__file__))
 TR = os.path.join(HERE, "translator.py")
 BAT = "Lancer le traducteur.bat"
@@ -644,7 +644,7 @@ def mark_bad(code):
         lst = [h for h in bad_list() if h != sig(code)] + [sig(code)]
         with open(os.path.join(data_dir(), BAD_FILE), "w", encoding="utf-8") as f:
             json.dump(lst[-10:], f)
-        log("version %s notee comme cassee : elle ne sera plus installee tant qu'elle n'est pas corrigee"
+        log("ce fichier (version %s) note comme casse : il ne sera plus installe (sa correction le sera)"
             % (version_of(code) or "?"))
     except Exception:  # noqa
         pass
@@ -1035,13 +1035,18 @@ class Launcher:
         log("le traducteur n'a pas demarre : %s" % detail.strip().replace("\n", " | "))
         self.say("show")
         crashed = read(TR)
-        if allow_repair and self.repair(latest):
+        if allow_repair and self.repair(latest, version_of(crashed) if updated_from else None):
             p, err = self.start(updated_from)
             ok = self.started_ok(p)
             err.close()
             if ok:
                 if crashed and read(TR) != crashed:    # une autre version marche : celle-ci etait cassee
                     mark_bad(crashed)
+                self.say("show")
+                self.say("title", T("Réparé \u2714", "Repaired \u2714"))
+                self.say("status", T("WoW Traducteur %s démarre normalement.", "WoW Traducteur %s starts normally.")
+                         % (version_of(read(TR)) or ""))
+                time.sleep(SHOW_INFO + 1)
                 self.say("close")
                 return
         self.say("show")
@@ -1051,11 +1056,17 @@ class Launcher:
                            "Automatic repair didn't work. Download the translator again with this link, "
                            "then replace your Traducteur folder (your settings are kept)."))
 
-    def repair(self, latest):
-        """1) derniere version de GitHub (meme numero que la tienne) ; 2) sinon translator.py.old."""
-        self.say("title", T("Réparation automatique", "Automatic repair"))
-        self.say("status", T("Le traducteur n'a pas démarré. Téléchargement de la dernière version…",
-                             "The translator didn't start. Downloading the latest version…"))
+    def repair(self, latest, broken_update=None):
+        """1) derniere version de GitHub (meme numero que la tienne) ; 2) sinon translator.py.old.
+        broken_update : numero de la mise a jour qui vient d'etre installee et qui plante."""
+        if broken_update:
+            self.say("title", T("Mise à jour %s cassée", "Update %s is broken") % broken_update)
+            self.say("status", T("Elle ne démarre pas. Réparation automatique : retour à une version qui marche…",
+                                 "It doesn't start. Automatic repair: going back to a working version…"))
+        else:
+            self.say("title", T("Réparation automatique", "Automatic repair"))
+            self.say("status", T("Le traducteur n'a pas démarré. Téléchargement de la dernière version…",
+                                 "The translator didn't start. Downloading the latest version…"))
         if not latest:
             try:
                 latest = http_get(VERSION_URL, timeout=6).decode("utf-8", "replace").strip()
