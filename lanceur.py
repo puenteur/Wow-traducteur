@@ -26,7 +26,7 @@ import hashlib
 import base64
 import base64
 
-LANCEUR_VER = 6
+LANCEUR_VER = 7
 HERE = os.path.dirname(os.path.abspath(__file__))
 TR = os.path.join(HERE, "translator.py")
 BAT = "Lancer le traducteur.bat"
@@ -722,7 +722,35 @@ def read(path):
         return b""
 
 
+TEST_DIR = os.path.join(HERE, "test_maj")
+
+
+def test_get(url):
+    """MODE TEST : un dossier "test_maj" a cote du lanceur remplace GitHub (version.txt + le zip de la
+    release). Pour essayer une mise a jour (cassee ou non) avant de la publier. Sans ce dossier : rien."""
+    if not os.path.isdir(TEST_DIR):
+        return None
+    if url == VERSION_URL:
+        name = "version.txt"
+    elif "/releases/download/" in url:
+        name = url.rsplit("/", 1)[-1]
+        if not os.path.exists(os.path.join(TEST_DIR, name)):
+            name = "WoW-Traducteur.zip"
+    else:
+        return None
+    data = read(os.path.join(TEST_DIR, name))
+    if data:
+        log("MODE TEST : %s lu dans le dossier test_maj (pas GitHub)" % name)
+        return data
+    return None
+
+
 def http_get(url, timeout=20, progress=None):
+    data = test_get(url)
+    if data is not None:
+        if progress:
+            progress(1.0)
+        return data
     req = urllib.request.Request(url, headers={"User-Agent": "WoW-Traducteur"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         total = int(r.headers.get("Content-Length") or 0)
@@ -944,6 +972,8 @@ class Launcher:
 
     def work(self):
         t0 = time.time()
+        if os.path.isdir(TEST_DIR):                         # bien visible : ce n'est pas GitHub
+            self.say("title", T("WoW Traducteur (mode test)", "WoW Traducteur (test mode)"))
         local = version_of(read(TR))
         latest = None
         try:
