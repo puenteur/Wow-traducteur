@@ -4508,6 +4508,9 @@ LEX_FULL = {
     "sure": "bien sûr", "maybe": "peut-être", "idk": "je ne sais pas", "dunno": "je ne sais pas",
     "ty": "merci", "thx": "merci", "thanks": "merci", "tyvm": "merci beaucoup",
     "thank you": "merci", "ty all": "merci à tous", "thanks all": "merci à tous",
+    # 2.0.8 (journal du 5/12) : "im down" = je suis partant (Google : "je suis en bas"), "hell yeah"
+    "im down": "je suis partant", "i'm down": "je suis partant", "i am down": "je suis partant",
+    "hell yeah": "carrément !", "hell yea": "carrément !", "hell ya": "carrément !",
     "np": "pas de souci", "no problem": "pas de souci", "yw": "de rien", "you're welcome": "de rien",
     "hi": "salut", "hello": "bonjour", "hey": "salut", "hi all": "salut tout le monde",
     "hello all": "bonjour à tous", "hey all": "salut tout le monde", "sup": "quoi de neuf",
@@ -4604,9 +4607,6 @@ LEX_EXPAND = {
     "tp": "teleport",                           # "LF mage TO TP in Tanaris" restait "TO TP"
     "lvled": "leveled", "lvld": "leveled",      # "people lvled up" donnait "les gens se sont leves"
     "agil": "agility",
-    # 2.0.8 (journal du 5/12) : "im down" = je suis partant (Google : "je suis en bas"), "hell yeah"
-    "im down": "je suis partant", "i'm down": "je suis partant", "i am down": "je suis partant",
-    "hell yeah": "carrément !", "hell yea": "carrément !", "hell ya": "carrément !",
 }
 EN_ONLY |= {"sorry", "sorri"}     # "sorry oom" : 2 mots anglais
 # Jargon de jeu anglais pour reconnaitre un message anglais ("sorry oom") : sans les mots qui existent
