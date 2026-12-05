@@ -5456,7 +5456,7 @@ class App:
             bar.add_label(T["label"], T["label_fg"])
         bar.add_button(_("⚙ Réglages"), self.open_settings)
         self._clear_btn = bar.add_button(_("Effacer"), self.clear, visible=not clear)
-        bar.add_button("?", self.open_help, visible=not clear)
+        bar.add_button("?", self.open_help)                # (garde en fond transparent : aide + nouveautes)
         bar.add_button(_("Bug"), self.open_bug)            # (garde aussi en fond transparent)
         # bouton cache, affiche seulement si une nouvelle version existe sur GitHub
         self.update_btn = bar.add_button("", self.do_update, kind="accent", visible=False)
