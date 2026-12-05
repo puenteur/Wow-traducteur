@@ -1672,4 +1672,27 @@ light's hope chapel=Chapelle de l'Espoir de la Lumière
 ah ok=ah d'accord
 cz guild=guilde tchèque
 bb=au revoir (ou Baie-du-Butin)
+-- ===== 2.0.8 : corrections (journal du 5/12) =====
+hell yeah=carrément
+hell yea=carrément
+im down=je suis partant
+i'm down=je suis partant
+bugs out=bug
+bug out=bug
+it bugs out=ça bug
+thankfully=heureusement
+winter veil=Voile d'hiver
+christmas market=marché de Noël
+christmash=Noël
+tab=onglet
+get the gems back=récupérer les gemmes
+gems back=les gemmes
+cracking them open=les ouvrir
+pack opening stream=live d'ouverture de paquets
+pack opening=ouverture de paquets
+give away=offrir
+going through=passer
+come online=te connecter
+the thing is=le truc, c'est que
+boosters=boosters
 ]]
