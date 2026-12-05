@@ -1773,12 +1773,21 @@ local function ApplyHideWoWChat()
     local eb = _G["ChatFrame" .. i .. "EditBox"]
     if eb and eb.SetIgnoreParentAlpha then
       eb:SetIgnoreParentAlpha(true)
-      eb:SetAlpha((eb.HasFocus and eb:HasFocus()) and 1 or 0)
+      -- invisible au repos ET sans souris : sinon elle bloque la molette (zoom de la camera) et les clics
+      local focused = eb.HasFocus and eb:HasFocus()
+      eb:SetAlpha(focused and 1 or 0)
+      if eb.EnableMouse then eb:EnableMouse(focused and true or false) end
       if not eb.chatfrHideHook and eb.HookScript then
         eb.chatfrHideHook = true
-        eb:HookScript("OnEditFocusGained", function(self) self:SetAlpha(1) end)
+        eb:HookScript("OnEditFocusGained", function(self)
+          self:SetAlpha(1)
+          if self.EnableMouse then self:EnableMouse(true) end
+        end)
         eb:HookScript("OnEditFocusLost", function(self)
-          if ChatFRDB and ChatFRDB.hideWoWChat and ChatFRDB.mode ~= "local" then self:SetAlpha(0) end
+          if ChatFRDB and ChatFRDB.hideWoWChat and ChatFRDB.mode ~= "local" then
+            self:SetAlpha(0)
+            if self.EnableMouse then self:EnableMouse(false) end
+          end
         end)
       end
     end
