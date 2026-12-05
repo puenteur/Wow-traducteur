@@ -26,7 +26,7 @@ import hashlib
 import base64
 import base64
 
-LANCEUR_VER = 7
+LANCEUR_VER = 8
 HERE = os.path.dirname(os.path.abspath(__file__))
 TR = os.path.join(HERE, "translator.py")
 BAT = "Lancer le traducteur.bat"
@@ -36,6 +36,8 @@ DOWNLOAD_URL = "github.com/puenteur/Wow-traducteur/releases/latest/download/WoW-
 START_WATCH = 12      # secondes de surveillance du demarrage du traducteur
 MIN_CHECK = 1.5       # la fenetre reste lisible : duree mini de "Recherche de mise a jour"
 SHOW_INFO = 1.5       # duree du message "Tu as la derniere version" / "Pas de connexion"
+STEP = 1.3            # duree mini de chaque etape (Telechargement, Verification, Installation...)
+READ = 3.5            # duree des messages importants (mise a jour cassee, repare...) : le temps de lire
 HIDE_AFTER = 4        # le traducteur tourne depuis ce nombre de secondes : fondu puis on se cache
 
 # couleurs des themes du traducteur : fond, texte, accent, texte discret, bordure
@@ -1002,16 +1004,19 @@ class Launcher:
         self.say("title", T("Mise à jour %s", "Update %s") % ver)
         self.say("status", T("Téléchargement…", "Downloading…"))
         try:
+            t0 = time.time()
             got = download(ver, lambda f: self.say("frac", f))
+            time.sleep(max(0.0, STEP - (time.time() - t0)))
             self.say("frac", None)
             if sig(got["translator.py"]) in bad_list():          # deja essayee : elle plantait
                 log("mise a jour %s ignoree : cette version plantait, en attente de sa correction" % ver)
                 self.say("title", "WoW Traducteur")
                 self.say("status", T("La version %s a un problème : on garde ta version en attendant sa correction.",
                                      "Version %s has a problem: keeping your version until it's fixed.") % ver)
-                time.sleep(SHOW_INFO)
+                time.sleep(READ)
                 return False
             self.say("status", T("Vérification…", "Checking…"))
+            time.sleep(STEP)
             try:
                 check_code(got["translator.py"], ver)
             except Exception:  # noqa
@@ -1020,6 +1025,7 @@ class Launcher:
                 raise
             self.say("status", T("Installation…", "Installing…"))
             install(got["translator.py"], got.get(BAT))
+            time.sleep(STEP)
             log("mise a jour vers %s faite" % ver)
             return True
         except Exception as e:  # noqa
@@ -1027,7 +1033,7 @@ class Launcher:
             log("mise a jour %s impossible : %r" % (ver, e))
             self.say("status", T("Mise à jour impossible pour l'instant, on garde ta version.",
                                  "Update not possible right now, keeping your version."))
-            time.sleep(1.5)
+            time.sleep(READ)
             return False
 
     def start(self, updated_from):
@@ -1066,6 +1072,7 @@ class Launcher:
         self.say("show")
         crashed = read(TR)
         if allow_repair and self.repair(latest, version_of(crashed) if updated_from else None):
+            self.say("status", T("Démarrage de WoW Traducteur…", "Starting WoW Traducteur…"))
             p, err = self.start(updated_from)
             ok = self.started_ok(p)
             err.close()
@@ -1076,7 +1083,7 @@ class Launcher:
                 self.say("title", T("Réparé \u2714", "Repaired \u2714"))
                 self.say("status", T("WoW Traducteur %s démarre normalement.", "WoW Traducteur %s starts normally.")
                          % (version_of(read(TR)) or ""))
-                time.sleep(SHOW_INFO + 1)
+                time.sleep(READ)
                 self.say("close")
                 return
         self.say("show")
@@ -1091,12 +1098,14 @@ class Launcher:
         broken_update : numero de la mise a jour qui vient d'etre installee et qui plante."""
         if broken_update:
             self.say("title", T("Mise à jour %s cassée", "Update %s is broken") % broken_update)
-            self.say("status", T("Elle ne démarre pas. Réparation automatique : retour à une version qui marche…",
-                                 "It doesn't start. Automatic repair: going back to a working version…"))
+            self.say("status", T("Elle ne démarre pas : retour à une version qui marche…",
+                                 "It doesn't start: going back to a working version…"))
+            time.sleep(READ)
         else:
             self.say("title", T("Réparation automatique", "Automatic repair"))
             self.say("status", T("Le traducteur n'a pas démarré. Téléchargement de la dernière version…",
                                  "The translator didn't start. Downloading the latest version…"))
+            time.sleep(READ)
         if not latest:
             try:
                 latest = http_get(VERSION_URL, timeout=6).decode("utf-8", "replace").strip()
@@ -1118,6 +1127,7 @@ class Launcher:
         old = read(TR + ".old")
         if old and old != current:
             self.say("status", T("Retour à la version d'avant…", "Going back to the previous version…"))
+            time.sleep(STEP)
             try:
                 compile(old, "translator.py", "exec")
                 with open(TR + ".new", "wb") as f:
