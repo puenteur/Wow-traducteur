@@ -26,7 +26,7 @@ import hashlib
 import base64
 import base64
 
-LANCEUR_VER = 8
+LANCEUR_VER = 9
 HERE = os.path.dirname(os.path.abspath(__file__))
 TR = os.path.join(HERE, "translator.py")
 BAT = "Lancer le traducteur.bat"
@@ -1044,14 +1044,16 @@ class Launcher:
         err = open(os.path.join(data_dir(), "lanceur_demarrage.txt"), "wb")
         return subprocess.Popen([pythonw(), TR], cwd=HERE, env=env, stderr=err, creationflags=NO_WINDOW), err
 
-    def started_ok(self, p):
+    def started_ok(self, p, keep=False):
         """Le traducteur tourne encore apres START_WATCH s, ou s'est ferme normalement (code 0 :
-        deja ouvert, ou ferme par le joueur)."""
-        t0, hidden = time.time(), False
+        deja ouvert, ou ferme par le joueur). keep : la fenetre reste (verification apres reparation)."""
+        t0, hidden = time.time(), keep
         while time.time() - t0 < START_WATCH:
             rc = p.poll()
             if rc is not None:
                 return rc == 0
+            if keep:                                               # verification : la barre avance
+                self.say("frac", min(1.0, (time.time() - t0) / START_WATCH))
             if time.time() - t0 > HIDE_AFTER and not hidden:      # il tourne : on laisse la place a sa fenetre
                 self.say("hide")
                 hidden = True
@@ -1072,9 +1074,11 @@ class Launcher:
         self.say("show")
         crashed = read(TR)
         if allow_repair and self.repair(latest, version_of(crashed) if updated_from else None):
-            self.say("status", T("Démarrage de WoW Traducteur…", "Starting WoW Traducteur…"))
+            self.say("title", T("Réparation terminée", "Repair done"))
+            self.say("status", T("On vérifie que le traducteur démarre bien…", "Checking that the translator starts…"))
             p, err = self.start(updated_from)
-            ok = self.started_ok(p)
+            ok = self.started_ok(p, keep=True)
+            self.say("frac", None)
             err.close()
             if ok:
                 if crashed and read(TR) != crashed:    # une autre version marche : celle-ci etait cassee
