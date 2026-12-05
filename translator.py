@@ -3626,6 +3626,11 @@ def google_translate_safe(text, target, source="auto", timeout=8):
         key = "Zq%dx" % len(found)
         found[key] = next(v for n, v in names.items() if re.fullmatch(_name_re(n), m.group(0), re.I))
         return key
+    def mask_tag(m):
+        key = "Zq%dx" % len(found)
+        found[key] = m.group(0)
+        return key
+    text = _GUILD_TAG_RE.sub(mask_tag, text)          # 2.0.9 : <Nom de guilde> avant les autres noms
     if pat:
         text = re.sub(pat, mask, text, flags=re.I)
     out, lang = google_translate(text, target, source, timeout)
@@ -3851,7 +3856,14 @@ def translate_out(text, target, source):
     return out, lang
 
 
+# 2.0.9 : nom de guilde entre chevrons ("<The Salt Mine> is recruiting") : garde tel quel
+# (Google donnait "<La Mine de Sel>", introuvable en jeu)
+_GUILD_TAG_RE = re.compile(r"<[^<>\d][^<>]{1,38}>")
+
+
 def has_protected_name(text, target="fr"):
+    if _GUILD_TAG_RE.search(text or ""):
+        return True
     pat = _names_pattern(target)
     return bool(pat) and bool(re.search(pat, text, re.I))
 
@@ -5080,6 +5092,14 @@ WORD_FIXES = [
                                     (r"la salle des ventes", "l'h\u00f4tel des ventes"),
                                     (r"salle des ventes", "h\u00f4tel des ventes")]),
     (r"(?i)\bgild", "is", [("valeurs", "guildes"), ("valeur", "guilde"), ("values", "guilds"), ("value", "guild")]),
+    # 2.0.9 : "All classes lvl 15+ welcome" (Google : "Tous les cours") ; "good vibes" = bonne ambiance
+    (r"(?i)\bclass(?:es)?\b", "en", [("tous les cours", "toutes les classes"), ("toutes les cours", "toutes les classes"),
+                                       ("les cours", "les classes"), ("des cours", "des classes"),
+                                       ("quel cours", "quelle classe"), ("votre cours", "votre classe"),
+                                       ("ton cours", "ta classe"),
+                                       (r"(classes[^.!?]{0,30}?) sont les bienvenus\b", r"\1 sont les bienvenues")]),
+    (r"(?i)\bvibes?\b", "en", [("bonnes vibrations", "bonne ambiance"), ("bonnes ondes", "bonne ambiance"),
+                                ("bonnes vibes", "bonne ambiance")]),
     (r"(?i)\bunstuck\b", "en", [("d\u00e9coll", "d\u00e9bloqu")]),
     # "salty" (argot de joueur) = vexe, aigri ; Google : "sale" (le gout). Les plus longs d'abord.
     (r"(?i)\bsalty\b", "en", [("sal\u00e9es", "vex\u00e9es"), ("sal\u00e9e", "vex\u00e9e"),
