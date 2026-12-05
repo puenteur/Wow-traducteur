@@ -33,7 +33,13 @@ echo L'installation automatique n'a pas abouti. / Automatic install did not work
 goto manual
 
 :run
+rem 2.0.8 : le lanceur verifie les mises a jour (et repare si besoin) avant d'ouvrir le traducteur
+if exist "lanceur.py" goto runl
 start "" "%PYW%" translator.py
+exit /b
+
+:runl
+start "" "%PYW%" lanceur.py
 exit /b
 
 :manual

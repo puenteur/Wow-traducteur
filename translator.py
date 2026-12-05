@@ -44,7 +44,7 @@ try:
 except ImportError:  # pas sous Windows
     winsound = None
 
-VERSION = "2.0.7"
+VERSION = "2.0.8"
 # Verification de mise a jour : le fichier version.txt du depot contient le numero de la derniere version.
 VERSION_URL = "https://raw.githubusercontent.com/puenteur/Wow-traducteur/main/version.txt"
 KOFI_URL = "https://ko-fi.com/puenteur"
@@ -68,7 +68,8 @@ enchanting engineering cooking fishing mining herbalism skinning jewelcrafting i
 # Nouveautes affichees une fois dans la fenetre apres une mise a jour (pas au premier lancement).
 NEWS = {
     "fr": ["WoW Traducteur %s" % VERSION,
-           "- Nouveau en %s : cliquer sur un message ne change plus la langue de réponse (sauf si « Langue de réponse automatique » est cochée) ; les messages français sans accents (« plutot », « deja »…) et les pseudos ne sont plus traduits ; « DM » = message privé (plus les Mortemines) ; « at 35 » = au niveau 35 ; annonces de l’addon Polestar laissées telles quelles ; meilleures traductions : crochetage, « spots left », « free ur mats », portail de mage, enchanteur, messages serbes / croates / bosniens. Mets aussi ChatFR à jour." % VERSION,
+           "- Nouveau en %s : mises \u00e0 jour automatiques, le traducteur se met \u00e0 jour (et se r\u00e9pare) tout seul avant de s\u2019ouvrir ; lance-le avec le raccourci \u00ab WoW Traducteur \u00bb cr\u00e9\u00e9 sur le Bureau (nouvelle ic\u00f4ne) ou avec \u00ab Lancer le traducteur.bat \u00bb ; une mise \u00e0 jour qui ne d\u00e9marre pas est remplac\u00e9e toute seule par une version qui marche ; apr\u00e8s cette mise \u00e0 jour, la petite fen\u00eatre de lancement appara\u00eet au prochain lancement ; fond du tchat transparent (R\u00e9glages \u2192 Fen\u00eatre) : on voit le jeu derri\u00e8re le tchat ; police, style (gras, italique) et effet du texte au choix ; bouton \u00ab Appliquer \u00bb dans les R\u00e9glages ; option \u00ab Lancer WoW Forever en m\u00eame temps \u00bb ; \u00ab Cacher la bande de cases color\u00e9es \u00bb coch\u00e9e par d\u00e9faut ; plus de faux message \u00ab mets le traducteur \u00e0 jour \u00bb avec ChatFR 2.0.7.1 ; meilleures traductions : need tank / dps, run Princesse, crochetage, enchantements, \u00ab im down \u00bb, \u00ab hell yeah \u00bb ; ChatFR : option \u00ab Cacher le tchat de WoW \u00bb, le traducteur affiche le tchat \u00e0 la place ; ChatFR : police, contour et opacit\u00e9 de sa fen\u00eatre ; ChatFR : heal / dps / tank gard\u00e9s tels quels, jargon russe, bande de cases en bas \u00e0 gauche ; mets aussi ChatFR \u00e0 jour." % VERSION,
+           "- 2.0.7 : cliquer sur un message ne change plus la langue de réponse (sauf si « Langue de réponse automatique » est cochée) ; les messages français sans accents (« plutot », « deja »…) et les pseudos ne sont plus traduits ; « DM » = message privé (plus les Mortemines) ; « at 35 » = au niveau 35 ; annonces de l’addon Polestar laissées telles quelles ; meilleures traductions : crochetage, « spots left », « free ur mats », portail de mage, enchanteur, messages serbes / croates / bosniens. Mets aussi ChatFR à jour.",
            "- 2.0.6 : nouvelle barre du haut ; 12 thèmes revus (Sombre, Alliance, Horde, Ombre, Druide, Arcane, Sables, Clair de lune, Aurora, Beacon, Vellum, Waymark), les thèmes retirés (Parchemin, Givre, Forge, Marais, Aube dorée…) sont remplacés tout seuls par le plus proche ; tchat avec un fond moderne propre à chaque thème (option « Image de fond dans le tchat ») ; « Mon image de fond » et « Mon logo » : mets ta propre image dans le tchat ou dans la barre du haut (marche à suivre dans l’aide ?) ; un simple clic sur un message ne prend plus le clavier ; meilleures traductions : prix (« for 30s »), Croisé, sac de couchage, IF / @IF = Forgefer, portail de mage, « ill » = I’ll, « damn », « lf1 », crochetage, collier, fautes de frappe (Wepon, summs, Dranasus…). ChatFR 2.0.6 : fenêtre de bienvenue pour choisir « ChatFR seul » ou « Avec WoW Traducteur », nouveaux réglages, traduction FR → EN dans le jeu. Mets aussi ChatFR à jour.",
            "- 2.0.5 : avertissement au premier lancement qui explique comment marche l\u2019outil, avec un bouton pour lire ma demande au support de Blizzard et leur r\u00e9ponse ; ChatFR : cases s\u00e9par\u00e9es pour l\u2019exp\u00e9rience, la r\u00e9putation et les comp\u00e9tences ; fen\u00eatre des R\u00e9glages toujours au milieu de l\u2019\u00e9cran ; ic\u00f4nes de pi\u00e8ces aussi dans les offres de service (\u00ab 3g or free \u00bb) ; un mot seul mal tap\u00e9 n\u2019est plus traduit au hasard ; meilleures traductions : Arme flamboyante, \u00ab LFW portals \u00bb, invocation, Clairi\u00e8res de Tirisfal, Morbent Fel, \u00ab go+1 \u00bb, CD (temps de recharge), barre d\u2019arcanite, \u00ab LFW \u00bb seul. Mets aussi ChatFR \u00e0 jour.",
            "- 2.0.4 : option \u00ab Ne pas traduire \u00bb dans les R\u00e9glages pour laisser certaines langues sans traduction ; chuchotements bien visibles (mot \u00ab Chuchotement \u00bb et bande de fond) ; la fen\u00eatre revient bien apr\u00e8s un passage sur le bureau de Windows ; le cache-bande reste en place quand une info-bulle du jeu passe sur la bande ; la fiche d\u2019un objet ne cache plus la bande de cases ; messages en MAJUSCULES mieux traduits ; noms d\u2019objets entre crochets gard\u00e9s tels quels ; meilleures traductions : \u00ab Crazy \u00bb = c\u2019est dingue, \u00ab sum \u00bb = invocation, parchemin, farmer, h\u00f4tel des ventes, \u00ab /w offer \u00bb, travailleur du cuir, couturier, \u00ab no only \u00bb, portail pour Darnassus, Arme flamboyante, crochetage, Forgefer, kills, retail, \u00ab w8 \u00bb, \u00ab bsoir \u00bb.",
@@ -90,7 +91,8 @@ NEWS = {
            "- Fen\u00eatre des nouveaut\u00e9s apr\u00e8s chaque mise \u00e0 jour (celle-ci !).",
            "- Meilleures traductions : lfg/lfm, wts/wtb, Deadmines, jargon russe (\u041b\u0424\u0413), mots coll\u00e9s aux liens, petits messages en espagnol ou en letton, moins d'appels inutiles \u00e0 Google."],
     "en": ["WoW Traducteur %s" % VERSION,
-           "- New in %s: clicking a message no longer changes the reply language (unless \"Automatic reply language\" is checked); French messages without accents (\"plutot\", \"deja\"…) and player names are no longer translated; \"DM\" = private message (no more Deadmines); \"at 35\" = at level 35; Polestar addon announcements left as they are; better translations: lockpicking, \"spots left\", \"free ur mats\", mage portal, enchanter, Serbian / Croatian / Bosnian messages. Update ChatFR too." % VERSION,
+           "- New in %s: automatic updates, the translator updates (and repairs) itself before opening ; start it with the \"WoW Traducteur\" shortcut created on the Desktop (new icon) or with \"Lancer le traducteur.bat\" ; an update that doesn't start is replaced automatically by a working version ; after this update, the small launch window shows up from the next launch ; transparent chat background (Settings \u2192 Window): you see the game behind the chat ; chat font, style (bold, italic) and text effect to choose ; \"Apply\" button in the Settings ; \"Start WoW Forever at the same time\" option ; \"Hide the strip of colored squares\" checked by default ; no more false \"update the translator\" message with ChatFR 2.0.7.1 ; better translations: need tank / dps, Princess run, lockpicking, enchants, \"im down\", \"hell yeah\" ; ChatFR: \"Hide the WoW chat\" option, the translator shows the chat instead ; ChatFR: font, outline and opacity of its window ; ChatFR: heal / dps / tank kept as they are, Russian jargon, strip of squares at the bottom left ; update ChatFR too." % VERSION,
+           "- 2.0.7: clicking a message no longer changes the reply language (unless \"Automatic reply language\" is checked); French messages without accents (\"plutot\", \"deja\"…) and player names are no longer translated; \"DM\" = private message (no more Deadmines); \"at 35\" = at level 35; Polestar addon announcements left as they are; better translations: lockpicking, \"spots left\", \"free ur mats\", mage portal, enchanter, Serbian / Croatian / Bosnian messages. Update ChatFR too.",
            "- 2.0.6: new top bar; 12 reworked themes (Sombre, Alliance, Horde, Ombre, Druide, Arcane, Sables, Clair de lune, Aurora, Beacon, Vellum, Waymark), removed themes (Parchemin, Givre, Forge, Marais, Aube dorée…) are replaced by the closest one; modern chat background for each theme (\"Background image in the chat\" option); \"My background image\" and \"My logo\": put your own picture in the chat or the top bar (steps in the ? help); a simple click on a message no longer grabs the keyboard; better translations: prices (\"for 30s\"), Crusader, sleeping bag, IF / @IF = Ironforge, mage portal, \"ill\" = I'll, \"damn\", \"lf1\", lockpicking, necklace, typos (Wepon, summs, Dranasus…). ChatFR 2.0.6: welcome window to choose \"ChatFR only\" or \"With WoW Traducteur\", new settings, FR → EN translation in the game. Update ChatFR too.",
            "- 2.0.5: notice at first launch explaining how the tool works, with a button to read my request to Blizzard support and their answer; ChatFR: separate boxes for experience, reputation and skills; Settings window always in the middle of the screen; coin icons in service offers too (\"3g or free\"); a single mistyped word is no longer translated at random; better translations: Fiery Weapon, \"LFW portals\", summon, Tirisfal Glades, Morbent Fel, \"go+1\", CD (cooldown), arcanite bar, \"LFW\" alone. Update ChatFR too.",
            "- 2.0.4: \"Don't translate\" option in Settings to leave some languages untranslated; whispers easy to spot (the word \"Whisper\" and a background band); the window comes back properly after a trip to the Windows desktop; the strip cover stays in place when a game tooltip passes over the strip; an item card no longer hides the strip of squares; ALL CAPS messages translated better; item names in brackets kept as they are; better translations: \"Crazy\", \"sum\" = summon, scrolls, farming, auction house, \"/w offer\", leatherworker, tailor, \"no only\", portal to Darnassus, Fiery Weapon, lockpicking, Ironforge, kills, retail, \"w8\".",
@@ -181,13 +183,33 @@ CONFIG_PATH = os.path.join(DATA_DIR, "translator_config.json")
 # telechargement a la main). Secours : les memes fichiers dans le depot, au tag de la version.
 UPDATE_ZIP = "https://github.com/puenteur/Wow-traducteur/releases/download/v%s/WoW-Traducteur-%s.zip"
 UPDATE_RAW = "https://raw.githubusercontent.com/puenteur/Wow-traducteur/v%s/"
-UPDATE_FILES = ("translator.py", "Lancer le traducteur.bat")
+UPDATE_FILES = ("translator.py", "Lancer le traducteur.bat", "lanceur.py")
 
 
 def _http_get(url, timeout=30):
     req = urllib.request.Request(url, headers={"User-Agent": "WoW-Traducteur"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
+
+
+def selftest_update(code):
+    """2.0.8 : lance le nouveau translator.py a part avec --selftest (il se charge puis s'arrete tout
+    de suite, sans fenetre). S'il plante au chargement, on ne remplace rien (en 2.0.7, une erreur dans
+    la fenetre des nouveautes faisait planter le programme au demarrage)."""
+    tmp = os.path.join(HERE, "translator_test.py")
+    try:
+        with open(tmp, "wb") as f:
+            f.write(code)
+        flags = 0x08000000 if os.name == "nt" else 0          # CREATE_NO_WINDOW
+        r = subprocess.run([sys.executable, tmp, "--selftest"], cwd=HERE, timeout=60, capture_output=True,
+                           creationflags=flags)
+        if r.returncode != 0 or b"SELFTEST OK" not in r.stdout:
+            raise ValueError(_("fichier inattendu") + " (test)")
+    finally:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
 
 
 def download_update(latest):
@@ -247,7 +269,12 @@ DEFAULTS = {
     "ui_lang": "",                  # langue de l'interface : "fr" ou "en" (choisie au premier lancement)
     "hints": True,                  # info-bulles au survol des boutons
     "journal": False,               # journal des traductions (cache : /journal), pour corriger les erreurs
-    "cover_band": False,            # rectangle par-dessus la bande de cases (invisible pour la capture)
+    "cover_band": True,             # rectangle par-dessus la bande de cases (invisible pour la capture) ; 2.0.8 : coche par defaut
+    "chat_transparent": False,      # 2.0.8 : fond du tchat transparent (on voit le jeu derriere le texte)
+    "launch_wow": False,            # 2.0.8 : le lanceur ouvre aussi WoW Forever (par Battle.net)
+    "font_family": "Segoe UI",      # 2.0.8 : police du tchat
+    "text_style": "normal",         # 2.0.8 : "normal", "gras", "italique", "gras_italique"
+    "text_effect": "ombre",         # 2.0.8 : effet du texte sur fond transparent : "ombre", "contour", "aucun"
     "player_card": False,           # fiche du joueur (classe, race, niveau) au survol de son pseudo
 }
 
@@ -347,6 +374,8 @@ EN = {
     "ABC (b\u00eata) : corrige et copie en fran\u00e7ais, SANS traduire. Correcteur en d\u00e9veloppement : relis avant d'envoyer.":
         "ABC (beta): corrects and copies in French, WITHOUT translating. Checker still in development: read it before sending.",
     "Cacher la bande de cases color\u00e9es (essai)": "Hide the strip of colored squares (test)",
+    "Cacher la bande de cases color\u00e9es (cadre \u00ab ChatFR \u00bb par-dessus)": "Hide the strip of colored squares (\"ChatFR\" box over it)",
+    "Fond du tchat transparent (on voit le jeu derri\u00e8re)": "Transparent chat background (see the game behind)",
     "Info-bulles au survol des boutons": "Tooltips when hovering buttons",
     "Nouveaut\u00e9s des versions": "What's new (all versions)",
     "Cache-bande d\u00e9sactiv\u00e9 : il emp\u00eachait de lire la bande de cases color\u00e9es.":
@@ -418,6 +447,13 @@ EN = {
     "Toujours au premier plan": "Always on top",
     "Afficher aussi les messages deja dans ta langue": "Also show messages already in your language",
     "Se fermer quand WoW se ferme": "Close when WoW closes",
+    "Police du tchat": "Chat font", "Style du texte": "Text style", "Appliquer": "Apply",
+    "R\u00e9glages appliqu\u00e9s": "Settings applied",
+    "Applique les changements sans fermer les r\u00e9glages.": "Applies the changes without closing the settings.",
+    "Effet sur fond transparent": "Effect on transparent background",
+    "Texte normal": "Normal text", "Gras": "Bold", "Italique": "Italic", "Gras italique": "Bold italic",
+    "Ombre seule": "Shadow", "Contour noir": "Black outline", "Sans effet": "No effect",
+    "Lancer WoW Forever en m\u00eame temps (par Battle.net)": "Start WoW Forever at the same time (through Battle.net)",
     "Se cacher quand WoW n'est pas la fenetre active": "Hide when WoW is not the active window",
     "Langue de reponse automatique (dernier message etranger)": "Automatic reply language (last foreign message)",
     "Opacite": "Opacity",
@@ -796,6 +832,9 @@ class HButton:
                              fill=fill, outline=fill, tags=(self.tag,))
         if self.draw:
             self.draw(self)
+        elif self.kind == "grip":                         # poignee pour deplacer (fond transparent)
+            c.create_text(self.x0 + self.w / 2 + 1, y + 1, text=self.text, fill="#000000", font=self.font, tags=(self.tag,))
+            c.create_text(self.x0 + self.w / 2, y, text=self.text, fill="#e6e6e6", font=self.font, tags=(self.tag,))
         else:
             if self.kind == "accent":
                 fg = T["accent_fg"]
@@ -805,6 +844,10 @@ class HButton:
                 fg = T["status"]
             else:
                 fg = T["fg"] if self.hover else T["btn_fg"]
+            if getattr(self.bar, "clear", False) and not fill:   # fond transparent : texte clair + ombre noire
+                fg = "#f2f2f2"
+                c.create_text(self.x0 + self.w / 2 + 1, y + 1, text=self.text, fill="#000000", font=self.font,
+                              tags=(self.tag,))
             c.create_text(self.x0 + self.w / 2, y, text=self.text, fill=fg, font=self.font, tags=(self.tag,))
 
 
@@ -818,9 +861,9 @@ class HeaderBar(tk.Canvas):
     """Barre du haut : fond decore (aurore + etoiles ou rose des vents) et boutons poses dessus."""
     H = 30
 
-    def __init__(self, master, T, motif="stars"):
-        tk.Canvas.__init__(self, master, height=self.H, bg=T["bar"], highlightthickness=0, bd=0)
-        self.T, self.motif = T, motif
+    def __init__(self, master, T, motif="stars", clear=False):
+        tk.Canvas.__init__(self, master, height=self.H, bg=WIN_HOLE if clear else T["bar"], highlightthickness=0, bd=0)
+        self.T, self.motif, self.clear = T, motif, clear
         self.items = []                          # boutons, image et texte, dans l'ordre
         self._status = ""
         self._bg_w = None
@@ -889,6 +932,8 @@ class HeaderBar(tk.Canvas):
 
     def _paint_status(self):
         self.delete("status")
+        if self.clear:                           # fond transparent : pas de texte d'etat
+            return
         room = getattr(self, "_right_start", 0) - getattr(self, "_left_end", 0) - 14
         full = self._status
         if room < 20 or not full:
@@ -910,6 +955,8 @@ class HeaderBar(tk.Canvas):
             return
         self._bg_w = w
         self.delete("bg")
+        if self.clear:                           # fond transparent : pas de decor
+            return
         T = self.T
         if getattr(self, "_aur", None) is None:
             self._aur = _aurora_image(T, self.H, compass=(self.motif == "compass"))
@@ -943,13 +990,22 @@ class HeaderBar(tk.Canvas):
                 it.paint()
         self.config(cursor="hand2" if b else "")
 
+    def _grip_at(self, x):
+        for b in self.items:
+            if b.visible and b.kind == "grip" and b.x0 <= x <= b.x0 + b.w:
+                return b
+        return None
+
     def _on_motion(self, e):
         if self._press_btn is None:
-            self._set_hover(self._btn_at(e.x))
+            b = self._btn_at(e.x)
+            self._set_hover(b)
+            if b is None and self._grip_at(e.x):
+                self.config(cursor="fleur")
 
     def _on_press(self, e):
         self._press_btn = self._btn_at(e.x)
-        if self._press_btn is None and self._drag:
+        if self._press_btn is None and self._drag:     # (fond transparent : seule la poignee recoit le clic)
             self._drag[0](e)
 
     def _on_move(self, e):
@@ -1370,7 +1426,8 @@ def prepare_bg(src, out, W, H, veil, alpha, mode="remplir"):
             else:
                 k = max(W / float(iw), H / float(ih))
                 sw, sh = W / k, H / k
-                box = ((iw - sw) / 2, (ih - sh) / 2, (iw + sw) / 2, (ih + sh) / 2)
+                box = (max(0.0, (iw - sw) / 2), max(0.0, (ih - sh) / 2),     # (arrondis : jamais negatif,
+                       min(float(iw), (iw + sw) / 2), min(float(ih), (ih + sh) / 2))  # ni plus grand que l'image)
                 canvas.alpha_composite(im.resize((W, H), Image.LANCZOS, box=box))
             canvas = canvas.convert("RGB")
             if alpha:
@@ -1472,7 +1529,12 @@ class ChatCanvas(tk.Canvas):
 
     def __init__(self, master, app):
         T = app.T
-        tk.Canvas.__init__(self, master, bg=T["bg"], highlightthickness=0, bd=0, takefocus=0)
+        # 2.0.8 : fond transparent -> le fond prend la couleur que Windows rend invisible
+        self.clear = clear_ui(app.cfg)
+        # 2.0.8 : effet du texte sur fond transparent (Reglages -> Fenetre)
+        self.clear_style = str(app.cfg.get("text_effect", "ombre")) if self.clear else ""
+        tk.Canvas.__init__(self, master, bg=WIN_HOLE if self.clear else T["bg"], highlightthickness=0, bd=0,
+                           takefocus=0)
         self.app, self.T, self.text = app, T, app.text
         self.motif = chat_motif(app.cfg.get("theme", "Sombre"))
         self.top = 0                          # defilement, en pixels
@@ -1858,6 +1920,8 @@ class ChatCanvas(tk.Canvas):
         self._bg_size = (W, H)
         self.delete("bg")
         T = self.T
+        if self.clear:                                           # fond transparent : rien a dessiner
+            return
         img = self._custom_bg(W, H)
         if img is not None:                                      # image choisie par le joueur
             self._bg_img = img
@@ -1992,6 +2056,12 @@ class ChatCanvas(tk.Canvas):
                 if it[0] == "t":
                     st = it[4]
                     f = self._ufont(st["font"]) if st["ul"] else self._font(st["font"])
+                    if self.clear:                     # fond transparent : ombre decalee, ou contour noir
+                        offs = (((1, 0), (-1, 0), (0, 1), (0, -1)) if self.clear_style == "contour"
+                                else () if self.clear_style == "aucun" else ((1, 1),))
+                        for dx, dy in offs:
+                            self.create_text(self.PADX + it[1] + dx, ry + r["asc"] - f[1] + dy, text=it[5],
+                                             anchor="nw", fill="#000000", font=f[0], tags=("txt",))
                     self.create_text(self.PADX + it[1], ry + r["asc"] - f[1], text=it[5], anchor="nw",
                                      fill=st["fg"], font=f[0], tags=("txt",))
                 else:
@@ -2119,6 +2189,89 @@ class ChatCanvas(tk.Canvas):
         return True
 
 
+class ClearScroll(tk.Canvas):
+    """2.0.8 : barre de defilement du fond transparent, dans le style de la barre pour repondre :
+    petite fleche en haut et en bas (maintenir = defile en continu), contour fin arrondi et curseur clair
+    qu'on attrape. (La molette ne peut pas servir : WoW la lit directement sur la souris.)"""
+    W = 13
+    A = 14                                            # hauteur de la zone de chaque fleche
+
+    def __init__(self, master, chat, ring="#c8cdd2"):
+        tk.Canvas.__init__(self, master, width=self.W, bg=WIN_HOLE, highlightthickness=0, bd=0, cursor="arrow")
+        self.chat, self.ring = chat, ring
+        self.first, self.last = 0.0, 1.0
+        self._grab = None
+        self._rep = None
+        self.bind("<Configure>", lambda e: self._paint())
+        self.bind("<ButtonPress-1>", self._press)
+        self.bind("<B1-Motion>", self._move)
+        self.bind("<ButtonRelease-1>", self._release)
+        self.bind("<MouseWheel>", lambda e: self.chat._on_wheel(e))
+
+    def set(self, first, last):
+        self.first, self.last = float(first), float(last)
+        self._paint()
+
+    def _track(self):
+        return self.A + 2, self.winfo_height() - self.A - 2
+
+    def _thumb(self):
+        t0, t1 = self._track()
+        h = max(1, t1 - t0)
+        y0 = t0 + self.first * h
+        y1 = max(y0 + 16, t0 + self.last * h)
+        if y1 > t1:
+            y0, y1 = max(t0, t1 - (y1 - y0)), t1
+        return y0, y1
+
+    def _paint(self):
+        self.delete("all")
+        h = self.winfo_height()
+        if h <= 2 * self.A + 10:
+            return
+        W, r = self.W, self.ring
+        m = W / 2.0
+        # fleches (avec une ombre noire, lisibles sur le jeu)
+        for dx, col in ((1, "#000000"), (0, r)):
+            self.create_polygon(m - 4 + dx, 10 + dx, m + 4 + dx, 10 + dx, m + dx, 4 + dx, fill=col, outline=col)
+            self.create_polygon(m - 4 + dx, h - 10 + dx, m + 4 + dx, h - 10 + dx, m + dx, h - 4 + dx,
+                                fill=col, outline=col)
+        t0, t1 = self._track()
+        self.create_polygon(_round_pts(2, t0, W - 3, t1, 4), smooth=True, fill="", outline=r)
+        y0, y1 = self._thumb()
+        self.create_polygon(_round_pts(4, y0 + 1, W - 5, y1 - 1, 2), smooth=True, fill=r, outline=r)
+
+    def _step(self, n, first=False):
+        self.chat.yview("scroll", n * 3, "units")
+        self._rep = self.after(350 if first else 70, lambda: self._step(n))
+
+    def _press(self, e):
+        h = self.winfo_height()
+        if e.y < self.A + 2:                           # fleche du haut : remonte (maintenir = en continu)
+            self._step(-1, True)
+            return
+        if e.y > h - self.A - 2:                       # fleche du bas : descend
+            self._step(1, True)
+            return
+        y0, y1 = self._thumb()
+        if y0 <= e.y <= y1:
+            self._grab = (e.y, self.first)
+        else:                                          # clic a cote du curseur : une page
+            self.chat.yview("scroll", -1 if e.y < y0 else 1, "pages")
+
+    def _release(self, _e=None):
+        self._grab = None
+        if self._rep:
+            self.after_cancel(self._rep)
+            self._rep = None
+
+    def _move(self, e):
+        if self._grab is None:
+            return
+        t0, t1 = self._track()
+        self.chat.yview("moveto", self._grab[1] + (e.y - self._grab[0]) / float(max(1, t1 - t0)))
+
+
 class FlatButton(tk.Label):
     """Bouton dessine par tkinter (une etiquette cliquable) au lieu d'un vrai bouton Windows.
     Depuis les coins arrondis, la fenetre est "en couches" (couleur transparente) : les vrais boutons
@@ -2237,6 +2390,13 @@ def wow_grammar(text):
     return re.sub(r"\|2\s*", "de ", text)
 TRANS_COLOR = "#6fd3ff"
 WIN_HOLE = "#010203"   # couleur rendue transparente (coins arrondis de la fenetre)
+
+CHAT_FONTS = ("Segoe UI", "Arial", "Verdana", "Tahoma", "Calibri", "Trebuchet MS", "Georgia", "Consolas")
+
+
+def clear_ui(cfg):
+    """2.0.8 : "Fond du tchat transparent" (Windows) : fond, barre du haut et cadre deviennent invisibles."""
+    return bool(cfg.get("chat_transparent")) and sys.platform.startswith("win")
 NAME_COLOR = "#e8b964"      # pseudo des autres joueurs
 ALERT_BG = "#5a4a00"
 
@@ -2479,14 +2639,14 @@ def effective_colors(T, cfg):
 # Fenetre "?" : ce que font le traducteur et l'addon. "# " = titre, "- " = puce.
 HELP_TEXT = """# Comment ça marche
 - Deux morceaux travaillent ensemble : l'addon ChatFR dans le jeu, et ce traducteur sur Windows.
-- Un addon WoW n'a pas accès à Internet. ChatFR écrit donc chaque message du tchat sous forme d'une petite bande de cases colorées, en haut à gauche de l'écran (ou dans un autre coin : /cfr pont coin).
+- Un addon WoW n'a pas accès à Internet. ChatFR écrit donc chaque message du tchat sous forme d'une petite bande de cases colorées, en bas à gauche de l'écran (ou dans un autre coin : /cfr pont coin).
 - Le traducteur fait une capture de cette bande plusieurs fois par seconde, la décode, envoie le texte à Google Traduction, puis affiche le message et sa traduction ici.
 - La barre du haut indique l'état : « Pont image : OK (N messages reçus) » veut dire que tout fonctionne. Un autre message veut dire que la bande n'est pas visible (WoW réduit, fenêtre par-dessus, mode plein écran exclusif).
 - Rien n'est envoyé au jeu : le traducteur lit l'écran, il ne touche ni au jeu ni au clavier.
 # Pour commencer
 - Lance WoW en mode Fenêtré ou Plein écran (fenêtré), puis le traducteur avec « Lancer le traducteur.bat ».
 - Attends « Pont image : OK » : les messages arrivent traduits en 1 à 2 secondes, avec la langue d'origine entre crochets ([EN], [DE]...).
-- Ne recouvre pas la bande de cases colorées : sans elle, le traducteur ne reçoit plus rien.
+- Ne recouvre pas la bande de cases colorées avec une autre fenêtre : sans elle, le traducteur ne reçoit plus rien. Pour ne plus la voir : Réglages → Fenêtre → « Cacher la bande de cases colorées » (coché par défaut) : un cadre « ChatFR » se pose dessus, invisible pour la capture, et le traducteur lit la bande à travers (Windows 10 de 2020 ou plus récent).
 # Traduction du tchat
 - Traduit en direct les messages de toutes les langues (anglais, espagnol, allemand, russe...) vers le français, ou vers la langue choisie dans les Réglages.
 - Tous les canaux : dire, crier, groupe, raid, guilde, chuchotements (en jeu et Battle.net), Général, Commerce, Recherche de groupe...
@@ -2508,13 +2668,15 @@ HELP_TEXT = """# Comment ça marche
 - Onglet « Couleurs (daltonisme) » : couleurs adaptées au daltonisme (rouge-vert ou bleu-jaune), et couleur de chaque canal au choix (roue des couleurs, luminosité, opacité).
 - Cadenas (en haut à droite) : verrouille la position et la taille de la fenêtre.
 - Mon image de fond : Réglages → Fenêtre → coche « Image de fond dans le tchat », puis « Mon image de fond » → Choisir… (JPG, PNG, BMP ou GIF ; un WebP doit d'abord être enregistré en PNG ou JPG). Règle le voile (lisibilité) et le cadrage (remplir, image entière, étirer), puis Enregistrer.
+- Lancer WoW Forever en même temps : Réglages → Fenêtre. En ouvrant le traducteur par « Lancer le traducteur.bat » (ou le raccourci WoW Traducteur), Battle.net ouvre aussi WoW Forever (s'il n'est pas déjà ouvert). Il faut être connecté à Battle.net ; parfois il faut cliquer sur « Jouer ».
+- Fond transparent : Réglages → Fenêtre → « Fond du tchat transparent » : on voit le jeu derrière le texte (le texte a une petite ombre noire pour rester lisible). La molette fait défiler le tchat quand la souris est dessus. Les boutons du haut, les messages et la barre pour répondre restent cliquables. Pour ne plus voir le tchat de WoW derrière : dans ChatFR (/chatfr), rubrique « WoW Traducteur », coche « Cacher le tchat de WoW ».
 - Mon logo (barre du haut) : même onglet, « Mon logo » → Choisir… Un PNG à fond transparent rend le mieux ; un fond uni (blanc…) est retiré tout seul. « Retirer » remet le fond dessiné ou l'emblème du thème.
 - Le traducteur ne fournit aucune image : tu choisis les tiennes, elles restent sur ton PC (dossier %APPDATA%\\WoW-Traducteur\\fond). Utilise des images que tu as le droit d'utiliser, sous ta responsabilité.
 - Se cache quand WoW n'est pas la fenêtre active et revient avec lui (option dans les Réglages).
 - Se ferme toute seule quand WoW se ferme. Un bouton apparaît quand une nouvelle version est disponible.
 - Bouton « Bug » : décris un problème, ajoute des captures si tu veux, et envoie-le par mail à wowtrad.support@proton.me (le mail part de ta propre boîte mail).
 # Addon ChatFR
-- La bande de cases colorées (en haut à gauche, ou dans le coin choisi) transmet le tchat au traducteur : ne la recouvre pas.
+- La bande de cases colorées (en bas à gauche, ou dans le coin choisi) transmet le tchat au traducteur : ne la recouvre pas.
 - /cfr pont : affiche ou masque la bande. /cfr : liste des commandes.
 - Fenêtre de traduction hors ligne dans le jeu, facultative (/cfr show, /cfr hide).
 # Soutenir le projet
@@ -2526,14 +2688,14 @@ HELP_TEXT = """# Comment ça marche
 
 HELP_TEXT_EN = """# How it works
 - Two parts work together: the ChatFR addon in the game, and this translator on Windows.
-- A WoW addon has no Internet access. So ChatFR writes each chat message as a small strip of colored squares at the top left of the screen (or another corner: /cfr bridge corner).
+- A WoW addon has no Internet access. So ChatFR writes each chat message as a small strip of colored squares at the bottom left of the screen (or another corner: /cfr bridge corner).
 - The translator captures that strip several times per second, decodes it, sends the text to Google Translate, then shows the message and its translation here.
 - The top bar shows the status: "Image bridge: OK (N messages received)" means everything works. Any other message means the strip is not visible (WoW minimized, a window on top, exclusive fullscreen).
 - Nothing is sent to the game: the translator only reads the screen, it never touches the game or the keyboard.
 # Getting started
 - Run WoW in Windowed or Fullscreen (windowed) mode, then start the translator with "Lancer le traducteur.bat".
 - Wait for "Image bridge: OK": messages arrive translated within 1 to 2 seconds, with the original language in brackets ([DE], [FR]...).
-- Don't cover the strip of colored squares: without it, the translator receives nothing.
+- Don't cover the strip of colored squares with another window: without it, the translator receives nothing. To stop seeing it: Settings → Window → "Hide the strip of colored squares" (on by default): a "ChatFR" box sits on it, invisible to the capture, and the translator reads the strip through it (Windows 10 from 2020 or newer).
 # Chat translation
 - Translates messages from any language (French, Spanish, German, Russian...) into English live, or into the language chosen in Settings.
 - All channels: say, yell, party, raid, guild, whispers (in game and Battle.net), General, Trade, Looking for Group...
@@ -2554,13 +2716,15 @@ HELP_TEXT_EN = """# How it works
 - "Colors (color blindness)" tab: colors suited to color blindness (red-green or blue-yellow), and any color you like for each channel (color wheel, brightness, opacity).
 - Padlock (top right): locks the window position and size.
 - My background image: Settings → Window → tick "Background image in the chat", then "My background image" → Choose… (JPG, PNG, BMP or GIF; save a WebP as PNG or JPG first). Adjust the veil (readability) and the framing (fill, whole image, stretch), then Save.
+- Start WoW Forever at the same time: Settings → Window. When you open the translator with "Lancer le traducteur.bat" (or the WoW Traducteur shortcut), Battle.net also opens WoW Forever (if it isn't already open). You must be logged in to Battle.net; sometimes you have to click "Play".
+- Transparent background: Settings → Window → "Transparent chat background": you see the game behind the text (the text has a black shadow to stay readable). The mouse wheel scrolls the chat when the mouse is over it. The top buttons, the messages and the reply bar stay clickable. To stop seeing the WoW chat behind it: in ChatFR (/chatfr), "WoW Translator" section, tick "Hide the WoW chat".
 - My logo (top bar): same tab, "My logo" → Choose… A PNG with a transparent background works best; a plain background (white…) is removed automatically. "Remove" brings back the drawn background or the theme emblem.
 - The translator doesn't come with any image: you choose your own, they stay on your PC (%APPDATA%\\WoW-Traducteur\\fond folder). Use images you are allowed to use, at your own risk.
 - Hides when WoW is not the active window and comes back with it (option in Settings).
 - Closes by itself when WoW closes. A button appears when a new version is available.
 - "Bug" button: describe a problem, add screenshots if you like, and send it by email to wowtrad.support@proton.me (the email is sent from your own mailbox).
 # ChatFR addon
-- The strip of colored squares (top left, or the corner you chose) sends the chat to the translator: don't cover it.
+- The strip of colored squares (bottom left, or the corner you chose) sends the chat to the translator: don't cover it.
 - /cfr pont: shows or hides the strip. /cfr: list of commands.
 # Support the project
 - WoW Traducteur and ChatFR are and will stay free, with no donor-only features.
@@ -2819,6 +2983,8 @@ def load_config():
         pass
     if cfg.get("theme") in THEME_REPLACED:      # theme retire en 2.0.6 : le plus proche a la place
         cfg["theme"] = THEME_REPLACED[cfg["theme"]]
+    if not cfg.get("cover208"):                 # 2.0.8 : cache-bande active une fois pour tous (decochable)
+        cfg["cover_band"], cfg["cover208"] = True, True
     return cfg
 
 
@@ -4342,6 +4508,9 @@ LEX_FULL = {
     "sure": "bien sûr", "maybe": "peut-être", "idk": "je ne sais pas", "dunno": "je ne sais pas",
     "ty": "merci", "thx": "merci", "thanks": "merci", "tyvm": "merci beaucoup",
     "thank you": "merci", "ty all": "merci à tous", "thanks all": "merci à tous",
+    # 2.0.8 (journal du 5/12) : "im down" = je suis partant (Google : "je suis en bas"), "hell yeah"
+    "im down": "je suis partant", "i'm down": "je suis partant", "i am down": "je suis partant",
+    "hell yeah": "carrément !", "hell yea": "carrément !", "hell ya": "carrément !",
     "np": "pas de souci", "no problem": "pas de souci", "yw": "de rien", "you're welcome": "de rien",
     "hi": "salut", "hello": "bonjour", "hey": "salut", "hi all": "salut tout le monde",
     "hello all": "bonjour à tous", "hey all": "salut tout le monde", "sup": "quoi de neuf",
@@ -4448,6 +4617,29 @@ EN_JARGON = {k for k in LEX_EXPAND if re.fullmatch(r"[a-z]+", k) and k not in SU
 # Expressions entieres (regex, remplacement) appliquees avant les mots seuls : "LFM Hogger" ne doit pas
 # devenir "cherche plus de Hogger", ni "whisp for inv" "fouette pour inviter".
 LEX_PHRASES = [
+    # --- 2.0.8 (journal du 4/12) ---
+    # "LFM Princess run need tank and dps" (Google : "vous avez besoin de tank et DPS")
+    (r"(?<=[a-z0-9])\s+need\s+(?:a\s+)?(tanks?|heals?|healers?|dps)\b", r", looking for \1"),
+    (r"\bneed\s+(?:a\s+)?(tanks?|heals?|healers?|dps)\b", r"looking for \1"),
+    (r"\bprincess\s+run\b", "Maraudon Princess run"),
+    # "LF LOCK PICK 225 SW" (Google : "crocheter les serrures 225")
+    (r"\blf\s+lock\s*pick(?:ing)?\s+(\d{2,3})\b", r"looking for a rogue with \1 lockpicking"),
+    (r"\block\s*pick\s+(\d{2,3})\+?\s+available\b", r"lockpicking \1+ available"),
+    # enchantements : "WRIST +9 Str" (POIGNET), "Mighty Heal & SP 2H Weapon", "8% MS Boots", "All Neck", "15 STR Hand"
+    (r"\bwrist\b", "bracers"),
+    (r"\bmighty\s+heal\s*&\s*sp\s+2h\s+weapon\b", "two-handed weapon healing and spell power"),
+    (r"\b(\d{1,2})\s*%\s*ms\s+boots\b", r"boots \1% movement speed"),
+    (r"\ball\s+neck\b", "all necklace enchants"),
+    (r"\b(\d{1,2})\s*str\s+hand\b", r"gloves +\1 strength"),
+    # "Have Mats, will tip!" (Google : "Ayez le materiel")
+    (r"\bhave\s+mats\b", "I have the materials"),
+    (r"\bwill\s+tip\b", "I will give a tip"),
+    # "LF CZ guild" (Google : "la guilde CZ")
+    (r"\bcz\s+guild\b", "Czech guild"),
+    # "lf mage for 55 water" (Google : "55 d'eau")
+    (r"\b(\d{2})\s+water\b", r"level \1 water"),
+    # "LF Portal, IF to Darnassus" (IF restait IF)
+    (r"\bportal,\s*if\s+to\b", "portal, Ironforge to"),
     # --- 2.0.7 (journal du 3/12) ---
     # "free ur mats/10g with my mats" (Google : "liberez vos materiaux")
     (r"\bfree\s+(?:ur|your|yr)\s+mats\b", "free with your materials"),
@@ -4864,6 +5056,11 @@ def is_coin_only(text):
 # Mots de jeu que Google traduit dans leur sens courant. (mot du message, langue du message, remplacements
 # dans la traduction). Islandais "gildi" = guilde (pas "valeur") ; "unstuck" = se debloquer (pas "se decoller").
 WORD_FIXES = [
+    # 2.0.8 : "FRESHLY BAKED CRUSADER ENCHANT" (Google : "fraichement cuit") ; "Insight" = Intuition
+    (r"(?i)\bbaked\b", "en", [("fra\u00eechement cuite", "toute chaude"), ("fra\u00eechement cuit", "tout chaud")]),
+    (r"(?i)\binsight\b", "en", [("Insight", "Intuition")]),
+    # "get the gems back" : les gemmes de la boutique (Google : "pierres precieuses")
+    (r"(?i)\bgems?\b", "en", [("pierres pr\u00e9cieuses", "gemmes"), ("pierre pr\u00e9cieuse", "gemme")]),
     # "Arcanite bar CD" : on garde le mot des joueurs, "CD", avec l'explication
     (r"(?i)\bcds?\b", "en", [("temps de recharge", "CD (temps de recharge)")]),
     # "summon" = invocation (Google : "convocation")
@@ -4968,6 +5165,12 @@ class App:
         self._tips_dirty = False
         self.T = THEMES.get(str(self.cfg.get("theme", "")), _SOMBRE)
         self.root = tk.Tk()
+        ico = os.path.join(HERE, "icone.ico")             # 2.0.8 : icone ecrite par le lanceur
+        if os.name == "nt" and os.path.exists(ico):
+            try:
+                self.root.iconbitmap(default=ico)
+            except tk.TclError:
+                pass
         # erreur dans un bouton ou une minuterie de la fenetre : notee dans erreurs.txt
         def _tk_err(exc, val, tb):
             try:
@@ -4976,7 +5179,7 @@ class App:
                 log_error("fenetre")
         self.root.report_callback_exception = _tk_err
         self.root.title("WoW Traducteur")
-        self.root.configure(bg=self.T["bg"])
+        self.root.configure(bg=WIN_HOLE if clear_ui(self.cfg) else self.T["bg"])
         self.root.overrideredirect(True)      # pas de barre de titre Windows : on a la notre
         # coins arrondis de la fenetre : la fenetre est DECOUPEE en forme arrondie (SetWindowRgn).
         # (1.9.8 : couleur rendue transparente -> fenetre "en couches", ou Windows redessinait mal
@@ -4990,8 +5193,8 @@ class App:
             gw, gh = min(540, sw), min(300, sh)                      # en bas a gauche, au-dessus des barres
             geo = "%dx%d+%d+%d" % (gw, gh, int(sw * 0.016), max(0, int(sh * 0.885) - gh))
         self.root.geometry(geo)
-        self.root.configure(highlightthickness=self.T["border_w"], highlightbackground=self.T["border"],
-                            highlightcolor=self.T["border"])
+        self.root.configure(highlightthickness=0 if clear_ui(self.cfg) else self.T["border_w"],
+                            highlightbackground=self.T["border"], highlightcolor=self.T["border"])
         self.root.minsize(MIN_W, MIN_H)
         self.inq = queue.Queue()
         self.outq = queue.Queue()
@@ -5074,6 +5277,99 @@ class App:
         save_config(self.cfg)
 
     # ---- ne pas prendre le clavier a WoW ----------------------------------
+    def chat_font(self, bold=False, delta=0):
+        """2.0.8 : police du tchat selon les Reglages (police, gras, italique). bold : texte deja en gras
+        (traductions, pseudo...). Par defaut : texte normal (+ ombre sur fond transparent)."""
+        fam = str(self.cfg.get("font_family") or "Segoe UI")
+        st = str(self.cfg.get("text_style") or "normal")
+        opts = []
+        if bold or st in ("gras", "gras_italique"):
+            opts.append("bold")
+        if st in ("italique", "gras_italique"):
+            opts.append("italic")
+        return (fam, int(self.cfg["font_size"]) + delta) + tuple(opts)
+
+    def _wheel_catcher_loop(self):
+        """2.0.8 : fond transparent -> dans le vide, Windows envoie la souris au jeu et la molette ne
+        faisait plus defiler le tchat. Une fenetre presque invisible (opacite 1 %) est posee juste
+        DERRIERE la zone du tchat : elle recoit la molette et fait defiler. Elle ne prend jamais le clavier."""
+        try:
+            want = (clear_ui(self.cfg) and getattr(self, "chat", None) is not None
+                    and not getattr(self, "_rolled", None) and self.root.state() == "normal"
+                    and self.root.winfo_viewable())
+            cat = getattr(self, "_catcher", None)
+            if want:
+                if cat is None:
+                    cat = self._catcher = tk.Toplevel(self.root)
+                    cat.overrideredirect(True)
+                    cat.configure(bg="#000000")
+                    cat.attributes("-alpha", 0.01)
+                    cat.attributes("-topmost", True)
+                    cat.bind("<MouseWheel>", lambda e: self.chat._on_wheel(e) if getattr(self, "chat", None) else None)
+                    for seq in ("<ButtonPress-1>", "<ButtonRelease-1>", "<ButtonPress-3>", "<ButtonRelease-3>"):
+                        cat.bind(seq, lambda e, q=seq: self._catcher_click(e, q))
+                    cat.update_idletasks()
+                    self._catcher_noactivate(cat)
+                    self._catcher_geo = None
+                c = self.chat
+                x0, y0 = c.winfo_rootx(), c.winfo_rooty()
+                x1, y1 = x0 + c.winfo_width(), y0 + c.winfo_height()
+                ob = getattr(self, "_outbar", None)            # + la barre pour repondre (transparente aussi)
+                if ob is not None and ob.winfo_ismapped():
+                    x0, x1 = min(x0, ob.winfo_rootx()), max(x1, ob.winfo_rootx() + ob.winfo_width())
+                    y1 = max(y1, ob.winfo_rooty() + ob.winfo_height())
+                geo = "%dx%d+%d+%d" % (x1 - x0, y1 - y0, x0, y0)
+                if cat.state() != "normal":
+                    cat.deiconify()
+                    self._catcher_geo = None
+                if geo != self._catcher_geo:
+                    self._catcher_geo = geo
+                    cat.geometry(geo)
+                    cat.lower(self.root)                 # toujours sous le traducteur (texte et boutons cliquables)
+            elif cat is not None and cat.state() == "normal":
+                cat.withdraw()
+        except Exception:  # noqa
+            pass
+        self.root.after(150, self._wheel_catcher_loop)
+
+    def _catcher_click(self, e, seq):
+        """Clic recu par la couche invisible (sur une partie transparente) : on le passe a ce qui est
+        dessine a cet endroit dans le traducteur (case pour ecrire, bouton, tchat)."""
+        try:
+            # (pas winfo_containing : sous Windows, un point transparent "appartient" a la couche elle-meme)
+            w = self.root
+            while True:
+                for ch in reversed(w.winfo_children()):
+                    if isinstance(ch, tk.Toplevel) or not ch.winfo_ismapped():
+                        continue
+                    x, y = ch.winfo_rootx(), ch.winfo_rooty()
+                    if x <= e.x_root < x + ch.winfo_width() and y <= e.y_root < y + ch.winfo_height():
+                        w = ch
+                        break
+                else:
+                    break
+            if w is self.root:
+                return
+            w.event_generate(seq, x=e.x_root - w.winfo_rootx(), y=e.y_root - w.winfo_rooty(),
+                             rootx=e.x_root, rooty=e.y_root)
+        except tk.TclError:
+            pass
+
+    def _catcher_noactivate(self, win):
+        if os.name != "nt":
+            return
+        try:
+            u = ctypes.windll.user32
+            get = getattr(u, "GetWindowLongPtrW", None) or u.GetWindowLongW
+            put = getattr(u, "SetWindowLongPtrW", None) or u.SetWindowLongW
+            get.restype, get.argtypes = ctypes.c_ssize_t, [ctypes.c_void_p, ctypes.c_int]
+            put.restype, put.argtypes = ctypes.c_ssize_t, [ctypes.c_void_p, ctypes.c_int, ctypes.c_ssize_t]
+            u.GetParent.restype, u.GetParent.argtypes = ctypes.c_void_p, [ctypes.c_void_p]
+            h = u.GetParent(win.winfo_id()) or win.winfo_id()
+            put(h, -20, get(h, -20) | 0x08000000 | 0x00000080)   # WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW
+        except Exception:  # noqa
+            pass
+
     def set_noactivate(self, on):
         """WS_EX_NOACTIVATE : un clic sur la fenetre (lien, defilement, bouton) ne lui donne pas le
         clavier, WoW le garde (on peut continuer a bouger, parler aux PNJ). Seule la zone "Ecrire"
@@ -5123,6 +5419,12 @@ class App:
     # ---- interface -------------------------------------------------------
     def apply_window_cfg(self):
         self.root.attributes("-topmost", bool(self.cfg["topmost"]))
+        if sys.platform.startswith("win"):          # 2.0.8 : fond du tchat transparent
+            clear = clear_ui(self.cfg)
+            try:
+                self.root.attributes("-transparentcolor", WIN_HOLE if clear else "")
+            except tk.TclError:
+                pass
         try:
             self.root.attributes("-alpha", float(self.cfg["alpha"]))
         except tk.TclError:
@@ -5135,24 +5437,27 @@ class App:
         # 2.0.6 : barre du haut moderne, dessinee sur un canevas (comme Polestar) : une image de fond
         # aux couleurs du theme (aurore, etoiles ou rose des vents, dessinees par le programme), et
         # les boutons poses DESSUS (plats, fond arrondi seulement au survol). Voir HeaderBar.
-        bar = HeaderBar(r, T, motif=THEME_MOTIF.get(self.cfg.get("theme", "Sombre"), "stars"))
+        clear = clear_ui(self.cfg)                     # 2.0.8 : fond transparent -> barre minimale, sans decor
+        bar = HeaderBar(r, T, motif=THEME_MOTIF.get(self.cfg.get("theme", "Sombre"), "stars"), clear=clear)
         self._bar = bar
         bar.pack(fill="x")
-        tk.Frame(r, bg=_mix(T["accent"], BAR, 0.45), height=1).pack(fill="x")    # trait d'accent
-        logo = self._logo_image(BAR)                   # "Mon logo" (image du joueur), a la place de l'embleme
-        if logo is not None:
+        tk.Frame(r, bg=WIN_HOLE if clear else _mix(T["accent"], BAR, 0.45), height=1).pack(fill="x")    # trait d'accent
+        logo = None if clear else self._logo_image(BAR)  # "Mon logo" (image du joueur), a la place de l'embleme
+        if clear:
+            bar.add_button("\u2725", None, kind="grip", font=("Segoe UI Symbol", 11), pad=6)   # poignee : deplacer
+        elif logo is not None:
             self._emblem_img = logo
             bar.add_image(self._emblem_img)
         elif T["emblem"]:
             self._emblem_img = tk.PhotoImage(data=base64.b64encode(emblem_png(T["emblem"], BAR)).decode("ascii"),
                                              format="png")
             bar.add_image(self._emblem_img)
-        if T["label"]:
+        if T["label"] and not clear:
             bar.add_label(T["label"], T["label_fg"])
         bar.add_button(_("⚙ Réglages"), self.open_settings)
-        self._clear_btn = bar.add_button(_("Effacer"), self.clear)
-        bar.add_button("?", self.open_help)
-        bar.add_button(_("Bug"), self.open_bug)
+        self._clear_btn = bar.add_button(_("Effacer"), self.clear, visible=not clear)
+        bar.add_button("?", self.open_help)                # (garde en fond transparent : aide + nouveautes)
+        bar.add_button(_("Bug"), self.open_bug)            # (garde aussi en fond transparent)
         # bouton cache, affiche seulement si une nouvelle version existe sur GitHub
         self.update_btn = bar.add_button("", self.do_update, kind="accent", visible=False)
         bar.add_button("✕", self.on_close, side="right", kind="close", font=("Segoe UI", 10), pad=10)
@@ -5178,17 +5483,18 @@ class App:
         # glisser la barre (hors boutons) pour deplacer la fenetre
         bar.on_drag(self._drag_start, self._drag_move, lambda e: self._save_geometry())
 
-        mid = tk.Frame(r, bg=T["bg"])
+        mid = tk.Frame(r, bg=WIN_HOLE if clear else T["bg"])
         mid.pack(fill="both", expand=True, padx=8, pady=(2, 0))     # le tchat descend jusqu'a la barre
         self.text = tk.Text(mid, bg=T["bg"], fg=T["fg"], wrap="word", relief="flat", state="disabled",
-                            font=("Segoe UI", int(self.cfg["font_size"])), cursor="arrow",
+                            font=self.chat_font(), cursor="arrow",
                             insertbackground=T["fg"], spacing1=3, padx=2, height=4, highlightthickness=0, bd=0)
         style = ttk.Style()
         try:
             style.theme_use("clam")
         except tk.TclError:
             pass
-        style.configure("Dark.Vertical.TScrollbar", background=T["scroll"], troughcolor=T["bg"], bordercolor=T["bg"],
+        tc = WIN_HOLE if clear else T["bg"]            # fond transparent : seul le curseur de defilement se voit
+        style.configure("Dark.Vertical.TScrollbar", background=T["scroll"], troughcolor=tc, bordercolor=tc,
                         lightcolor=T["scroll"], darkcolor=T["scroll"], gripcount=0, width=7)
         style.map("Dark.Vertical.TScrollbar", background=[("active", T["scroll_act"])])
         style.layout("Dark.Vertical.TScrollbar", [("Vertical.Scrollbar.trough", {"sticky": "ns", "children": [
@@ -5196,16 +5502,21 @@ class App:
         # projet "Fond" : tchat dessine sur un canevas avec une image de fond (le tk.Text reste, cache,
         # il garde le texte et ses tags). Desactive ou en cas de probleme : l'ancien tk.Text, affiche.
         self.chat = None
-        if self.cfg.get("chat_bg", True) and not getattr(self, "_chat_bg_failed", False):
+        if ((self.cfg.get("chat_bg", True) or self.cfg.get("chat_transparent"))
+                and not getattr(self, "_chat_bg_failed", False)):
             try:
                 self.chat = ChatCanvas(mid, self)
             except Exception:  # noqa
                 log_error("tchat avec image de fond (creation)")
                 self.chat = None
         if self.chat is not None:
-            sb = ttk.Scrollbar(mid, command=self.chat.yview, style="Dark.Vertical.TScrollbar")
+            if clear:                                  # fond transparent : barre fine a contour
+                sb = ClearScroll(mid, self.chat)
+                sb.pack(side="right", fill="y", padx=(4, 0), pady=(2, 2))
+            else:
+                sb = ttk.Scrollbar(mid, command=self.chat.yview, style="Dark.Vertical.TScrollbar")
+                sb.pack(side="right", fill="y")
             self.chat.scrollcmd = sb.set
-            sb.pack(side="right", fill="y")
             self.chat.pack(side="left", fill="both", expand=True)
             self.chat.bind("<Motion>", self.on_motion)
             self.chat.bind("<Leave>", self.on_text_leave)
@@ -5225,13 +5536,13 @@ class App:
             self.text.tag_configure(k, foreground=T.get("whisper", COLORS["whisper"]))
         # traduction en gras : c'est elle qu'on lit, elle doit ressortir plus que le message d'origine
         self.text.tag_configure("trans", foreground=T["trans"], lmargin1=18, lmargin2=18,
-                                font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
+                                font=self.chat_font(bold=True))
         self.text.bind("<Motion>", self.on_motion)          # survol des liens -> fiche de l'objet
         self.text.bind("<Leave>", self.on_text_leave)
         # chuchotements : bande de fond + mot "Chuchotement" en gras (visible meme sans distinguer le rose)
         # style choisi dans les Reglages (barre a gauche / bande de fond / rien) : voir apply_whisper_style
         self.apply_whisper_style()
-        self.text.tag_configure("wlabel", font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
+        self.text.tag_configure("wlabel", font=self.chat_font(bold=True))
         self.text.tag_configure("alert", background=T["alert_bg"])
         self.text.tag_configure("badge", foreground=T["badge"])
         self.text.tag_configure("err", foreground=T["err"])
@@ -5241,15 +5552,15 @@ class App:
             self.text.tag_configure("pingimg_%d" % i, elide=True)
         self.text.tag_configure("me", foreground=T["me"])
         self.text.tag_configure("name", foreground=T["name"],    # apres les canaux : la couleur du pseudo prime
-                                font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
+                                font=self.chat_font(bold=True))
         # ton propre pseudo : en gras comme les autres, mais pas "cliquable pour repondre"
-        self.text.tag_configure("myname", font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
+        self.text.tag_configure("myname", font=self.chat_font(bold=True))
         # lien Ko-fi du message d'accueil (au lancement du traducteur seulement, jamais dans le jeu)
         self.text.tag_configure("kofi", foreground="#6fa8ff" if not T["colors"] else "#0058b0", underline=True)
         self.text.tag_bind("kofi", "<Button-1>", lambda e: webbrowser.open(KOFI_URL))
         self.text.tag_bind("kofi", "<Enter>", lambda e: self.text.config(cursor="hand2"))
         self.text.tag_bind("kofi", "<Leave>", lambda e: self.text.config(cursor=""))
-        self.text.tag_configure("news", foreground=T["name"], font=("Segoe UI", int(self.cfg["font_size"]), "bold"))
+        self.text.tag_configure("news", foreground=T["name"], font=self.chat_font(bold=True))
         self.apply_colors()                      # palette pour daltoniens / couleurs choisies a la main
         for i, (_w, _s, c) in enumerate(PING_ICONS):             # icones des pings, dans leur couleur
             self.text.tag_configure("ping_%d" % i, foreground=c)
@@ -5264,49 +5575,60 @@ class App:
         self.text.bind("<Button-3>", self.on_right_click)    # clic droit sur un pseudo : chuchotement
 
         P = T["panel"]
-        out = tk.Frame(r, bg=P)
-        out.pack(side="bottom", fill="x", padx=8, pady=(0, 8), before=mid)
+        out = tk.Frame(r, bg=WIN_HOLE if clear else P)
+        out.pack(side="bottom", fill="x", padx=8, pady=(0, 16 if clear else 8), before=mid)   # (transparent : la poignee ne cache pas le contour)
         # une seule barre (1.9.8) : [FR -> EN] [ta phrase] [x] | [ABC] [Traduire + copier], sur fond de case
         E = T["entry"]
-        bar = tk.Frame(out, bg=E, highlightthickness=0)
+        FG, MUT, NAME, ACT = T["fg"], T["muted"], T["name"], T["btn_act"]
+        RING = "#c8cdd2"
+        if clear:      # 2.0.8 : fond transparent -> barre transparente, juste un contour fin (le jeu se voit dedans)
+            E, FG, MUT, NAME, ACT = WIN_HOLE, "#ffffff", "#e2e6ea", "#ffd34d", "#2a3038"
+        BF = ("Segoe UI", 10, "bold") if clear else None   # textes de la barre : gras, un peu plus grands
+        bar = tk.Frame(out, bg=E, highlightthickness=1 if clear else 0, highlightbackground=RING,
+                       highlightcolor=RING)
         self._outbar = bar
         bar.grid(row=0, column=0, sticky="ew", padx=4, pady=(3, 3))
         out.columnconfigure(0, weight=1)
         bar.columnconfigure(1, weight=1)
-        B = T["btn"]
+        B = E if clear else T["btn"]
         lf = tk.Frame(bar, bg=B)
         lf.grid(row=0, column=0, sticky="ns")
         # destinataire du chuchotement (clic sur un pseudo) : "A Nom (FR) ->" + croix pour annuler
-        self.reply_lbl = tk.Label(lf, text=("%s \u2192" % UI.upper()), bg=B, fg=T["name"],
-                                  font=("Segoe UI", 9, "bold"), padx=0)
+        self.reply_lbl = tk.Label(lf, text=("%s \u2192" % UI.upper()), bg=B, fg=NAME,
+                                  font=BF or ("Segoe UI", 9, "bold"), padx=0)
         self.reply_lbl.pack(side="left", padx=(8, 0))
-        self.reply_x = FlatButton(lf, text="\u2715", command=lambda: self.set_reply_to(None), bg=B, fg=T["muted"],
-                                 activebackground=B, activeforeground=T["fg"], relief="flat", bd=0,
+        self.reply_x = FlatButton(lf, text="\u2715", command=lambda: self.set_reply_to(None), bg=B, fg=MUT,
+                                 activebackground=B, activeforeground=FG, relief="flat", bd=0,
                                  highlightthickness=0, padx=2, pady=0, cursor="hand2", font=("Segoe UI", 8))
         # width=1 : la case prend juste la place restante (avec sa largeur par defaut, dans une petite
         # fenetre, une partie passait sous les boutons et le curseur sortait de la partie visible)
-        self.out_entry = tk.Entry(bar, bg=T["entry"], fg=T["fg"], insertbackground=T["fg"], relief="flat",
+        self.out_entry = tk.Entry(bar, bg=E, fg=FG, insertbackground=FG, relief="flat",
                                   highlightthickness=0, width=1)
+        if BF:
+            self.out_entry.configure(font=BF)
         self.out_entry.grid(row=0, column=1, sticky="ew", padx=(8, 0), ipady=4)
         # texte d'aide en gris DANS la case vide (pas du vrai texte : il n'est jamais traduit ni copie)
-        self.out_ph = tk.Label(self.out_entry, text=_("\u00c9cris ici en fran\u00e7ais\u2026"), bg=T["entry"],
-                               fg=T["muted"], anchor="w", padx=0, pady=0, bd=0, cursor="xterm")
+        self.out_ph = tk.Label(self.out_entry, text=_("\u00c9cris ici en fran\u00e7ais\u2026"), bg=E,
+                               fg=MUT, anchor="w", padx=0, pady=0, bd=0, cursor="xterm")
+        if BF:
+            self.out_ph.configure(font=BF)
         self.out_ph.bind("<Button-1>", lambda e: (self.out_entry.focus_set(), self.take_keyboard()))
         if not getattr(self, "_ph_loop", False):        # une seule boucle, meme si la fenetre est refaite
             self._ph_loop = True
             self.root.after(150, self._ph_update)
+            self.root.after(500, self._wheel_catcher_loop)
         # croix : efface vite le texte a traduire et le dernier resultat (touche Echap aussi)
-        xb = FlatButton(bar, text="\u2715", command=self.clear_out, bg=T["entry"], fg=T["muted"],
-                  activebackground=T["btn_act"], activeforeground=T["err"], relief="flat", bd=0,
+        xb = FlatButton(bar, text="\u2715", command=self.clear_out, bg=E, fg=MUT,
+                  activebackground=ACT, activeforeground=T["err"], relief="flat", bd=0,
                   highlightthickness=0, padx=2, pady=0, cursor="hand2",
                   font=("Segoe UI", 8))
         xb.grid(row=0, column=2, sticky="ns", padx=(0, 4))    # petite croix
         self._add_hint(xb, _("\u2715 : efface ta phrase (touche \u00c9chap aussi)."))
         self.out_lang = tk.StringVar(value=self.cfg["out_lang"])
         # langue de reponse : bouton "EN ▴" qui ouvre une liste VERS LE HAUT (la fenetre est souvent en bas)
-        self.out_lang_btn = FlatButton(lf, text="", command=self.open_lang_menu, bg=B, fg=T["name"],
-                                      activebackground=T["btn_act"], activeforeground=T["name"], relief="flat", bd=0,
-                                      highlightthickness=0, padx=6, cursor="hand2", font=("Segoe UI", 9, "bold"))
+        self.out_lang_btn = FlatButton(lf, text="", command=self.open_lang_menu, bg=B, fg=NAME,
+                                      activebackground=ACT, activeforeground=NAME, relief="flat", bd=0,
+                                      highlightthickness=0, padx=6, cursor="hand2", font=BF or ("Segoe UI", 9, "bold"))
         self.out_lang_btn.pack(side="left", fill="y", padx=(2, 2))
         self._add_hint(self.out_lang_btn, _("Langue dans laquelle ta phrase sera traduite (clique pour la changer)."))
         # correcteur (orthographe / grammaire) : corrige le texte de la case, sans le traduire.
@@ -5314,30 +5636,35 @@ class App:
         # en anglais, il faut l'activer soi-meme ("correcteur": true dans les reglages).
         if self.cfg.get("correcteur", UI == "fr"):
             # petit bouton "ABC✓" (symbole des correcteurs) : la case Ecrire garde presque toute sa place
-            tk.Frame(bar, bg=T["btn_act"], width=1).grid(row=0, column=3, sticky="ns")   # petit trait
-            cb = FlatButton(bar, text="\u2713 ABC", command=self.correct_out, bg=T["entry"], fg=T["fg"],
-                           activebackground=T["btn_act"], activeforeground=T["fg"], relief="flat", bd=0,
-                           highlightthickness=0, padx=8, cursor="hand2", font=("Segoe UI", 8, "bold"))
+            tk.Frame(bar, bg="#6a7078" if clear else ACT, width=1).grid(row=0, column=3, sticky="ns")   # petit trait
+            cb = FlatButton(bar, text="\u2713 ABC", command=self.correct_out, bg=E, fg=FG,
+                           activebackground=ACT, activeforeground=FG, relief="flat", bd=0,
+                           highlightthickness=0, padx=8, cursor="hand2", font=BF or ("Segoe UI", 8, "bold"))
             cb.grid(row=0, column=4, sticky="ns")
             self._add_hint(cb, _("ABC (b\u00eata) : corrige et copie en fran\u00e7ais, SANS traduire. Correcteur en d\u00e9veloppement : relis avant d'envoyer."))
         self.out_lang.trace_add("write", lambda *a: self._show_lang())
         self._show_lang()
-        tb = FlatButton(bar, text=_("Traduire + copier"), command=self.send_out, bg=T["accent"], fg=T["accent_fg"],
-                       activebackground=T["accent_act"], activeforeground=T["accent_fg"],
-                       relief="flat", highlightthickness=0, bd=0, padx=12, font=("Segoe UI", 9, "bold"))
+        tb = FlatButton(bar, text=_("Traduire + copier"), command=self.send_out,
+                       bg=E if clear else T["accent"], fg=NAME if clear else T["accent_fg"],
+                       activebackground=ACT if clear else T["accent_act"],
+                       activeforeground=NAME if clear else T["accent_fg"],
+                       relief="flat", highlightthickness=0, bd=0, padx=12, font=BF or ("Segoe UI", 9, "bold"))
         tb.grid(row=0, column=5, sticky="ns")
         # coins arrondis de la barre : 4 petites images posees par-dessus les coins (tkinter n'arrondit pas)
         self._corner_imgs = []
+        TBC = E if clear else T["accent"]
         for corner, inside, rx, ry in (("nw", B, 0, 0), ("sw", B, 0, 1),
-                                       ("ne", T["accent"], 1, 0), ("se", T["accent"], 1, 1)):
+                                       ("ne", TBC, 1, 0), ("se", TBC, 1, 1)):
             try:
-                img = tk.PhotoImage(data=base64.b64encode(corner_png(9, inside, P, corner)).decode("ascii"),
-                                    format="png")
+                png = (corner_png(9, WIN_HOLE, WIN_HOLE, corner, ring=RING, ring_w=1, hard_out=True) if clear
+                       else corner_png(9, inside, P, corner))
+                img = tk.PhotoImage(data=base64.b64encode(png).decode("ascii"), format="png")
             except tk.TclError:
                 continue
             self._corner_imgs.append(img)
             tk.Label(bar, image=img, bd=0, padx=0, pady=0, highlightthickness=0).place(
-                relx=rx, rely=ry, anchor={"nw": "nw", "sw": "sw", "ne": "ne", "se": "se"}[corner])
+                relx=rx, rely=ry, anchor={"nw": "nw", "sw": "sw", "ne": "ne", "se": "se"}[corner],
+                bordermode="outside" if clear else "inside")
         self._add_hint(tb, _("Traduit ta phrase dans la langue choisie et copie la traduction."))
         # plus de ligne d'info sous la barre : les messages ("Copie !", erreurs...) s'affichent dans une
         # petite bulle au-dessus de la barre, et les explications des boutons en info-bulle au survol
@@ -5354,7 +5681,7 @@ class App:
         self.set_reply_to(getattr(self, "reply_to", None), quiet=True,      # garde le canal (theme change...)
                           kind=getattr(self, "reply_kind", None), chan=getattr(self, "reply_chan", None))
 
-        grip = tk.Label(r, text="\u25e2", bg=T["bg"], fg=T["scroll_act"], font=("Segoe UI", 9))
+        grip = tk.Label(r, text="\u25e2", bg=WIN_HOLE if clear else T["bg"], fg=T["scroll_act"], font=("Segoe UI", 9))
         try:
             grip.configure(cursor="size_nw_se")
         except tk.TclError:
@@ -5538,7 +5865,8 @@ class App:
         for wdg in self.root.winfo_children():
             if not isinstance(wdg, tk.Toplevel):
                 wdg.destroy()
-        self.root.configure(bg=self.T["bg"], highlightthickness=self.T["border_w"],
+        clr = clear_ui(self.cfg)
+        self.root.configure(bg=WIN_HOLE if clr else self.T["bg"], highlightthickness=0 if clr else self.T["border_w"],
                             highlightbackground=self.T["border"], highlightcolor=self.T["border"])
         self.build_ui()
         self.text.configure(state="normal")
@@ -6028,8 +6356,8 @@ class App:
 
     def on_chatfr_ver(self, ver):
         """ChatFR envoie sa version toutes les 30 s : si elle differe de la notre, on previent (une fois)."""
-        def num(v):
-            return tuple(int(x) for x in re.findall(r"\d+", v))
+        def num(v):                                # 2.0.8 : 3 premiers numeros seulement (ChatFR 2.0.7.1 = correctif
+            return tuple(int(x) for x in re.findall(r"\d+", v))[:3]     # de l'addon seul, pas une autre version)
         if ver:
             self._chatfr_ver = ver                 # pour le rapport de bug
         if not ver or num(ver) == num(VERSION) or getattr(self, "_ver_warned", None) == ver:
@@ -6880,7 +7208,6 @@ class App:
         field("adv", _("Source (pont ou log)"), "source", 8)
         field("adv", _("Fichier de log (si source=log)"), "log_path", 52)
         check("adv", _("Mises a jour automatiques (au lancement)"), "auto_update")
-        check("adv", _("Cacher la bande de cases color\u00e9es (essai)"), "cover_band")
         # curseurs aux couleurs du theme (avant : gris de Windows)
         st = ttk.Style()
         st.configure("Theme.Horizontal.TScale", background=T["accent"], troughcolor=T["btn_act"],
@@ -6931,6 +7258,26 @@ class App:
         av = tk.DoubleVar(value=float(self.cfg["alpha"]))
         row = label("fen", _("Opacite"))
         slider(av, 0.3, 1.0, "%.2f", 0.05, fw).grid(row=row, column=1, sticky="w", padx=6)
+        def menu(nm, text, choices, cur):
+            """Liste de choix (valeur enregistree, nom affiche) -> StringVar du nom affiche."""
+            v = tk.StringVar(value=dict(choices).get(cur, choices[0][1]))
+            rw = label(nm, text)
+            mm = tk.OptionMenu(fw, v, *[n for _k, n in choices])
+            mm.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
+                         relief="flat", highlightthickness=0, bd=0)
+            mm["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
+            self._modern_menu(mm)
+            mm.grid(row=rw, column=1, sticky="w", padx=6)
+            self._round(mm, 4, T["entry"], P)
+            return v
+        FONT_CH = [(f, f) for f in CHAT_FONTS]
+        STYLE_CH = [("normal", _("Texte normal")), ("gras", _("Gras")), ("italique", _("Italique")),
+                    ("gras_italique", _("Gras italique"))]
+        EFF_CH = [("ombre", _("Ombre seule")), ("contour", _("Contour noir")), ("aucun", _("Sans effet"))]
+        cur_style = str(self.cfg.get("text_style") or "normal")
+        fontv = menu("fen", _("Police du tchat"), FONT_CH, str(self.cfg.get("font_family") or "Segoe UI"))
+        stylev = menu("fen", _("Style du texte"), STYLE_CH, cur_style)
+        effv = menu("fen", _("Effet sur fond transparent"), EFF_CH, str(self.cfg.get("text_effect", "ombre")))
         fv = tk.DoubleVar(value=int(self.cfg["font_size"]))
         row = label("fen", _("Taille du texte"))
         slider(fv, 8, 20, "%d", 1, fw).grid(row=row, column=1, sticky="w", padx=6)
@@ -6948,8 +7295,11 @@ class App:
         check("fen", _("Se cacher quand WoW n'est pas la fenetre active"), "follow_wow")
         check("fen", _("Se cacher quand un menu du jeu s'ouvre (menu du tchat, clic droit)"), "hide_on_menu")
         check("fen", _("Se fermer quand WoW se ferme"), "autoclose")
+        check("fen", _("Lancer WoW Forever en m\u00eame temps (par Battle.net)"), "launch_wow")
         check("fen", _("Info-bulles au survol des boutons"), "hints")
+        check("fen", _("Cacher la bande de cases color\u00e9es (cadre \u00ab ChatFR \u00bb par-dessus)"), "cover_band")
         check("fen", _("Image de fond dans le tchat"), "chat_bg")
+        check("fen", _("Fond du tchat transparent (on voit le jeu derri\u00e8re)"), "chat_transparent")
         # "Mon image de fond" : une image de ton PC (rien n'est fourni avec le programme)
         cimg = {"new": None, "remove": False}
         row = label("fen", _("Mon image de fond"))
@@ -7064,13 +7414,23 @@ class App:
         wm.grid(row=2, column=1, columnspan=2, sticky="w", padx=6)
         self._round(wm, 4, T["entry"], P)
 
-        def ok():
+        def ok(close=True):
+            """Enregistrer (ferme la fenetre) ou Appliquer (close=False : la fenetre des reglages reste ouverte)."""
             global UI
             new_ui = "en" if uv.get() == "English" else "fr"
             ui_changed = new_ui != UI
             corr_changed = bool(bv["correcteur"].get()) != bool(self.cfg.get("correcteur", UI == "fr"))
             # tchat avec image de fond active / desactive : la fenetre est refaite
             corr_changed = corr_changed or bool(bv["chat_bg"].get()) != bool(self.cfg.get("chat_bg", True))
+            corr_changed = corr_changed or bool(bv["chat_transparent"].get()) != bool(self.cfg.get("chat_transparent", False))
+            for key, var, ch, cur in (("font_family", fontv, FONT_CH, str(self.cfg.get("font_family") or "Segoe UI")),
+                                      ("text_style", stylev, STYLE_CH,
+                                       str(self.cfg.get("text_style") or "normal")),
+                                      ("text_effect", effv, EFF_CH, str(self.cfg.get("text_effect", "ombre")))):
+                new = {n: k for k, n in ch}.get(var.get(), cur)
+                if new != cur:                         # police / style / effet change : la fenetre est refaite
+                    self.cfg[key] = new
+                    corr_changed = True
             # mon image de fond : nouvelle, retiree ou voile change -> le tchat est refait
             if clogo["new"] or clogo["remove"]:          # mon logo : la barre est refaite
                 self.set_custom_logo(clogo["new"])
@@ -7096,11 +7456,11 @@ class App:
                 UI = new_ui
             new_theme = tv.get() != self.cfg.get("theme", "Sombre") or ui_changed or corr_changed   # refait la fenetre
             self.cfg["theme"] = tv.get()
-            self.text.configure(font=("Segoe UI", self.cfg["font_size"]))
-            self.text.tag_configure("name", font=("Segoe UI", self.cfg["font_size"], "bold"))
-            self.text.tag_configure("myname", font=("Segoe UI", self.cfg["font_size"], "bold"))
-            self.text.tag_configure("trans", font=("Segoe UI", self.cfg["font_size"], "bold"))
-            self.text.tag_configure("wlabel", font=("Segoe UI", self.cfg["font_size"], "bold"))
+            self.text.configure(font=self.chat_font())
+            self.text.tag_configure("name", font=self.chat_font(bold=True))
+            self.text.tag_configure("myname", font=self.chat_font(bold=True))
+            self.text.tag_configure("trans", font=self.chat_font(bold=True))
+            self.text.tag_configure("wlabel", font=self.chat_font(bold=True))
             if getattr(self, "chat", None) is not None:
                 self.chat.restyle()                      # taille du texte : tout est redessine
             self.apply_window_cfg()
@@ -7109,10 +7469,25 @@ class App:
             auto_txt = _("Langue de reponse : %s (auto, d'apres %s)").split("%s")[1]
             if not self.cfg.get("reply_lang_auto") and auto_txt in str(self.out_result.cget("text")):
                 self.out_result.config(text="")
-            win.destroy()
+            if close:
+                win.destroy()
+            else:                                        # Appliquer : deja pris en compte, a ne pas refaire
+                clogo["new"], clogo["remove"] = None, False
+                cimg["new"], cimg["remove"] = None, False
             if new_theme:
                 self.apply_theme(self.cfg["theme"])
             self._update_cover()
+            if not close:
+                if ui_changed:                           # langue de l'interface : les reglages sont refaits
+                    win.destroy()
+                    self.open_settings()
+                else:
+                    try:
+                        win.lift()
+                        win.attributes("-topmost", True)
+                    except tk.TclError:
+                        pass
+                    self.status.set(_("R\u00e9glages appliqu\u00e9s"))
 
         def on_chat():
             if self.place_on_chat():
@@ -7127,11 +7502,20 @@ class App:
         self._round(pb, 5, T["entry"], P)
         place_lbl = tk.Label(fw, text="", bg=P, fg=T["muted"], wraplength=300, justify="left")
         place_lbl.grid(row=row, column=1, sticky="w", padx=6, pady=(6, 0))
-        sb_ = tk.Button(win, text=_("Enregistrer"), command=ok, bg=T["accent"], fg=T["accent_fg"],
+        btf = tk.Frame(win, bg=P)
+        btf.grid(row=2, column=1, sticky="e", padx=18, pady=14)
+        ab_ = tk.Button(btf, text=_("Appliquer"), command=lambda: ok(close=False), bg=T["entry"], fg=T["fg"],
+                        activebackground=T["btn_act"], activeforeground=T["fg"],
+                        relief="flat", bd=0, highlightthickness=0, padx=14, pady=5, cursor="hand2",
+                        font=("Segoe UI", 9, "bold"))
+        ab_.pack(side="left", padx=(0, 8))
+        self._round(ab_, 5, T["entry"], P)
+        self._add_hint(ab_, _("Applique les changements sans fermer les r\u00e9glages."))
+        sb_ = tk.Button(btf, text=_("Enregistrer"), command=ok, bg=T["accent"], fg=T["accent_fg"],
                         activebackground=T["accent_act"], activeforeground=T["accent_fg"],
                         relief="flat", bd=0, highlightthickness=0, padx=16, pady=5, cursor="hand2",
                         font=("Segoe UI", 9, "bold"))
-        sb_.grid(row=2, column=1, sticky="e", padx=18, pady=14)
+        sb_.pack(side="left")
         show_tab("trad")
         self._round(sb_, 5, T["accent"], P)
         # toujours au meme endroit : au milieu de l'ecran (avant : place choisie au hasard par Windows)
@@ -7588,6 +7972,7 @@ class App:
                 if ('VERSION = "%s"' % latest).encode() not in code:
                     raise ValueError(_("fichier inattendu"))
                 compile(code, "translator.py", "exec")
+                selftest_update(code)            # 2.0.8 : le nouveau fichier doit au moins se charger
                 for name, data in got.items():
                     path = os.path.join(HERE, name)
                     if os.path.exists(path):
@@ -7622,10 +8007,12 @@ class App:
         """Relance le traducteur (apres une mise a jour) puis ferme celui-ci."""
         try:
             exe = sys.executable
-            if exe.lower().endswith("python.exe") and os.path.exists(exe[:-10] + "pythonw.exe"):
-                exe = exe[:-10] + "pythonw.exe"                 # pas de fenetre noire
+            w = os.path.join(os.path.dirname(exe), "pythonw.exe")
+            if os.name == "nt" and not os.path.basename(exe).lower().startswith("pythonw") and os.path.exists(w):
+                exe = w                                         # pas de fenetre noire (python3.12.exe...)
             env = dict(os.environ, WOWTRAD_UPDATED=VERSION)     # le nouveau traducteur dira "mis a jour"
-            subprocess.Popen([exe, os.path.join(HERE, "translator.py")], cwd=HERE, env=env)
+            subprocess.Popen([exe, os.path.join(HERE, "translator.py")], cwd=HERE, env=env,
+                             creationflags=0x08000000 if os.name == "nt" else 0)   # jamais de console
         except Exception:  # noqa
             pass
         self.on_close()
@@ -8140,6 +8527,8 @@ class App:
             except tk.TclError:
                 pass
         self._win_corners = []
+        if clear_ui(self.cfg):                         # fond transparent : pas de cadre, donc pas de coins
+            return
         for c in ("nw", "ne", "sw", "se"):
             inside = T["bar"] if (c[0] == "n" or rolled) else T["bg"]
             try:
@@ -8210,6 +8599,8 @@ class App:
         cv.delete("all")
         col = self.T["label_fg"] if self.T["emblem"] else self.T["icon"]
         col = col if locked else self.T["status"]
+        if getattr(btn.bar, "clear", False):                                  # fond transparent : bien visible
+            col = "#f2c94c" if locked else "#e6e6e6"
         cv.create_rectangle(6, 10, 17, 19, fill=col, outline=col)            # corps
         if locked:
             cv.create_arc(7, 3, 16, 14, start=0, extent=180, style="arc", outline=col, width=2)
@@ -8414,7 +8805,637 @@ def single_instance():
         return True
 
 
+# 2.0.8 : petit lanceur (lanceur.py, lance par le .bat) : mise a jour et reparation AVANT d'ouvrir le
+# traducteur. Il est range ici (zlib + base64) pour qu'une mise a jour qui ne telecharge que translator.py
+# l'installe quand meme. Refait avec dev-tools/embed_lanceur.py quand lanceur.py change.
+LANCEUR_VER = 9
+LANCEUR_CODE = (
+    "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"
+    "DQ=="
+)
+
+
+def install_lanceur():
+    """Cree ou met a jour lanceur.py a cote du traducteur (s'il manque ou s'il est plus ancien)."""
+    path = os.path.join(HERE, "lanceur.py")
+    try:
+        cur = open(path, "rb").read() if os.path.exists(path) else b""
+        m = re.search(rb"^LANCEUR_VER = (\d+)", cur, re.M)
+        if m and int(m.group(1)) >= LANCEUR_VER:
+            return
+        data = zlib.decompress(base64.b64decode(LANCEUR_CODE))
+        with open(path + ".new", "wb") as f:
+            f.write(data)
+        os.replace(path + ".new", path)
+    except Exception:  # noqa
+        log_error("installation du lanceur", tb=False)
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--selftest":      # 2.0.8 : test avant une mise a jour
+        print("SELFTEST OK")
+        return
+    install_lanceur()
     if not single_instance():
         return
     if os.name == "nt":      # coordonnees en vrais pixels (necessaire pour lire la bande)

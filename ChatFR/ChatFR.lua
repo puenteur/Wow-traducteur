@@ -139,13 +139,26 @@ local function FrenchFix(t)
   return t
 end
 
+-- 2.0.8 : majuscules russes -> minuscules (string.lower ne touche pas a l'alphabet cyrillique) :
+-- "ЛФГ" se cherche comme "лфг" dans le dictionnaire
+local function RuLower(w)
+  if not w:find("[\208\209]") then return w end
+  return (w:gsub("\208([\128-\175])", function(c)
+    local b = c:byte()
+    if b == 129 then return "\209\145" end                         -- Ё -> ё
+    if b >= 144 and b <= 159 then return "\208" .. string.char(b + 32) end   -- А..П -> а..п
+    if b >= 160 and b <= 175 then return "\209" .. string.char(b - 32) end   -- Р..Я -> р..я
+    return "\208" .. c
+  end))
+end
+
 -- Annote un morceau de texte (sans liens) : plus longue expression d'abord
 local function AnnotateChunk(chunk, sub)
   local toks = {}
   for st, w, en in chunk:gmatch("()([%w'\128-\255]+)()") do   -- 2.0.6 : lettres accentuees = dans le mot
     local prev = toks[#toks]
     local sep = prev and chunk:sub(prev.e, st - 1) or ""
-    toks[#toks + 1] = { s = st, e = en, l = w:lower(), w = w,
+    toks[#toks + 1] = { s = st, e = en, l = RuLower(w:lower()), w = w,
       cap = (prev ~= nil and w:find("^%u%l+$") ~= nil and not sep:find("[%.!?]")) }
   end
   if #toks == 0 then return chunk end
@@ -227,7 +240,8 @@ local function AnnotateChunk(chunk, sub)
     else
       if sub then
         local tk = toks[i]
-        if not tk.cap and #tk.l >= 2 and not tk.l:find("^%d+$") then
+        -- 2.0.8 : "9def", "24hp", "70armor" (stats avec chiffres) ne comptent pas comme mots inconnus
+        if not tk.cap and #tk.l >= 2 and not tk.l:find("%d") then
           stats.total = stats.total + 1
           if #tk.l >= 3 and tk.l:find("^%a[%a']*$") and not COMMON[tk.l] and not FRENCH[tk.l] then
             unknown[#unknown + 1] = tk.l
@@ -391,13 +405,56 @@ end
 
 local settingsPanel
 
+-- 2.0.8 : police et contour du texte de la fenetre ChatFR (Reglages -> Police et couleurs)
+local FONT_FACES = {
+  { key = "jeu" },                                           -- police du tchat du jeu (par defaut)
+  { key = "friz", file = "Fonts\\FRIZQT__.TTF", name = "Friz Quadrata" },
+  { key = "arialn", file = "Fonts\\ARIALN.TTF", name = "Arial Narrow" },
+  { key = "morpheus", file = "Fonts\\MORPHEUS.TTF", name = "Morpheus" },
+  { key = "skurri", file = "Fonts\\skurri.ttf", name = "Skurri" },
+}
+local FONT_OUTLINES = { "", "OUTLINE", "THICKOUTLINE" }
+local fontFamN = 0
+ns.FONT_FACES, ns.FONT_OUTLINES = FONT_FACES, FONT_OUTLINES
+
 local function ApplyFont()
   if not msgs or not ChatFontNormal or not ChatFontNormal.GetFont then return end
   local path, size, flags = ChatFontNormal:GetFont()
   local sz = (ChatFRDB and ChatFRDB.fontsize) or size or 14
-  if path then
-    msgs:SetFont(path, sz, flags)
-    if msgsC then msgsC:SetFont(path, sz, flags) end
+  local face, fl = ChatFRDB and ChatFRDB.fontface, ChatFRDB and ChatFRDB.fontoutline
+  local file
+  for _, f in ipairs(FONT_FACES) do if f.key == face then file = f.file end end
+  if not file and fl == nil then                 -- reglages d'origine : exactement comme avant
+    if path then
+      msgs:SetFont(path, sz, flags)
+      if msgsC then msgsC:SetFont(path, sz, flags) end
+    end
+    return
+  end
+  if fl == nil then fl = flags or "" end
+  file = file or path
+  if not file then return end
+  -- famille de polices : la police choisie pour l'alphabet latin, celles du jeu pour le russe et l'asie
+  local obj
+  if CreateFontFamily then
+    local members = {}
+    for _, a in ipairs({ "roman", "korean", "simplifiedchinese", "traditionalchinese", "russian" }) do
+      local f = file
+      if a ~= "roman" and ChatFontNormal.GetFontObjectForAlphabet then
+        local ok, o = pcall(ChatFontNormal.GetFontObjectForAlphabet, ChatFontNormal, a)
+        if ok and o and o.GetFont then f = o:GetFont() or f end
+      end
+      members[#members + 1] = { alphabet = a, file = f, height = sz, flags = fl }
+    end
+    fontFamN = fontFamN + 1
+    local ok, o = pcall(CreateFontFamily, "ChatFRFont" .. fontFamN, members)
+    if ok and o then obj = o end
+  end
+  for _, m in ipairs({ msgs, msgsC }) do
+    if m then
+      if obj then m:SetFontObject(obj) else m:SetFont(file, sz, fl) end
+      if m.SetShadowOffset then m:SetShadowColor(0, 0, 0, 1); m:SetShadowOffset(1, -1) end
+    end
   end
 end
 
@@ -737,6 +794,42 @@ local function BuildSettings(title, close)
         ChatFRDB.fontsize = math.max(9, math.min(24, v))
         ApplyFont()
       end },
+    fontface = C(L("Police", "Font"), L("Police du texte de la fenêtre ChatFR.", "Font of the ChatFR window text."),
+      function()
+        for _, f in ipairs(ns.FONT_FACES) do
+          if f.key == (ChatFRDB.fontface or "jeu") then return f.name or L("Celle du tchat", "Chat's font") end
+        end
+        return L("Celle du tchat", "Chat's font")
+      end,
+      function()
+        local list, cur = ns.FONT_FACES, ChatFRDB.fontface or "jeu"
+        for i, f in ipairs(list) do
+          if f.key == cur then ChatFRDB.fontface = list[i % #list + 1].key; break end
+        end
+        if ChatFRDB.fontface == "jeu" then ChatFRDB.fontface = nil end
+        ApplyFont()
+      end),
+    fontoutline = C(L("Contour du texte", "Text outline"), L("Plus lisible sur un fond transparent.", "Easier to read on a transparent background."),
+      function()
+        local o = ChatFRDB.fontoutline
+        if o == nil then return L("Comme le jeu", "Like the game") end
+        return ({ [""] = L("Aucun", "None"), OUTLINE = L("Fin", "Thin"), THICKOUTLINE = L("Épais", "Thick") })[o] or o
+      end,
+      function()
+        local seq = { [""] = "OUTLINE", OUTLINE = "THICKOUTLINE", THICKOUTLINE = false }
+        local o = ChatFRDB.fontoutline
+        if o == nil then ChatFRDB.fontoutline = ""
+        elseif seq[o] == false then ChatFRDB.fontoutline = nil
+        else ChatFRDB.fontoutline = seq[o] end
+        ApplyFont()
+      end),
+    alpha = { kind = "step", label = L("Opacité du fond", "Background opacity"), desc = L("0 % : fond transparent, on voit le jeu derrière.", "0 %: transparent background, you see the game behind."),
+      text = function() return tostring(math.floor((ChatFRDB.alpha or 0.92) * 100 + 0.5)) .. " %" end,
+      step = function(d)
+        local v = math.floor((ChatFRDB.alpha or 0.92) * 10 + 0.5) + d
+        ChatFRDB.alpha = math.max(0, math.min(10, v)) / 10
+        ApplyTheme()
+      end },
     autohide = T(L("Masquer pendant les fenêtres du jeu", "Hide while game windows are open"), L("Sac, carte, banque... : la fenêtre se cache.", "Bags, map, bank...: the window hides."),
       function() return ChatFRDB.autohide end, function(v) ChatFRDB.autohide = v end),
     chatnotes = T(L("Annotations dans le tchat de WoW", "Notes in the WoW chat"), L("Les mots traduits aussi dans le tchat du jeu.", "Translated words in the game chat too."),
@@ -775,10 +868,23 @@ local function BuildSettings(title, close)
                         BOTTOMRIGHT = L("Bas droite", "Bottom right"), BOTTOMLEFT = L("Bas gauche", "Bottom left") }
   local CORNER_NEXT = { TOPLEFT = "TOPRIGHT", TOPRIGHT = "BOTTOMRIGHT", BOTTOMRIGHT = "BOTTOMLEFT", BOTTOMLEFT = "TOPLEFT" }
   S.corner = C(L("Coin de la bande", "Strip corner"), L("Où placer la bande de cases.", "Where to put the strip."),
-    function() return CORNER_NAME[ChatFRDB.bridgecorner or "TOPLEFT"] or CORNER_NAME.TOPLEFT end,
+    function() return CORNER_NAME[ChatFRDB.bridgecorner or "BOTTOMLEFT"] or CORNER_NAME.BOTTOMLEFT end,
     function()
-      ChatFRDB.bridgecorner = CORNER_NEXT[ChatFRDB.bridgecorner or "TOPLEFT"] or "TOPLEFT"
+      ChatFRDB.bridgecorner = CORNER_NEXT[ChatFRDB.bridgecorner or "BOTTOMLEFT"] or "BOTTOMLEFT"
       if ns.BridgeLayout then ns.BridgeLayout() end
+    end)
+  -- 2.0.8 : fond transparent du traducteur -> le tchat de WoW ne doit plus se voir derriere
+  S.hidewow = T(L("Cacher le tchat de WoW", "Hide the WoW chat"),
+    L("Le traducteur affiche le tchat à la place (la case pour écrire reste).",
+      "The translator shows the chat instead (the typing box stays)."),
+    function() return ChatFRDB.hideWoWChat end,
+    function(v)
+      ChatFRDB.hideWoWChat = v
+      if v then
+        if ns.ApplyHideWoWChat then pcall(ns.ApplyHideWoWChat) end
+      elseif ns.RestoreWoWChat then
+        pcall(ns.RestoreWoWChat)                -- rechargement (bouton securise) pour le remettre en place
+      end
     end)
   local function BR(key, label, d)
     return T(label, d, function() return ChatFRDB[key] end, function(v) ChatFRDB[key] = v end)
@@ -790,12 +896,14 @@ local function BuildSettings(title, close)
       group = L("Général", "General"), rows = { { S.enabled }, { S.minimap }, { S.theme }, { S.linktips } } },
     { id = "win", mode = "local", label = L("Fenêtre du tchat", "Chat window"), desc = L("La fenêtre ChatFR et sa place à l'écran.", "The ChatFR window and where it goes."),
       group = L("Fenêtre", "Window"), rows = { { S.window }, { S.replace }, { S.combat }, { S.autohide } } },
-    { id = "look", mode = "local", label = L("Police et couleurs", "Font and colors"), desc = L("Taille du texte et couleur de chaque canal.", "Text size and each channel's color."),
-      group = L("Texte", "Text"), rows = { { S.fontsize } } },
+    { id = "look", mode = "local", label = L("Police", "Font"), desc = L("Police, contour, taille du texte et opacité du fond.", "Font, outline, text size and background opacity."),
+      group = L("Texte", "Text"), rows = { { S.fontface }, { S.fontoutline }, { S.fontsize }, { S.alpha } } },
+    { id = "col", mode = "local", label = L("Couleurs", "Colors"), desc = L("Couleur de chaque canal (comme dans le tchat de WoW).", "Each channel's color (like in the WoW chat)."),
+      group = L("Couleurs", "Colors"), rows = {} },
     { id = "tr", mode = "local", label = L("Traduction", "Translation"), desc = L("La traduction mot à mot de ChatFR (sans Internet).", "ChatFR's word-by-word translation (no Internet)."),
       group = L("Traduction mot à mot", "Word by word"), rows = { { S.chatnotes }, { S.common }, { S.skipfr }, { S.skipme } } },
     { id = "wt", mode = "trad", label = L("WoW Traducteur", "WoW Translator"), desc = L("Le programme à télécharger, et ce que ChatFR lui transmet.", "The program to download, and what ChatFR passes to it."),
-      group = L("Liaison avec le traducteur", "Link with the translator"), rows = { { S.log }, { S.bridge }, { S.corner } } },
+      group = L("Liaison avec le traducteur", "Link with the translator"), rows = { { S.log }, { S.bridge }, { S.corner }, { S.hidewow } } },
     { id = "msg", mode = "trad", label = L("Messages envoyés", "Messages sent"), desc = L("Messages du jeu envoyés en plus au traducteur.", "Game messages also sent to the translator."),
       group = L("En plus du tchat", "Besides the chat"),
       rows = { { BR("brNpc", L("PNJ", "NPCs"), L("Ce que disent les personnages du jeu.", "What game characters say.")) },
@@ -894,7 +1002,7 @@ local function BuildSettings(title, close)
     end
     -- 2.0.6 : page Police et couleurs : couleur de chaque canal (meme reglage que les couleurs du tchat
     -- de WoW : la couleur change aussi dans le tchat du jeu). Clic sur un canal : palette de couleurs.
-    if sec.id == "look" then
+    if sec.id == "col" then                   -- 2.0.8 : rubrique a part (avant : sous la police, elle depassait)
       local card = CreateFrame("Frame", nil, pg, "BackdropTemplate")
       card:SetHeight(230)
       card:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
@@ -1610,6 +1718,118 @@ local function ApplyReplaceChat()
 end
 ns.ApplyReplaceChat = ApplyReplaceChat
 
+-- 2.0.8 : mode "avec WoW Traducteur" + option "Cacher le tchat de WoW" : l'onglet General devient invisible
+-- (pour le fond transparent du traducteur). Les messages arrivent toujours (journal, bande de cases),
+-- la case pour ecrire reste visible. Meme methode que "Remplacer le tchat de WoW".
+-- Un cadre invisible qui capte encore la souris bloque la molette (zoom de la camera) et les clics :
+-- le tchat cache, sa barre de defilement, ses boutons "aller en bas" / redimensionner... ne la captent
+-- plus. Sauf la case pour ecrire (geree a part) et les boutons du cote (menu du tchat, vocal), visibles.
+local function NoMouse(f, depth)
+  if not f or depth > 5 then return end
+  local n = (f.GetName and f:GetName()) or ""
+  if n:find("EditBox", 1, true) or n:find("ButtonFrame", 1, true) then return end
+  if f.EnableMouse then pcall(f.EnableMouse, f, false) end
+  if f.EnableMouseWheel then pcall(f.EnableMouseWheel, f, false) end
+  if f.GetChildren then
+    for _, c in ipairs({ f:GetChildren() }) do NoMouse(c, depth + 1) end
+  end
+end
+
+local function HideOneChat(cf)
+  if not cf or not cf.SetAlpha then return end
+  cf:SetAlpha(0)
+  NoMouse(cf, 0)
+  if cf.SetHyperlinksEnabled then cf:SetHyperlinksEnabled(false) end   -- pas de liens invisibles cliquables
+end
+local hideTicker
+local hideHooked
+local function ApplyHideWoWChat()
+  if not ChatFRDB or ChatFRDB.mode == "local" or not ChatFRDB.hideWoWChat then return end
+  -- tous les onglets ranges avec General (journal de combat, commerce...) ; les fenetres detachees restent
+  local dock = _G.GENERAL_CHAT_DOCK and _G.GENERAL_CHAT_DOCK.DOCKED_CHAT_FRAMES
+  if type(dock) == "table" and #dock > 0 then
+    for _, cf in ipairs(dock) do HideOneChat(cf) end
+  else
+    HideOneChat(_G.ChatFrame1)
+  end
+  -- onglets (General, Journal de combat...) : caches, et recaches si le jeu les reaffiche
+  local tabs = {}                          -- (pas GeneralDockManager : des boutons du tchat peuvent etre dedans)
+  if type(dock) == "table" then
+    for _, cf in ipairs(dock) do
+      local n = cf.GetName and cf:GetName()
+      if n then tabs[#tabs + 1] = _G[n .. "Tab"] end
+    end
+  end
+  for _, t in ipairs(tabs) do
+    if t and t.Hide then
+      t:Hide()
+      if not t.chatfrHideHook and t.HookScript then
+        t.chatfrHideHook = true
+        t:HookScript("OnShow", function(self)
+          if ChatFRDB and ChatFRDB.hideWoWChat and ChatFRDB.mode ~= "local" then self:Hide() end
+        end)
+      end
+    end
+  end
+  -- boutons du cote (bulle = menu du tchat, haut-parleur = vocal / lecture a voix haute) : restent visibles
+  for _, n in ipairs({ "ChatFrame1ButtonFrame", "ChatFrameMenuButton", "ChatFrameChannelButton",
+                       "ChatFrameToggleVoiceDeafenButton", "ChatFrameToggleVoiceMuteButton",
+                       "TextToSpeechButtonFrame", "TextToSpeechButton", "QuickJoinToastButton" }) do
+    local b = _G[n]
+    if b and b.SetIgnoreParentAlpha then
+      b:SetIgnoreParentAlpha(true)
+      if b.EnableMouse and b:IsObjectType("Button") then b:EnableMouse(true) end
+    end
+  end
+  NoMouse(_G.GeneralDockManager, 0)                       -- la zone des onglets (caches) ne capte rien
+  -- le jeu reactive parfois la souris du tchat (survol, changement d'onglet) : on repasse toutes les 2 s
+  if not hideTicker and C_Timer and C_Timer.NewTicker then
+    hideTicker = C_Timer.NewTicker(2, function()
+      if not ChatFRDB or ChatFRDB.mode == "local" or not ChatFRDB.hideWoWChat then return end
+      local d = _G.GENERAL_CHAT_DOCK and _G.GENERAL_CHAT_DOCK.DOCKED_CHAT_FRAMES
+      if type(d) == "table" and #d > 0 then
+        for _, f in ipairs(d) do NoMouse(f, 0) end
+      else
+        NoMouse(_G.ChatFrame1, 0)
+      end
+      NoMouse(_G.GeneralDockManager, 0)
+    end)
+  end
+  local qb = _G.CombatLogQuickButtonFrame_Custom          -- barre des filtres du journal de combat
+  if qb and qb.SetAlpha then qb:SetAlpha(0) end
+  -- case pour ecrire : invisible, elle apparait quand tu ecris (Entree) et disparait apres
+  for i = 1, (_G.NUM_CHAT_WINDOWS or 10) do
+    local eb = _G["ChatFrame" .. i .. "EditBox"]
+    if eb and eb.SetIgnoreParentAlpha then
+      eb:SetIgnoreParentAlpha(true)
+      -- invisible au repos ET sans souris : sinon elle bloque la molette (zoom de la camera) et les clics
+      local focused = eb.HasFocus and eb:HasFocus()
+      eb:SetAlpha(focused and 1 or 0)
+      if eb.EnableMouse then eb:EnableMouse(focused and true or false) end
+      if not eb.chatfrHideHook and eb.HookScript then
+        eb.chatfrHideHook = true
+        eb:HookScript("OnEditFocusGained", function(self)
+          self:SetAlpha(1)
+          if self.EnableMouse then self:EnableMouse(true) end
+        end)
+        eb:HookScript("OnEditFocusLost", function(self)
+          if ChatFRDB and ChatFRDB.hideWoWChat and ChatFRDB.mode ~= "local" then
+            self:SetAlpha(0)
+            if self.EnableMouse then self:EnableMouse(false) end
+          end
+        end)
+      end
+    end
+  end
+  -- un onglet range plus tard dans le tchat (ou le journal de combat qui se charge) : cache aussi
+  if not hideHooked and hooksecurefunc then
+    hideHooked = true
+    if _G.FCF_DockFrame then hooksecurefunc("FCF_DockFrame", function() if ns.ApplyHideWoWChat then pcall(ns.ApplyHideWoWChat) end end) end
+    if _G.FCF_Tab_OnClick then hooksecurefunc("FCF_Tab_OnClick", function() if ns.ApplyHideWoWChat then pcall(ns.ApplyHideWoWChat) end end) end
+  end
+end
+ns.ApplyHideWoWChat = ApplyHideWoWChat
+
 -- 2.0.6 : retour au tchat de WoW (option decochee, ou passage a "Avec WoW Traducteur") : le jeu ne remet
 -- pas bien son tchat en place sans recharger l'interface, et il refuse ReloadUI() lance par un addon
 -- (teste le 29/11). -> alerte avec un bouton "Recharger maintenant" : bouton securise du jeu qui tape
@@ -2256,6 +2476,10 @@ local function ApplyMode(mode)
   ChatFRDB.showfr = true
   if mode == "local" then
     -- tout dans le jeu : la fenetre ChatFR affiche le tchat avec les mots traduits
+    if ChatFRDB.hideWoWChat then          -- 2.0.8 : option du mode traducteur, plus utile ici
+      ChatFRDB.hideWoWChat = nil            -- (repassera cochee par defaut si on rechoisit le traducteur)
+      if not ChatFRDB.replacechat and ns.RestoreWoWChat then pcall(ns.RestoreWoWChat) end
+    end
     ChatFRDB.hidden = false
     if win then win:Show() end
     ChatFRDB.chatnotes = false            -- deja dans la fenetre ChatFR : pas en double dans le tchat
@@ -2277,6 +2501,10 @@ local function ApplyMode(mode)
     end
     ChatFRDB.hidden = true
     if win then win:Hide() end
+    -- 2.0.8 : "Cacher le tchat de WoW" coche par defaut (le traducteur affiche le tchat a la place) ;
+    -- decoche par le joueur : on respecte son choix
+    if ChatFRDB.hideWoWChat == nil then ChatFRDB.hideWoWChat = true end
+    if ns.ApplyHideWoWChat then pcall(ns.ApplyHideWoWChat) end
     ChatFRDB.chatnotes = false
     ChatFRDB.autolog = true
     if LoggingChat and not LoggingChat() then LoggingChat(true) end
@@ -2895,6 +3123,7 @@ f:SetScript("OnEvent", function(_, event, name, author, a3, a4, a5, a6, a7, a8, 
     pcall(ApplyTheme)
     pcall(HookReplaceChat)
     pcall(ApplyReplaceChat)
+    pcall(ApplyHideWoWChat)
     if ChatFRDB.mode == "local" and not ChatFRDB.replacechat and not ChatFRDB.keepPlaced then
       pcall(PlaceAboveWoWChat)            -- 2.0.6 : "Garder les deux" : au-dessus du tchat de WoW
     end
@@ -3313,12 +3542,12 @@ SlashCmdList["CHATFR"] = function(msg)
     Say(L("annotations dans le tchat principal ", "annotations in the main chat ") .. (ChatFRDB.chatnotes and L("activees.", "enabled.") or L("desactivees.", "disabled.")))
   elseif msg == "alpha" then
     local a = tonumber(arg)
-    if a and a >= 0.2 and a <= 1 then
+    if a and a >= 0 and a <= 1 then
       ChatFRDB.alpha = a
       ApplyTheme()
       Say(L("opacite du fond : ", "background opacity: ") .. a)
     else
-      Say(L("/cfr alpha 0.2 a 1 (1 = fond opaque)", "/cfr alpha 0.2 to 1 (1 = opaque background)"))
+      Say(L("/cfr alpha 0 a 1 (0 = fond transparent, 1 = fond opaque)", "/cfr alpha 0 to 1 (0 = transparent background, 1 = opaque)"))
     end
   elseif msg == "mode" then
     local okM, errM = pcall(ShowModeChooser)
@@ -3338,9 +3567,9 @@ SlashCmdList["CHATFR"] = function(msg)
     local ORDER = { TOPLEFT = "TOPRIGHT", TOPRIGHT = "BOTTOMRIGHT", BOTTOMRIGHT = "BOTTOMLEFT", BOTTOMLEFT = "TOPLEFT" }
     local PICK = { hg = "TOPLEFT", hd = "TOPRIGHT", bg = "BOTTOMLEFT", bd = "BOTTOMRIGHT",
                    tl = "TOPLEFT", tr = "TOPRIGHT", bl = "BOTTOMLEFT", br = "BOTTOMRIGHT" }
-    local cur = ChatFRDB.bridgecorner or "TOPLEFT"
+    local cur = ChatFRDB.bridgecorner or "BOTTOMLEFT"
     if arg == "coin" or arg == "corner" then
-      ChatFRDB.bridgecorner = ORDER[cur] or "TOPLEFT"
+      ChatFRDB.bridgecorner = ORDER[cur] or "BOTTOMLEFT"
     elseif PICK[arg] then
       ChatFRDB.bridgecorner = PICK[arg]
     else

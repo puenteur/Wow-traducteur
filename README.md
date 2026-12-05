@@ -13,7 +13,7 @@ L'addon **ChatFR** s'installe depuis CurseForge (mises à jour automatiques).
 1. Python : si tu ne l'as pas, `Lancer le traducteur.bat` propose de l'installer tout seul (réponds **O**). Sinon, installe-le depuis python.org en cochant « Add python.exe to PATH ».
 2. Copie l'addon `ChatFR` dans le dossier `AddOns` de WoW Forever. Au premier lancement, ChatFR te demande comment traduire : choisis **« Avec WoW Traducteur »**.
 3. Mets le jeu en mode **Fenêtré** ou **Plein écran (fenêtré)**.
-4. Lance WoW, puis double-clique sur `Lancer le traducteur.bat`.
+4. Lance WoW, puis double-clique sur `Lancer le traducteur.bat`. Au premier lancement, un raccourci **« WoW Traducteur »** (avec son icône) est créé sur le Bureau : ensuite, lance simplement ce raccourci.
 5. Attends « Pont image : OK » dans la barre de statut : les messages arrivent traduits.
 
 Le détail de chaque étape est plus bas.
@@ -55,7 +55,7 @@ Le détail de chaque étape est plus bas.
 - Changer de mode plus tard : réglages de ChatFR (« Changer ») ou `/cfr mode`.
 - **Traduire EN** : écris en français, ChatFR traduit en anglais (sans Internet) et met la phrase dans la case du tchat ; tu relis et tu appuies sur Entrée. Une case « Traduction » permet aussi de la copier.
 - Réglages modernes : thème (les mêmes 12 que le traducteur), taille du texte, couleur de chaque canal…
-- Bande de cases colorées en haut à gauche (ou dans un autre coin : `/cfr pont coin`), lue par le traducteur.
+- Bande de cases colorées en bas à gauche (ou dans un autre coin : `/cfr pont coin`), lue par le traducteur.
 - Lien de téléchargement du traducteur toujours à portée de main : `/cfr trad`.
 
 ## Téléchargement
@@ -73,7 +73,7 @@ Deux morceaux, **tous les deux obligatoires** :
 
 | Morceau | Où | Rôle |
 | --- | --- | --- |
-| Addon **ChatFR** | dans le jeu | récupère chaque message du tchat et l'affiche dans une petite bande de cases colorées en haut à gauche de l'écran (ou dans un autre coin) |
+| Addon **ChatFR** | dans le jeu | récupère chaque message du tchat et l'affiche dans une petite bande de cases colorées en bas à gauche de l'écran (ou dans un autre coin) |
 | **WoW Traducteur** (`translator.py`) | sur Windows | lit cette bande par capture d'écran, traduit avec Google Traduction et affiche le résultat dans sa fenêtre |
 
 Pourquoi une bande de couleurs ? Un addon WoW n'a pas accès à Internet, et le client n'écrit le fichier de log du tchat qu'à la fermeture du jeu. La bande est le seul moyen de faire sortir le texte du jeu en direct. **Sans l'addon, le traducteur ne reçoit rien.**
@@ -94,12 +94,12 @@ Pourquoi une bande de couleurs ? Un addon WoW n'a pas accès à Internet, et le 
    Au lancement de WoW, vérifie dans **AddOns** que ChatFR est coché.
 3. **Affichage** : dans WoW, *Options → Graphismes → Mode d'affichage* → **Fenêtré** ou **Plein écran (fenêtré)**.
 4. **Traducteur** : copie le dossier `Traducteur` dans un endroit stable (par ex. `Documents\WoW Traducteur`, pas dans `Program Files`).
-   Clic droit sur `Lancer le traducteur.bat` → *Envoyer vers → Bureau (créer un raccourci)*.
+   Au premier lancement de `Lancer le traducteur.bat`, un raccourci **« WoW Traducteur »** avec son icône est créé tout seul sur le Bureau et dans le dossier `Traducteur` (si tu supprimes celui du Bureau, il n'est pas remis).
 
 ## Utilisation
 
-1. Lance WoW et entre en jeu : une bande de cases colorées apparaît près du coin haut-gauche. C'est normal, ne la recouvre pas.
-2. Double-clique sur **Lancer le traducteur.bat**.
+1. Lance WoW et entre en jeu : une bande de cases colorées apparaît près du coin bas-gauche. C'est normal, ne la recouvre pas.
+2. Double-clique sur le raccourci **WoW Traducteur** (ou sur **Lancer le traducteur.bat**). Une petite fenêtre vérifie s'il y a une nouvelle version, l'installe, puis ouvre le traducteur.
 3. La barre de statut doit afficher **« Pont image : OK (N messages reçus) »**. Les messages arrivent traduits en 1 à 2 secondes, avec un badge de langue (`[EN]`, `[DE]`, `[RU]`…).
 4. Pour répondre : tape en français dans la case du bas (**« Écris ici en français… »**), clique sur **« Traduire + copier »**, puis **Ctrl+V** dans le tchat de WoW. Pour répondre dans la langue d'un joueur, clique d'abord sur son message (ou choisis la langue dans la liste à côté du bouton).
 
@@ -113,11 +113,19 @@ Le traducteur se ferme tout seul quelques secondes après la fermeture de WoW. L
 
 ### Windows affiche « Windows a protégé votre ordinateur » ?
 
-C'est normal pour un fichier `.bat` téléchargé. Clique sur **Informations complémentaires**, puis **Exécuter quand même**. Le fichier ne fait que lancer `translator.py`, le code est lisible dans ce dépôt. Certains antivirus peuvent aussi se méfier d'un programme qui capture l'écran : le traducteur ne lit que la petite bande de cases colorées, tu peux l'ajouter aux exceptions si besoin.
+C'est normal pour un fichier `.bat` téléchargé. Clique sur **Informations complémentaires**, puis **Exécuter quand même**. Le fichier ne fait que lancer `lanceur.py` puis `translator.py`, le code est lisible dans ce dépôt. Certains antivirus peuvent aussi se méfier d'un programme qui capture l'écran : le traducteur ne lit que la petite bande de cases colorées, tu peux l'ajouter aux exceptions si besoin.
+
+### Mises à jour automatiques (lanceur)
+
+Depuis la 2.0.8, `Lancer le traducteur.bat` ouvre d'abord `lanceur.py` : une petite fenêtre qui vérifie sur GitHub s'il y a une nouvelle version, la télécharge, la teste, l'installe (l'ancienne est gardée dans `translator.py.old`), puis ouvre le traducteur.
+- Si une mise à jour ne démarre pas, le lanceur revient tout seul à une version qui marche (« Mise à jour cassée », puis « Réparé ✔ ») et ne la réinstalle plus tant qu'elle n'est pas corrigée.
+- Sans Internet, il ouvre simplement ta version.
+- Option « Lancer WoW Forever en même temps » (Réglages → Fenêtre) : le lanceur demande aussi à Battle.net d'ouvrir WoW Forever (il faut être connecté à Battle.net).
+- Ce qu'il fait est noté dans `erreurs.txt` (lignes « lanceur : »), dans `%APPDATA%\WoW-Traducteur`.
 
 ### `Lancer le traducteur.bat`
 
-Il démarre `translator.py` sans fenêtre de console, avec `pyw` (le lanceur installé avec Python) ou, à défaut, `pythonw`. Si aucun des deux n'est trouvé, il affiche un message et attend une touche. Il ne modifie rien, ne télécharge rien et n'a pas besoin des droits administrateur. Il doit rester à côté de `translator.py`.
+Il démarre le lanceur (ou `translator.py` s'il n'y a pas de lanceur) sans fenêtre de console, avec `pyw` (le lanceur installé avec Python) ou, à défaut, `pythonw`. Si aucun des deux n'est trouvé, il affiche un message et attend une touche. Le `.bat` lui-même ne modifie rien et n'a pas besoin des droits administrateur (les mises à jour, c'est le lanceur). Il doit rester à côté de `translator.py` et `lanceur.py`.
 
 Pour voir les erreurs en cas de problème, lance plutôt `python translator.py` depuis un terminal ouvert dans le dossier `Traducteur`.
 
