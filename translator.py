@@ -7218,6 +7218,16 @@ class App:
             tk.Label(pages[nm], text=text, bg=P, fg=T["fg"]).grid(row=r, column=0, sticky="w", padx=6, pady=3)
             return r
         # --- Traduction ---
+        # langue de l'interface : 2.0.9, en tete de l'onglet Traduction (perdue au milieu de Fenetre avant)
+        uv = tk.StringVar(value="English" if UI == "en" else "Fran\u00e7ais")
+        row = label("trad", _("Langue de l'interface"))
+        um = tk.OptionMenu(pages["trad"], uv, "Fran\u00e7ais", "English")
+        um.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
+                     relief="flat", highlightthickness=0, bd=0)
+        um["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
+        self._modern_menu(um)
+        um.grid(row=row, column=1, sticky="w", padx=6)
+        self._round(um, 4, T["entry"], P)
         field("trad", _("Traduire vers (fr, en...)"), "target", 6)
         # --- Alertes ---
         field("alert", _("Ton pseudo (alerte)"), "my_name", 20)
@@ -7302,16 +7312,6 @@ class App:
         fv = tk.DoubleVar(value=int(self.cfg["font_size"]))
         row = label("fen", _("Taille du texte"))
         slider(fv, 8, 20, "%d", 1, fw).grid(row=row, column=1, sticky="w", padx=6)
-        # langue de l'interface
-        uv = tk.StringVar(value="English" if UI == "en" else "Fran\u00e7ais")
-        row = label("fen", _("Langue de l'interface"))
-        um = tk.OptionMenu(fw, uv, "Fran\u00e7ais", "English")
-        um.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
-                     relief="flat", highlightthickness=0, bd=0)
-        um["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
-        self._modern_menu(um)
-        um.grid(row=row, column=1, sticky="w", padx=6)
-        self._round(um, 4, T["entry"], P)
         check("fen", _("Toujours au premier plan"), "topmost")
         check("fen", _("Se cacher quand WoW n'est pas la fenetre active"), "follow_wow")
         check("fen", _("Se cacher quand un menu du jeu s'ouvre (menu du tchat, clic droit)"), "hide_on_menu")
