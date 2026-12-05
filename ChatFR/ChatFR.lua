@@ -1720,13 +1720,27 @@ ns.ApplyReplaceChat = ApplyReplaceChat
 -- 2.0.8 : mode "avec WoW Traducteur" + option "Cacher le tchat de WoW" : l'onglet General devient invisible
 -- (pour le fond transparent du traducteur). Les messages arrivent toujours (journal, bande de cases),
 -- la case pour ecrire reste visible. Meme methode que "Remplacer le tchat de WoW".
+-- Un cadre invisible qui capte encore la souris bloque la molette (zoom de la camera) et les clics :
+-- le tchat cache, sa barre de defilement, ses boutons "aller en bas" / redimensionner... ne la captent
+-- plus. Sauf la case pour ecrire (geree a part) et les boutons du cote (menu du tchat, vocal), visibles.
+local function NoMouse(f, depth)
+  if not f or depth > 5 then return end
+  local n = (f.GetName and f:GetName()) or ""
+  if n:find("EditBox", 1, true) or n:find("ButtonFrame", 1, true) then return end
+  if f.EnableMouse then pcall(f.EnableMouse, f, false) end
+  if f.EnableMouseWheel then pcall(f.EnableMouseWheel, f, false) end
+  if f.GetChildren then
+    for _, c in ipairs({ f:GetChildren() }) do NoMouse(c, depth + 1) end
+  end
+end
+
 local function HideOneChat(cf)
   if not cf or not cf.SetAlpha then return end
   cf:SetAlpha(0)
-  if cf.EnableMouse then cf:EnableMouse(false) end
-  if cf.EnableMouseWheel then cf:EnableMouseWheel(false) end
+  NoMouse(cf, 0)
   if cf.SetHyperlinksEnabled then cf:SetHyperlinksEnabled(false) end   -- pas de liens invisibles cliquables
 end
+local hideTicker
 local hideHooked
 local function ApplyHideWoWChat()
   if not ChatFRDB or ChatFRDB.mode == "local" or not ChatFRDB.hideWoWChat then return end
@@ -1765,6 +1779,20 @@ local function ApplyHideWoWChat()
       b:SetIgnoreParentAlpha(true)
       if b.EnableMouse and b:IsObjectType("Button") then b:EnableMouse(true) end
     end
+  end
+  NoMouse(_G.GeneralDockManager, 0)                       -- la zone des onglets (caches) ne capte rien
+  -- le jeu reactive parfois la souris du tchat (survol, changement d'onglet) : on repasse toutes les 2 s
+  if not hideTicker and C_Timer and C_Timer.NewTicker then
+    hideTicker = C_Timer.NewTicker(2, function()
+      if not ChatFRDB or ChatFRDB.mode == "local" or not ChatFRDB.hideWoWChat then return end
+      local d = _G.GENERAL_CHAT_DOCK and _G.GENERAL_CHAT_DOCK.DOCKED_CHAT_FRAMES
+      if type(d) == "table" and #d > 0 then
+        for _, f in ipairs(d) do NoMouse(f, 0) end
+      else
+        NoMouse(_G.ChatFrame1, 0)
+      end
+      NoMouse(_G.GeneralDockManager, 0)
+    end)
   end
   local qb = _G.CombatLogQuickButtonFrame_Custom          -- barre des filtres du journal de combat
   if qb and qb.SetAlpha then qb:SetAlpha(0) end
