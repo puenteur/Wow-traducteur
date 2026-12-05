@@ -3634,6 +3634,7 @@ def google_translate_safe(text, target, source="auto", timeout=8):
         found[key] = m.group(0)
         return key
     text = _GUILD_TAG_RE.sub(mask_tag, text)          # 2.0.9 : <Nom de guilde> avant les autres noms
+    text = mask_player_names(text, mask_tag)           # 2.0.9 : pseudos des joueurs ("Marchy Seventh")
     if pat:
         text = re.sub(pat, mask, text, flags=re.I)
     out, lang = google_translate(text, target, source, timeout)
@@ -3864,8 +3865,46 @@ def translate_out(text, target, source):
 _GUILD_TAG_RE = re.compile(r"<[^<>\d][^<>]{1,38}>")
 
 
+# 2.0.9 : pseudos dans un message ("Marchy Seventh alright" -> Google : "La septieme marche, ca va" ;
+# "a gift too elfish" -> "trop elfique") : pseudo complet deja vu, "@Pseudo", ou prenom deja vu juste apres
+# "you / too / as well / ty / hi..." -> garde tel quel
+_NAME_AFTER = r"(?:you|too|well|ty|thx|thanks|hi|hey|hello|yo|bye|cya|sorry|sry|gz|grats)"
+
+
+def _player_names_re():
+    """(motif des pseudos complets et des "@Pseudo", motif "you/too... + prenom" ou None)"""
+    alts = [r"@[^\W\d_][\w'\-]*(?:\s+(?-i:[A-Z])[\w'\-]*)?"]     # "@Uv Licht" : 2e mot seulement avec majuscule
+    full = sorted(SEEN_FULL_NAMES, key=len, reverse=True)
+    if full:
+        alts.append(r"(?<!\w)(?:%s)(?!\w)" % "|".join(re.escape(n) for n in full))
+    first = sorted({n.split()[0] for n in SEEN_FULL_NAMES if len(n.split()[0]) > 2}, key=len, reverse=True)
+    after = re.compile(r"\b(%s\s+)(%s)(?!\w)" % (_NAME_AFTER, "|".join(re.escape(n) for n in first)), re.I) \
+        if first else None
+    return re.compile("|".join(alts), re.I), after
+
+
+def mask_player_names(text, mask):
+    """Remplace les pseudos par mask(match) (le mot avant le prenom, "too ", reste en place)."""
+    names, after = _player_names_re()
+    text = names.sub(mask, text)
+    if after is not None:
+        text = after.sub(lambda m: m.group(1) + mask(_Grp(m.group(2))), text)
+    return text
+
+
+class _Grp:
+    """Petit objet avec group(0), pour reutiliser les fonctions de masquage."""
+    def __init__(self, t):
+        self.t = t
+
+    def group(self, i=0):
+        return self.t
+
+
 def has_protected_name(text, target="fr"):
     if _GUILD_TAG_RE.search(text or ""):
+        return True
+    if ("@" in (text or "") or SEEN_FULL_NAMES) and mask_player_names(text or "", lambda m: "\x00") != (text or ""):
         return True
     pat = _names_pattern(target)
     return bool(pat) and bool(re.search(pat, text, re.I))
@@ -4093,6 +4132,7 @@ def locate_bridge(buf, width, height):
 # Couleur de classe des joueurs, envoyee par ChatFR ("say#C69B6D") : pseudo -> "#c69b6d"
 NAME_COLS = {}
 SEEN_NAME_WORDS = set()   # 2.0.7 : mots des pseudos vus dans le tchat ("malya", "effluvia")
+SEEN_FULL_NAMES = set()   # 2.0.9 : pseudos complets vus ("marchy seventh") : jamais traduits par Google
 OWN_NAMES = set()      # tes propres pseudos (messages "Vous") : le correcteur ne les touche pas
 
 
@@ -4588,6 +4628,10 @@ LEX_FULL = {
 # 2) Abreviations remplacees par l'anglais complet AVANT Google (le reste de la phrase
 #    passe toujours par Google, qui la comprend mieux).
 LEX_EXPAND = {
+    # 2.0.9 : "lemme see rq" = vite fait (pas "rage quit") ; "1.5m rub" = rubis (monnaie de l'addon Curator) ;
+    # "is't" = it's ("is't just a wonderfull game" -> Google : "ce n'est pas seulement") ; "muraloc" = murloc
+    "rq": "real quick", "rub": "rubies", "is't": "it's", "wonderfull": "wonderful", "muraloc": "murloc",
+    "muralocs": "murlocs", "no1": "no one", "overpperforming": "overperforming",
     "u": "you", "r": "are", "ur": "your", "bvn": "welcome",   # "Hello bvn" (bvn = bienvenue)
     "ty": "thank you", "thx": "thanks",
     "tyvm": "thank you very much", "pls": "please", "plz": "please", "ppl": "people",
@@ -4632,6 +4676,15 @@ EN_JARGON = {k for k in LEX_EXPAND if re.fullmatch(r"[a-z]+", k) and k not in SU
 # Expressions entieres (regex, remplacement) appliquees avant les mots seuls : "LFM Hogger" ne doit pas
 # devenir "cherche plus de Hogger", ni "whisp for inv" "fouette pour inviter".
 LEX_PHRASES = [
+    # --- 2.0.9 (journal du 5/12) ---
+    # "Enchanter LFW. Got almost all recipes" (Google : "Vous avez presque toutes les recettes")
+    (r"(^|[.!?]\s*)got\s+(?=almost|all|most|many|some|every|the|lots?)", r"\1I've got "),
+    # "no its not playing the game" (Google : "je ne joue pas au jeu")
+    (r"\bits\s+(?=not\b)", "it's "),
+    # "share queste muraloc ?" (pris pour de l'italien : "partager ces peintures murales")
+    (r"\bshare\s+queste?\b", "share quest"),
+    # "I wanna safe up1k cases" = mettre de cote 1000 caisses (Google : "securiser les caisses up1k")
+    (r"\bsafe\s+up\s*(\d)", r"save up \1"),
     # --- 2.0.8 (journal du 4/12) ---
     # "LFM Princess run need tank and dps" (Google : "vous avez besoin de tank et DPS")
     (r"(?<=[a-z0-9])\s+need\s+(?:a\s+)?(tanks?|heals?|healers?|dps)\b", r", looking for \1"),
@@ -5103,6 +5156,27 @@ WORD_FIXES = [
                                        (r"(classes[^.!?]{0,30}?) sont les bienvenus\b", r"\1 sont les bienvenues")]),
     (r"(?i)\bvibes?\b", "en", [("bonnes vibrations", "bonne ambiance"), ("bonnes ondes", "bonne ambiance"),
                                 ("bonnes vibes", "bonne ambiance")]),
+    # 2.0.9 : "display" (boites de boosters de l'addon Curator) = presentoir (Google : "ecran", "affichage")
+    (r"(?i)\bdisplays?\b", "en", [("l'\u00e9cran", "le pr\u00e9sentoir"), ("l'affichage", "le pr\u00e9sentoir"),
+                                   ("d'\u00e9cran", "de pr\u00e9sentoir"), ("d'affichage", "de pr\u00e9sentoir"),
+                                   ("\u00e9crans", "pr\u00e9sentoirs"), ("affichages", "pr\u00e9sentoirs"),
+                                   ("\u00e9cran", "pr\u00e9sentoir"), ("affichage", "pr\u00e9sentoir"),
+                                   ("afficher", "pr\u00e9sentoir"), ("display", "pr\u00e9sentoir")]),
+    # "pack opening stream" = live d'ouverture de paquets (Google : "flux d'ouverture de pack")
+    (r"(?i)\bstream", "en", [("flux en direct", "live"), ("diffusion en direct", "live"), ("flux", "live"),
+                             ("d'ouverture de pack", "d'ouverture de paquets")]),
+    (r"(?i)\bgrinch\b", "en", [("grincheux", "Grinch"), ("grinch", "Grinch")]),
+    (r"(?i)\bffs\b", "en", [("ffs", "bon sang")]),
+    (r"(?i)\bscourge\b", "en", [("le fl\u00e9au", "le Fl\u00e9au"), ("du fl\u00e9au", "du Fl\u00e9au")]),
+    # "i still need 2 other ppl for reward" (Google : "en recompense")
+    (r"(?i)\bfor\s+(?:the\s+)?rewards?\b", "en", [("en r\u00e9compense", "pour la r\u00e9compense")]),
+    # "LF Enchanter" (Google : "a la recherche de enchanteur")
+    (r"(?i)\benchanter\b", "en", [("de enchanteur", "d'un enchanteur")]),
+    # "Merchant enchants" (enchantements de la reputation Marchand) ; "All Neck!" = tous les enchantements de collier
+    (r"(?i)\bmerchant\s+enchants\b", "en", [("le marchand enchante", "enchantements du Marchand")]),
+    (r"(?i)\ball\s+neck\b", "en", [("tous les colliers enchantent", "tous les enchantements de collier")]),
+    # "WTS crafting [...]" (Google : "Je veux vendre craft")
+    (r"(?i)\bcrafting\b", "en", [("je veux vendre craft", "je vends le craft")]),
     (r"(?i)\bunstuck\b", "en", [("d\u00e9coll", "d\u00e9bloqu")]),
     # "salty" (argot de joueur) = vexe, aigri ; Google : "sale" (le gout). Les plus longs d'abord.
     (r"(?i)\bsalty\b", "en", [("sal\u00e9es", "vex\u00e9es"), ("sal\u00e9e", "vex\u00e9e"),
@@ -5127,6 +5201,8 @@ def fix_words(src, trans, lang):
 FOREIGN_FULL = [
     # "dobro dosly" (croate / serbe / bosnien "dobro dosli" = bienvenue) -> Google : "bien joue"
     (r"dobro\s*do[s\u0161]l[iy]", "hr", {"fr": "bienvenue", "en": "welcome"}),
+    # 2.0.9 : "tyst med dig" (suedois) = tais-toi (Google : "tranquille avec toi")
+    (r"tyst\s+med\s+dig", "sv", {"fr": "tais-toi", "en": "shut up"}),
 ]
 
 
@@ -7835,6 +7911,8 @@ class App:
             OWN_NAMES.add(author)
         if author:
             SEEN_NAME_WORDS.update(w for w in author.lower().split() if len(w) > 2)
+            if " " in author.strip():
+                SEEN_FULL_NAMES.add(author.strip().lower())
         low = text.lower()
         alert = False
         if not mine:
