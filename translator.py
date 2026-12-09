@@ -4632,6 +4632,7 @@ LEX_EXPAND = {
     # "is't" = it's ("is't just a wonderfull game" -> Google : "ce n'est pas seulement") ; "muraloc" = murloc
     "rq": "real quick", "rub": "rubies", "is't": "it's", "wonderfull": "wonderful", "muraloc": "murloc",
     "muralocs": "murlocs", "no1": "no one", "overpperforming": "overperforming",
+    "roque": "rogue",                                    # 2.0.9 : "LF roque sw" (faute de frappe)
     "u": "you", "r": "are", "ur": "your", "bvn": "welcome",   # "Hello bvn" (bvn = bienvenue)
     "ty": "thank you", "thx": "thanks",
     "tyvm": "thank you very much", "pls": "please", "plz": "please", "ppl": "people",
@@ -4685,6 +4686,12 @@ LEX_PHRASES = [
     (r"\bshare\s+queste?\b", "share quest"),
     # "I wanna safe up1k cases" = mettre de cote 1000 caisses (Google : "securiser les caisses up1k")
     (r"\bsafe\s+up\s*(\d)", r"save up \1"),
+    # --- 2.0.9 (journal du 9/12) ---
+    # "Portals or Water lvl 55?" (Google : "niveau d'eau 55")
+    (r"\b(water)\s+(?:lvl|level)\s*(\d+)", r"\2 \1"),             # puis "55 water" -> "level 55 water" (plus bas)
+    (r"\b(food|magewater)\s+(?:lvl|level)\s*(\d+)", r"level \2 \1"),
+    # "...? Staying in Darnassus the next 5-10 min" (Google : "Rester dans Darnassus")
+    (r"(^|[.!?]\s*)staying\s+in\b", r"\1I'm staying in"),
     # --- 2.0.8 (journal du 4/12) ---
     # "LFM Princess run need tank and dps" (Google : "vous avez besoin de tank et DPS")
     (r"(?<=[a-z0-9])\s+need\s+(?:a\s+)?(tanks?|heals?|healers?|dps)\b", r", looking for \1"),
@@ -5177,6 +5184,15 @@ WORD_FIXES = [
     (r"(?i)\ball\s+neck\b", "en", [("tous les colliers enchantent", "tous les enchantements de collier")]),
     # "WTS crafting [...]" (Google : "Je veux vendre craft")
     (r"(?i)\bcrafting\b", "en", [("je veux vendre craft", "je vends le craft")]),
+    # 2.0.9 : "Fiery wep" (Google : "Arme flamboyante wep") ; "sp on wrist" = puissance des sorts ;
+    # "Revelation / Recovery" (enchantements d'arme) laisses en anglais dans les listes
+    (r"(?i)\bfiery\s+wep", "en", [(r"arme flamboyante wep\b", "Arme flamboyante")]),
+    (r"(?i)\bsp\b", "en", [(r"sp\b", "puissance des sorts")]),
+    (r"(?i)\brevelation\b", "en", [(r"Revelation\b", "R\u00e9v\u00e9lation")]),
+    (r"(?i)\brecovery\b", "en", [(r"Recovery\b", "R\u00e9cup\u00e9ration")]),
+    # "Tailor and Enchanter LFW!" (Google : "couturier et enchanteur vous proposent mes services")
+    (r"(?i)\blfw\b", "en", [("vous proposent mes services", "proposent leurs services"),
+                             ("vous propose mes services", "propose ses services")]),
     (r"(?i)\bunstuck\b", "en", [("d\u00e9coll", "d\u00e9bloqu")]),
     # "salty" (argot de joueur) = vexe, aigri ; Google : "sale" (le gout). Les plus longs d'abord.
     (r"(?i)\bsalty\b", "en", [("sal\u00e9es", "vex\u00e9es"), ("sal\u00e9e", "vex\u00e9e"),

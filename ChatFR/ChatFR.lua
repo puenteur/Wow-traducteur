@@ -284,6 +284,21 @@ local function QuestieFR(seg)
 end
 
 -- Annote le texte en laissant intacts les liens (objets, joueurs, etc.)
+-- 2.0.9 : adresse de site ("austere.online", "discord.gg/abc") : laissee telle quelle ("austere.en ligne" avant)
+local TLD = {}
+for w in ("com net org online gg io fr eu tv de uk co me app xyz be ch info link site club"):gmatch("%S+") do TLD[w] = true end
+local function FindURL(text, pos)
+  local from = pos
+  while true do
+    local s, e, tld = text:find("[%w][%w%-]*%.(%a+)[%w/%-%._]*", from)
+    if not s then return nil end
+    local dot = text:find(".", s, true)
+    local t = text:sub(dot + 1):match("^%a+")
+    if t and TLD[t:lower()] then return s, e end
+    from = e + 1
+  end
+end
+
 local function Annotate(text, sub)
   local out, pos = {}, 1
   while true do
@@ -294,6 +309,8 @@ local function Annotate(text, sub)
     if sa and (not s or sa < s) then s, e = sa, ea end
     local sg, eg = text:find("<%u[^<>%[%]|]-%a>", pos)  -- 2.0.6 : nom de guilde <The Salt Mine> : laisse tel quel
     if sg and (eg - sg) <= 40 and (not s or sg < s) then s, e = sg, eg end
+    local su, eu = FindURL(text, pos)
+    if su and (not s or su < s) then s, e = su, eu end
     local sn, en = text:find("|cn[^:]*:", pos)         -- nouveaux codes couleur ("|cnIQ2:")
     if sn and (not s or sn < s) then s, e = sn, en end
     local s2, e2 = text:find("|c%x%x%x%x%x%x%x%x", pos)
