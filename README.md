@@ -120,7 +120,7 @@ C'est normal pour un fichier `.bat` téléchargé. Clique sur **Informations com
 Depuis la 2.0.8, `Lancer le traducteur.bat` ouvre d'abord `lanceur.py` : une petite fenêtre qui vérifie sur GitHub s'il y a une nouvelle version, la télécharge, la teste, l'installe (l'ancienne est gardée dans `translator.py.old`), puis ouvre le traducteur.
 - Si une mise à jour ne démarre pas, le lanceur revient tout seul à une version qui marche (« Mise à jour cassée », puis « Réparé ✔ ») et ne la réinstalle plus tant qu'elle n'est pas corrigée.
 - Sans Internet, il ouvre simplement ta version.
-- Option « Lancer WoW Forever en même temps » (Réglages → Fenêtre) : le lanceur demande aussi à Battle.net d'ouvrir WoW Forever (il faut être connecté à Battle.net).
+- Option « Lancer WoW Forever en même temps » (Réglages → Avancé) : le lanceur demande aussi à Battle.net d'ouvrir WoW Forever (il faut être connecté à Battle.net).
 - Ce qu'il fait est noté dans `erreurs.txt` (lignes « lanceur : »), dans `%APPDATA%\WoW-Traducteur`.
 
 ### `Lancer le traducteur.bat`

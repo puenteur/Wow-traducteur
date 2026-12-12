@@ -44,7 +44,7 @@ try:
 except ImportError:  # pas sous Windows
     winsound = None
 
-VERSION = "2.0.8"
+VERSION = "2.0.9"
 # Verification de mise a jour : le fichier version.txt du depot contient le numero de la derniere version.
 VERSION_URL = "https://raw.githubusercontent.com/puenteur/Wow-traducteur/main/version.txt"
 KOFI_URL = "https://ko-fi.com/puenteur"
@@ -68,7 +68,8 @@ enchanting engineering cooking fishing mining herbalism skinning jewelcrafting i
 # Nouveautes affichees une fois dans la fenetre apres une mise a jour (pas au premier lancement).
 NEWS = {
     "fr": ["WoW Traducteur %s" % VERSION,
-           "- Nouveau en %s : mises \u00e0 jour automatiques, le traducteur se met \u00e0 jour (et se r\u00e9pare) tout seul avant de s\u2019ouvrir ; lance-le avec le raccourci \u00ab WoW Traducteur \u00bb cr\u00e9\u00e9 sur le Bureau (nouvelle ic\u00f4ne) ou avec \u00ab Lancer le traducteur.bat \u00bb ; une mise \u00e0 jour qui ne d\u00e9marre pas est remplac\u00e9e toute seule par une version qui marche ; apr\u00e8s cette mise \u00e0 jour, la petite fen\u00eatre de lancement appara\u00eet au prochain lancement ; fond du tchat transparent (R\u00e9glages \u2192 Fen\u00eatre) : on voit le jeu derri\u00e8re le tchat ; police, style (gras, italique) et effet du texte au choix ; bouton \u00ab Appliquer \u00bb dans les R\u00e9glages ; option \u00ab Lancer WoW Forever en m\u00eame temps \u00bb ; \u00ab Cacher la bande de cases color\u00e9es \u00bb coch\u00e9e par d\u00e9faut ; plus de faux message \u00ab mets le traducteur \u00e0 jour \u00bb avec ChatFR 2.0.7.1 ; meilleures traductions : need tank / dps, run Princesse, crochetage, enchantements, \u00ab im down \u00bb, \u00ab hell yeah \u00bb ; ChatFR : option \u00ab Cacher le tchat de WoW \u00bb, le traducteur affiche le tchat \u00e0 la place ; ChatFR : police, contour et opacit\u00e9 de sa fen\u00eatre ; ChatFR : heal / dps / tank gard\u00e9s tels quels, jargon russe, bande de cases en bas \u00e0 gauche ; mets aussi ChatFR \u00e0 jour." % VERSION,
+           "- Nouveau en %s : nom de guilde entre \u00ab < > \u00bb et pseudos des joueurs gard\u00e9s tels quels ; \u00e9tat du pont (OK, nombre de messages) aussi avec le fond transparent ; \u00ab Langue de l\u2019interface \u00bb en haut de R\u00e9glages \u2192 Traduction ; \u00ab Lancer WoW Forever en m\u00eame temps \u00bb dans R\u00e9glages \u2192 Avanc\u00e9 ; meilleures traductions : pr\u00e9sentoir et rubis (Curator), \u00ab rq \u00bb = vite fait, Grinch, Fl\u00e9au, couturier, eau niveau 55, Arme flamboyante, Blocage inf\u00e9rieur, puissance des sorts, Bellygrub, \u00ab tyst med dig \u00bb ; ChatFR : adresses de sites gard\u00e9es telles quelles, \u00ab (IF) \u00bb = Forgefer, WoW (plus \u00ab waouh \u00bb), \u00ab DM \u00bb = MP, xD gard\u00e9, jours de la semaine traduits ; mets aussi ChatFR \u00e0 jour." % VERSION,
+           "- 2.0.8 : mises \u00e0 jour automatiques, le traducteur se met \u00e0 jour (et se r\u00e9pare) tout seul avant de s\u2019ouvrir ; lance-le avec le raccourci \u00ab WoW Traducteur \u00bb cr\u00e9\u00e9 sur le Bureau (nouvelle ic\u00f4ne) ou avec \u00ab Lancer le traducteur.bat \u00bb ; une mise \u00e0 jour qui ne d\u00e9marre pas est remplac\u00e9e toute seule par une version qui marche ; apr\u00e8s cette mise \u00e0 jour, la petite fen\u00eatre de lancement appara\u00eet au prochain lancement ; fond du tchat transparent (R\u00e9glages \u2192 Fen\u00eatre) : on voit le jeu derri\u00e8re le tchat ; police, style (gras, italique) et effet du texte au choix ; bouton \u00ab Appliquer \u00bb dans les R\u00e9glages ; option \u00ab Lancer WoW Forever en m\u00eame temps \u00bb ; \u00ab Cacher la bande de cases color\u00e9es \u00bb coch\u00e9e par d\u00e9faut ; plus de faux message \u00ab mets le traducteur \u00e0 jour \u00bb avec ChatFR 2.0.7.1 ; meilleures traductions : need tank / dps, run Princesse, crochetage, enchantements, \u00ab im down \u00bb, \u00ab hell yeah \u00bb ; ChatFR : option \u00ab Cacher le tchat de WoW \u00bb, le traducteur affiche le tchat \u00e0 la place ; ChatFR : police, contour et opacit\u00e9 de sa fen\u00eatre ; ChatFR : heal / dps / tank gard\u00e9s tels quels, jargon russe, bande de cases en bas \u00e0 gauche ; mets aussi ChatFR \u00e0 jour.",
            "- 2.0.7 : cliquer sur un message ne change plus la langue de réponse (sauf si « Langue de réponse automatique » est cochée) ; les messages français sans accents (« plutot », « deja »…) et les pseudos ne sont plus traduits ; « DM » = message privé (plus les Mortemines) ; « at 35 » = au niveau 35 ; annonces de l’addon Polestar laissées telles quelles ; meilleures traductions : crochetage, « spots left », « free ur mats », portail de mage, enchanteur, messages serbes / croates / bosniens. Mets aussi ChatFR à jour.",
            "- 2.0.6 : nouvelle barre du haut ; 12 thèmes revus (Sombre, Alliance, Horde, Ombre, Druide, Arcane, Sables, Clair de lune, Aurora, Beacon, Vellum, Waymark), les thèmes retirés (Parchemin, Givre, Forge, Marais, Aube dorée…) sont remplacés tout seuls par le plus proche ; tchat avec un fond moderne propre à chaque thème (option « Image de fond dans le tchat ») ; « Mon image de fond » et « Mon logo » : mets ta propre image dans le tchat ou dans la barre du haut (marche à suivre dans l’aide ?) ; un simple clic sur un message ne prend plus le clavier ; meilleures traductions : prix (« for 30s »), Croisé, sac de couchage, IF / @IF = Forgefer, portail de mage, « ill » = I’ll, « damn », « lf1 », crochetage, collier, fautes de frappe (Wepon, summs, Dranasus…). ChatFR 2.0.6 : fenêtre de bienvenue pour choisir « ChatFR seul » ou « Avec WoW Traducteur », nouveaux réglages, traduction FR → EN dans le jeu. Mets aussi ChatFR à jour.",
            "- 2.0.5 : avertissement au premier lancement qui explique comment marche l\u2019outil, avec un bouton pour lire ma demande au support de Blizzard et leur r\u00e9ponse ; ChatFR : cases s\u00e9par\u00e9es pour l\u2019exp\u00e9rience, la r\u00e9putation et les comp\u00e9tences ; fen\u00eatre des R\u00e9glages toujours au milieu de l\u2019\u00e9cran ; ic\u00f4nes de pi\u00e8ces aussi dans les offres de service (\u00ab 3g or free \u00bb) ; un mot seul mal tap\u00e9 n\u2019est plus traduit au hasard ; meilleures traductions : Arme flamboyante, \u00ab LFW portals \u00bb, invocation, Clairi\u00e8res de Tirisfal, Morbent Fel, \u00ab go+1 \u00bb, CD (temps de recharge), barre d\u2019arcanite, \u00ab LFW \u00bb seul. Mets aussi ChatFR \u00e0 jour.",
@@ -91,7 +92,8 @@ NEWS = {
            "- Fen\u00eatre des nouveaut\u00e9s apr\u00e8s chaque mise \u00e0 jour (celle-ci !).",
            "- Meilleures traductions : lfg/lfm, wts/wtb, Deadmines, jargon russe (\u041b\u0424\u0413), mots coll\u00e9s aux liens, petits messages en espagnol ou en letton, moins d'appels inutiles \u00e0 Google."],
     "en": ["WoW Traducteur %s" % VERSION,
-           "- New in %s: automatic updates, the translator updates (and repairs) itself before opening ; start it with the \"WoW Traducteur\" shortcut created on the Desktop (new icon) or with \"Lancer le traducteur.bat\" ; an update that doesn't start is replaced automatically by a working version ; after this update, the small launch window shows up from the next launch ; transparent chat background (Settings \u2192 Window): you see the game behind the chat ; chat font, style (bold, italic) and text effect to choose ; \"Apply\" button in the Settings ; \"Start WoW Forever at the same time\" option ; \"Hide the strip of colored squares\" checked by default ; no more false \"update the translator\" message with ChatFR 2.0.7.1 ; better translations: need tank / dps, Princess run, lockpicking, enchants, \"im down\", \"hell yeah\" ; ChatFR: \"Hide the WoW chat\" option, the translator shows the chat instead ; ChatFR: font, outline and opacity of its window ; ChatFR: heal / dps / tank kept as they are, Russian jargon, strip of squares at the bottom left ; update ChatFR too." % VERSION,
+           "- New in %s: guild names between \"< >\" and player names kept as they are; bridge status (OK, number of messages) also with the transparent background; \"Interface language\" at the top of Settings \u2192 Translation; \"Start WoW Forever at the same time\" moved to Settings \u2192 Advanced; better translations: display and rubies (Curator), \"rq\", Grinch, Scourge, tailor, level 55 water, Fiery Weapon, Lesser Block, spell power, Bellygrub, \"tyst med dig\"; ChatFR: website addresses kept as they are, \"(IF)\" = Ironforge, WoW (no more \"wow\" as an exclamation), \"DM\" = private message, xD kept, weekdays translated; update ChatFR too." % VERSION,
+           "- 2.0.8: automatic updates, the translator updates (and repairs) itself before opening ; start it with the \"WoW Traducteur\" shortcut created on the Desktop (new icon) or with \"Lancer le traducteur.bat\" ; an update that doesn't start is replaced automatically by a working version ; after this update, the small launch window shows up from the next launch ; transparent chat background (Settings \u2192 Window): you see the game behind the chat ; chat font, style (bold, italic) and text effect to choose ; \"Apply\" button in the Settings ; \"Start WoW Forever at the same time\" option ; \"Hide the strip of colored squares\" checked by default ; no more false \"update the translator\" message with ChatFR 2.0.7.1 ; better translations: need tank / dps, Princess run, lockpicking, enchants, \"im down\", \"hell yeah\" ; ChatFR: \"Hide the WoW chat\" option, the translator shows the chat instead ; ChatFR: font, outline and opacity of its window ; ChatFR: heal / dps / tank kept as they are, Russian jargon, strip of squares at the bottom left ; update ChatFR too.",
            "- 2.0.7: clicking a message no longer changes the reply language (unless \"Automatic reply language\" is checked); French messages without accents (\"plutot\", \"deja\"…) and player names are no longer translated; \"DM\" = private message (no more Deadmines); \"at 35\" = at level 35; Polestar addon announcements left as they are; better translations: lockpicking, \"spots left\", \"free ur mats\", mage portal, enchanter, Serbian / Croatian / Bosnian messages. Update ChatFR too.",
            "- 2.0.6: new top bar; 12 reworked themes (Sombre, Alliance, Horde, Ombre, Druide, Arcane, Sables, Clair de lune, Aurora, Beacon, Vellum, Waymark), removed themes (Parchemin, Givre, Forge, Marais, Aube dorée…) are replaced by the closest one; modern chat background for each theme (\"Background image in the chat\" option); \"My background image\" and \"My logo\": put your own picture in the chat or the top bar (steps in the ? help); a simple click on a message no longer grabs the keyboard; better translations: prices (\"for 30s\"), Crusader, sleeping bag, IF / @IF = Ironforge, mage portal, \"ill\" = I'll, \"damn\", \"lf1\", lockpicking, necklace, typos (Wepon, summs, Dranasus…). ChatFR 2.0.6: welcome window to choose \"ChatFR only\" or \"With WoW Traducteur\", new settings, FR → EN translation in the game. Update ChatFR too.",
            "- 2.0.5: notice at first launch explaining how the tool works, with a button to read my request to Blizzard support and their answer; ChatFR: separate boxes for experience, reputation and skills; Settings window always in the middle of the screen; coin icons in service offers too (\"3g or free\"); a single mistyped word is no longer translated at random; better translations: Fiery Weapon, \"LFW portals\", summon, Tirisfal Glades, Morbent Fel, \"go+1\", CD (cooldown), arcanite bar, \"LFW\" alone. Update ChatFR too.",
@@ -932,8 +934,7 @@ class HeaderBar(tk.Canvas):
 
     def _paint_status(self):
         self.delete("status")
-        if self.clear:                           # fond transparent : pas de texte d'etat
-            return
+        # 2.0.9 : texte d'etat aussi en fond transparent ("Pont image : OK (N messages recus)"), avec une ombre
         room = getattr(self, "_right_start", 0) - getattr(self, "_left_end", 0) - 14
         full = self._status
         if room < 20 or not full:
@@ -947,8 +948,12 @@ class HeaderBar(tk.Canvas):
                 txt = txt[:-1]
             if txt != full and not txt.endswith("msg"):
                 txt = txt.rstrip() + "…"
-        self.create_text(self._right_start - 6, self.H // 2, text=txt, anchor="e", fill=self.T["status"],
-                         font=f, tags=("status",))
+        x, y = self._right_start - 6, self.H // 2
+        if self.clear:                           # sur le jeu : texte clair + ombre noire (lisible partout)
+            self.create_text(x + 1, y + 1, text=txt, anchor="e", fill="#000000", font=f, tags=("status",))
+            self.create_text(x, y, text=txt, anchor="e", fill="#f2f2f2", font=f, tags=("status",))   # comme les boutons
+            return
+        self.create_text(x, y, text=txt, anchor="e", fill=self.T["status"], font=f, tags=("status",))
 
     def _paint_bg(self, w):
         if self._bg_w == w:
@@ -2668,7 +2673,7 @@ HELP_TEXT = """# Comment ça marche
 - Onglet « Couleurs (daltonisme) » : couleurs adaptées au daltonisme (rouge-vert ou bleu-jaune), et couleur de chaque canal au choix (roue des couleurs, luminosité, opacité).
 - Cadenas (en haut à droite) : verrouille la position et la taille de la fenêtre.
 - Mon image de fond : Réglages → Fenêtre → coche « Image de fond dans le tchat », puis « Mon image de fond » → Choisir… (JPG, PNG, BMP ou GIF ; un WebP doit d'abord être enregistré en PNG ou JPG). Règle le voile (lisibilité) et le cadrage (remplir, image entière, étirer), puis Enregistrer.
-- Lancer WoW Forever en même temps : Réglages → Fenêtre. En ouvrant le traducteur par « Lancer le traducteur.bat » (ou le raccourci WoW Traducteur), Battle.net ouvre aussi WoW Forever (s'il n'est pas déjà ouvert). Il faut être connecté à Battle.net ; parfois il faut cliquer sur « Jouer ».
+- Lancer WoW Forever en même temps : Réglages → Avancé. En ouvrant le traducteur par « Lancer le traducteur.bat » (ou le raccourci WoW Traducteur), Battle.net ouvre aussi WoW Forever (s'il n'est pas déjà ouvert). Il faut être connecté à Battle.net ; parfois il faut cliquer sur « Jouer ».
 - Fond transparent : Réglages → Fenêtre → « Fond du tchat transparent » : on voit le jeu derrière le texte (le texte a une petite ombre noire pour rester lisible). La molette fait défiler le tchat quand la souris est dessus. Les boutons du haut, les messages et la barre pour répondre restent cliquables. Pour ne plus voir le tchat de WoW derrière : dans ChatFR (/chatfr), rubrique « WoW Traducteur », coche « Cacher le tchat de WoW ».
 - Mon logo (barre du haut) : même onglet, « Mon logo » → Choisir… Un PNG à fond transparent rend le mieux ; un fond uni (blanc…) est retiré tout seul. « Retirer » remet le fond dessiné ou l'emblème du thème.
 - Le traducteur ne fournit aucune image : tu choisis les tiennes, elles restent sur ton PC (dossier %APPDATA%\\WoW-Traducteur\\fond). Utilise des images que tu as le droit d'utiliser, sous ta responsabilité.
@@ -2716,7 +2721,7 @@ HELP_TEXT_EN = """# How it works
 - "Colors (color blindness)" tab: colors suited to color blindness (red-green or blue-yellow), and any color you like for each channel (color wheel, brightness, opacity).
 - Padlock (top right): locks the window position and size.
 - My background image: Settings → Window → tick "Background image in the chat", then "My background image" → Choose… (JPG, PNG, BMP or GIF; save a WebP as PNG or JPG first). Adjust the veil (readability) and the framing (fill, whole image, stretch), then Save.
-- Start WoW Forever at the same time: Settings → Window. When you open the translator with "Lancer le traducteur.bat" (or the WoW Traducteur shortcut), Battle.net also opens WoW Forever (if it isn't already open). You must be logged in to Battle.net; sometimes you have to click "Play".
+- Start WoW Forever at the same time: Settings → Advanced. When you open the translator with "Lancer le traducteur.bat" (or the WoW Traducteur shortcut), Battle.net also opens WoW Forever (if it isn't already open). You must be logged in to Battle.net; sometimes you have to click "Play".
 - Transparent background: Settings → Window → "Transparent chat background": you see the game behind the text (the text has a black shadow to stay readable). The mouse wheel scrolls the chat when the mouse is over it. The top buttons, the messages and the reply bar stay clickable. To stop seeing the WoW chat behind it: in ChatFR (/chatfr), "WoW Translator" section, tick "Hide the WoW chat".
 - My logo (top bar): same tab, "My logo" → Choose… A PNG with a transparent background works best; a plain background (white…) is removed automatically. "Remove" brings back the drawn background or the theme emblem.
 - The translator doesn't come with any image: you choose your own, they stay on your PC (%APPDATA%\\WoW-Traducteur\\fond folder). Use images you are allowed to use, at your own risk.
@@ -3398,7 +3403,8 @@ def google_translate(text, target, source="auto", timeout=8):
 
 # Noms propres que Google prend pour des mots communs ("hogger" -> "porc"). Ils sont remplaces par
 # un code avant l'envoi a Google puis remis tels quels dans la traduction. Ajoute les tiens ici.
-LEX_NAMES = ["Hogger", "Kurzen"]       # "kurzen?" donnait "court?" (allemand)
+# "kurzen?" donnait "court?" (allemand) ; 2.0.9 : "anyone for bellygrub ?" donnait "le ventre"
+LEX_NAMES = ["Hogger", "Kurzen", "Bellygrub"]
 
 # Donjons, raids, zones et villes (repris du Dictionary.lua de ChatFR) : masques comme LEX_NAMES,
 # puis remplaces par leur nom francais (seulement quand la langue cible est le francais).
@@ -3535,6 +3541,11 @@ LEX_PROFS = {"leatherworker": "travailleur du cuir", "leatherworkers": "travaill
              # "morbant fell anyone?" : Morbent Fel (Google : "quelqu'un est tombe morbant ?")
              "morbent fel": "Morbent Fel", "morbant fel": "Morbent Fel", "morbent": "Morbent Fel"}
 LEX_ENCHANTS = {"fiery weapon": "Arme flamboyante", "fiery weapons": "Arme flamboyante", "crusader": "Croisé",
+                # 2.0.9 : "Fiery wep" (Google : "Arme flamboyante arme"), "Lesser block" (Google : "Bloc inferieur"),
+                # "insight" (Google : "perspicacite"), "SP" en majuscules laisse tel quel
+                "fiery wep": "Arme flamboyante", "fiery weap": "Arme flamboyante",
+                "lesser block": "Blocage inf\u00e9rieur", "insight": "Intuition",
+                "revelation": "R\u00e9v\u00e9lation", "sp": "puissance des sorts",
                 "cursader": "Crois\u00e9", "crusdaer": "Crois\u00e9", "fiery": "Arme flamboyante",
                 "firey weapon": "Arme flamboyante", "firey": "Arme flamboyante",   # Google : "arme a feu"
                 "stamina": "Endurance", "stam": "Endurance",
@@ -3626,6 +3637,12 @@ def google_translate_safe(text, target, source="auto", timeout=8):
         key = "Zq%dx" % len(found)
         found[key] = next(v for n, v in names.items() if re.fullmatch(_name_re(n), m.group(0), re.I))
         return key
+    def mask_tag(m):
+        key = "Zq%dx" % len(found)
+        found[key] = m.group(0)
+        return key
+    text = _GUILD_TAG_RE.sub(mask_tag, text)          # 2.0.9 : <Nom de guilde> avant les autres noms
+    text = mask_player_names(text, mask_tag)           # 2.0.9 : pseudos des joueurs ("Marchy Seventh")
     if pat:
         text = re.sub(pat, mask, text, flags=re.I)
     out, lang = google_translate(text, target, source, timeout)
@@ -3851,7 +3868,52 @@ def translate_out(text, target, source):
     return out, lang
 
 
+# 2.0.9 : nom de guilde entre chevrons ("<The Salt Mine> is recruiting") : garde tel quel
+# (Google donnait "<La Mine de Sel>", introuvable en jeu)
+_GUILD_TAG_RE = re.compile(r"<[^<>\d][^<>]{1,38}>")
+
+
+# 2.0.9 : pseudos dans un message ("Marchy Seventh alright" -> Google : "La septieme marche, ca va" ;
+# "a gift too elfish" -> "trop elfique") : pseudo complet deja vu, "@Pseudo", ou prenom deja vu juste apres
+# "you / too / as well / ty / hi..." -> garde tel quel
+_NAME_AFTER = r"(?:you|too|well|ty|thx|thanks|hi|hey|hello|yo|bye|cya|sorry|sry|gz|grats)"
+
+
+def _player_names_re():
+    """(motif des pseudos complets et des "@Pseudo", motif "you/too... + prenom" ou None)"""
+    alts = [r"@[^\W\d_][\w'\-]*(?:\s+(?-i:[A-Z])[\w'\-]*)?"]     # "@Uv Licht" : 2e mot seulement avec majuscule
+    full = sorted(SEEN_FULL_NAMES, key=len, reverse=True)
+    if full:
+        alts.append(r"(?<!\w)(?:%s)(?!\w)" % "|".join(re.escape(n) for n in full))
+    first = sorted({n.split()[0] for n in SEEN_FULL_NAMES if len(n.split()[0]) > 2}, key=len, reverse=True)
+    after = re.compile(r"\b(%s\s+)(%s)(?!\w)" % (_NAME_AFTER, "|".join(re.escape(n) for n in first)), re.I) \
+        if first else None
+    return re.compile("|".join(alts), re.I), after
+
+
+def mask_player_names(text, mask):
+    """Remplace les pseudos par mask(match) (le mot avant le prenom, "too ", reste en place)."""
+    names, after = _player_names_re()
+    text = names.sub(mask, text)
+    if after is not None:
+        text = after.sub(lambda m: m.group(1) + mask(_Grp(m.group(2))), text)
+    return text
+
+
+class _Grp:
+    """Petit objet avec group(0), pour reutiliser les fonctions de masquage."""
+    def __init__(self, t):
+        self.t = t
+
+    def group(self, i=0):
+        return self.t
+
+
 def has_protected_name(text, target="fr"):
+    if _GUILD_TAG_RE.search(text or ""):
+        return True
+    if ("@" in (text or "") or SEEN_FULL_NAMES) and mask_player_names(text or "", lambda m: "\x00") != (text or ""):
+        return True
     pat = _names_pattern(target)
     return bool(pat) and bool(re.search(pat, text, re.I))
 
@@ -4078,6 +4140,7 @@ def locate_bridge(buf, width, height):
 # Couleur de classe des joueurs, envoyee par ChatFR ("say#C69B6D") : pseudo -> "#c69b6d"
 NAME_COLS = {}
 SEEN_NAME_WORDS = set()   # 2.0.7 : mots des pseudos vus dans le tchat ("malya", "effluvia")
+SEEN_FULL_NAMES = set()   # 2.0.9 : pseudos complets vus ("marchy seventh") : jamais traduits par Google
 OWN_NAMES = set()      # tes propres pseudos (messages "Vous") : le correcteur ne les touche pas
 
 
@@ -4573,6 +4636,11 @@ LEX_FULL = {
 # 2) Abreviations remplacees par l'anglais complet AVANT Google (le reste de la phrase
 #    passe toujours par Google, qui la comprend mieux).
 LEX_EXPAND = {
+    # 2.0.9 : "lemme see rq" = vite fait (pas "rage quit") ; "1.5m rub" = rubis (monnaie de l'addon Curator) ;
+    # "is't" = it's ("is't just a wonderfull game" -> Google : "ce n'est pas seulement") ; "muraloc" = murloc
+    "rq": "real quick", "rub": "rubies", "is't": "it's", "wonderfull": "wonderful", "muraloc": "murloc",
+    "muralocs": "murlocs", "no1": "no one", "overpperforming": "overperforming",
+    "roque": "rogue", "buy'em": "buy them",                                    # 2.0.9 : "LF roque sw" (faute de frappe)
     "u": "you", "r": "are", "ur": "your", "bvn": "welcome",   # "Hello bvn" (bvn = bienvenue)
     "ty": "thank you", "thx": "thanks",
     "tyvm": "thank you very much", "pls": "please", "plz": "please", "ppl": "people",
@@ -4617,6 +4685,26 @@ EN_JARGON = {k for k in LEX_EXPAND if re.fullmatch(r"[a-z]+", k) and k not in SU
 # Expressions entieres (regex, remplacement) appliquees avant les mots seuls : "LFM Hogger" ne doit pas
 # devenir "cherche plus de Hogger", ni "whisp for inv" "fouette pour inviter".
 LEX_PHRASES = [
+    # --- 2.0.9 (journal du 5/12) ---
+    # "Enchanter LFW. Got almost all recipes" (Google : "Vous avez presque toutes les recettes")
+    (r"(^|[.!?]\s*)got\s+(?=almost|all|most|many|some|every|the|lots?)", r"\1I've got "),
+    # "no its not playing the game" (Google : "je ne joue pas au jeu")
+    (r"\bits\s+(?=not\b)", "it's "),
+    # "share queste muraloc ?" (pris pour de l'italien : "partager ces peintures murales")
+    (r"\bshare\s+queste?\b", "share quest"),
+    # "I wanna safe up1k cases" = mettre de cote 1000 caisses (Google : "securiser les caisses up1k")
+    (r"\bsafe\s+up\s*(\d)", r"save up \1"),
+    # --- 2.0.9 (journal du 9/12) ---
+    # "Portals or Water lvl 55?" (Google : "niveau d'eau 55")
+    (r"\b(water)\s+(?:lvl|level)\s*(\d+)", r"\2 \1"),             # puis "55 water" -> "level 55 water" (plus bas)
+    (r"\b(food|magewater)\s+(?:lvl|level)\s*(\d+)", r"level \2 \1"),
+    # "...? Staying in Darnassus the next 5-10 min" (Google : "Rester dans Darnassus")
+    (r"(^|[.!?]\s*)staying\s+in\b", r"\1I'm staying in"),
+    # --- 2.0.9 (journal du 12/12) ---
+    # "LF BS attach [Steel Weapon Chain]" (Google : "Cherche un forgeron, joignez")
+    (r"\b(bs|blacksmith)\s+attach\b", r"\1 to attach"),
+    # "place a sewing machine for me, playing 3g" = je paie 3 po (Google : "en jouant a 3g")
+    (r"\bplaying\s+(?=\d+\s*[gsc]\b)", "paying "),
     # --- 2.0.8 (journal du 4/12) ---
     # "LFM Princess run need tank and dps" (Google : "vous avez besoin de tank et DPS")
     (r"(?<=[a-z0-9])\s+need\s+(?:a\s+)?(tanks?|heals?|healers?|dps)\b", r", looking for \1"),
@@ -5080,6 +5168,49 @@ WORD_FIXES = [
                                     (r"la salle des ventes", "l'h\u00f4tel des ventes"),
                                     (r"salle des ventes", "h\u00f4tel des ventes")]),
     (r"(?i)\bgild", "is", [("valeurs", "guildes"), ("valeur", "guilde"), ("values", "guilds"), ("value", "guild")]),
+    # 2.0.9 : "All classes lvl 15+ welcome" (Google : "Tous les cours") ; "good vibes" = bonne ambiance
+    (r"(?i)\bclass(?:es)?\b", "en", [("tous les cours", "toutes les classes"), ("toutes les cours", "toutes les classes"),
+                                       ("les cours", "les classes"), ("des cours", "des classes"),
+                                       ("quel cours", "quelle classe"), ("votre cours", "votre classe"),
+                                       ("ton cours", "ta classe"),
+                                       (r"(classes[^.!?]{0,30}?) sont les bienvenus\b", r"\1 sont les bienvenues")]),
+    (r"(?i)\bvibes?\b", "en", [("bonnes vibrations", "bonne ambiance"), ("bonnes ondes", "bonne ambiance"),
+                                ("bonnes vibes", "bonne ambiance")]),
+    # 2.0.9 : "display" (boites de boosters de l'addon Curator) = presentoir (Google : "ecran", "affichage")
+    (r"(?i)\bdisplays?\b", "en", [("l'\u00e9cran", "le pr\u00e9sentoir"), ("l'affichage", "le pr\u00e9sentoir"),
+                                   ("d'\u00e9cran", "de pr\u00e9sentoir"), ("d'affichage", "de pr\u00e9sentoir"),
+                                   ("\u00e9crans", "pr\u00e9sentoirs"), ("affichages", "pr\u00e9sentoirs"),
+                                   ("\u00e9cran", "pr\u00e9sentoir"), ("affichage", "pr\u00e9sentoir"),
+                                   ("afficher", "pr\u00e9sentoir"), ("display", "pr\u00e9sentoir")]),
+    # "pack opening stream" = live d'ouverture de paquets (Google : "flux d'ouverture de pack")
+    (r"(?i)\bstream", "en", [("flux en direct", "live"), ("diffusion en direct", "live"), ("flux", "live"),
+                             ("d'ouverture de pack", "d'ouverture de paquets")]),
+    (r"(?i)\bgrinch\b", "en", [("grincheux", "Grinch"), ("grinch", "Grinch")]),
+    (r"(?i)\bffs\b", "en", [("ffs", "bon sang")]),
+    (r"(?i)\bscourge\b", "en", [("le fl\u00e9au", "le Fl\u00e9au"), ("du fl\u00e9au", "du Fl\u00e9au")]),
+    # "i still need 2 other ppl for reward" (Google : "en recompense")
+    (r"(?i)\bfor\s+(?:the\s+)?rewards?\b", "en", [("en r\u00e9compense", "pour la r\u00e9compense")]),
+    # "LF Enchanter" (Google : "a la recherche de enchanteur")
+    (r"(?i)\benchanter\b", "en", [("de enchanteur", "d'un enchanteur")]),
+    # "Merchant enchants" (enchantements de la reputation Marchand) ; "All Neck!" = tous les enchantements de collier
+    (r"(?i)\bmerchant\s+enchants\b", "en", [("le marchand enchante", "enchantements du Marchand")]),
+    (r"(?i)\ball\s+neck\b", "en", [("tous les colliers enchantent", "tous les enchantements de collier")]),
+    # "WTS crafting [...]" (Google : "Je veux vendre craft")
+    (r"(?i)\bcrafting\b", "en", [("je veux vendre craft", "je vends le craft")]),
+    # 2.0.9 : "Fiery wep" (Google : "Arme flamboyante wep") ; "sp on wrist" = puissance des sorts ;
+    # "Revelation / Recovery" (enchantements d'arme) laisses en anglais dans les listes
+    (r"(?i)\bfiery\s+wep", "en", [(r"arme flamboyante wep\b", "Arme flamboyante")]),
+    (r"(?i)\bsp\b", "en", [(r"sp\b", "puissance des sorts")]),
+    (r"(?i)\brevelation\b", "en", [(r"Revelation\b", "R\u00e9v\u00e9lation")]),
+    (r"(?i)\brecovery\b", "en", [(r"Recovery\b", "R\u00e9cup\u00e9ration")]),
+    # "Tailor and Enchanter LFW!" (Google : "couturier et enchanteur vous proposent mes services")
+    (r"(?i)\blfw\b", "en", [("vous proposent mes services", "proposent leurs services"),
+                             ("offrent mes services", "offrent leurs services"),
+                             ("vous propose mes services", "propose ses services")]),
+    # 2.0.9 (12/12) : "SP on wrist" (Google : "bracelets") ; "Enchanting weapon crusader" (Google : "Arme enchantee")
+    (r"(?i)\bwrists?\b", "en", [("bracelets", "brassards"), ("bracelet", "brassards")]),
+    (r"(?i)\benchanting\s+weapon\b", "en", [("arme enchant\u00e9e", "enchantement d'arme")]),
+    (r"(?i)\blf\s+crafting\b", "en", [("\u00e0 la recherche de craft", "cherche le craft de")]),
     (r"(?i)\bunstuck\b", "en", [("d\u00e9coll", "d\u00e9bloqu")]),
     # "salty" (argot de joueur) = vexe, aigri ; Google : "sale" (le gout). Les plus longs d'abord.
     (r"(?i)\bsalty\b", "en", [("sal\u00e9es", "vex\u00e9es"), ("sal\u00e9e", "vex\u00e9e"),
@@ -5104,6 +5235,8 @@ def fix_words(src, trans, lang):
 FOREIGN_FULL = [
     # "dobro dosly" (croate / serbe / bosnien "dobro dosli" = bienvenue) -> Google : "bien joue"
     (r"dobro\s*do[s\u0161]l[iy]", "hr", {"fr": "bienvenue", "en": "welcome"}),
+    # 2.0.9 : "tyst med dig" (suedois) = tais-toi (Google : "tranquille avec toi")
+    (r"tyst\s+med\s+dig", "sv", {"fr": "tais-toi", "en": "shut up"}),
 ]
 
 
@@ -7198,6 +7331,16 @@ class App:
             tk.Label(pages[nm], text=text, bg=P, fg=T["fg"]).grid(row=r, column=0, sticky="w", padx=6, pady=3)
             return r
         # --- Traduction ---
+        # langue de l'interface : 2.0.9, en tete de l'onglet Traduction (perdue au milieu de Fenetre avant)
+        uv = tk.StringVar(value="English" if UI == "en" else "Fran\u00e7ais")
+        row = label("trad", _("Langue de l'interface"))
+        um = tk.OptionMenu(pages["trad"], uv, "Fran\u00e7ais", "English")
+        um.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
+                     relief="flat", highlightthickness=0, bd=0)
+        um["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
+        self._modern_menu(um)
+        um.grid(row=row, column=1, sticky="w", padx=6)
+        self._round(um, 4, T["entry"], P)
         field("trad", _("Traduire vers (fr, en...)"), "target", 6)
         # --- Alertes ---
         field("alert", _("Ton pseudo (alerte)"), "my_name", 20)
@@ -7208,6 +7351,7 @@ class App:
         field("adv", _("Source (pont ou log)"), "source", 8)
         field("adv", _("Fichier de log (si source=log)"), "log_path", 52)
         check("adv", _("Mises a jour automatiques (au lancement)"), "auto_update")
+        check("adv", _("Lancer WoW Forever en m\u00eame temps (par Battle.net)"), "launch_wow")   # 2.0.9 : dans Avance
         # curseurs aux couleurs du theme (avant : gris de Windows)
         st = ttk.Style()
         st.configure("Theme.Horizontal.TScale", background=T["accent"], troughcolor=T["btn_act"],
@@ -7281,21 +7425,10 @@ class App:
         fv = tk.DoubleVar(value=int(self.cfg["font_size"]))
         row = label("fen", _("Taille du texte"))
         slider(fv, 8, 20, "%d", 1, fw).grid(row=row, column=1, sticky="w", padx=6)
-        # langue de l'interface
-        uv = tk.StringVar(value="English" if UI == "en" else "Fran\u00e7ais")
-        row = label("fen", _("Langue de l'interface"))
-        um = tk.OptionMenu(fw, uv, "Fran\u00e7ais", "English")
-        um.configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"],
-                     relief="flat", highlightthickness=0, bd=0)
-        um["menu"].configure(bg=T["entry"], fg=T["fg"], activebackground=T["btn_act"], activeforeground=T["fg"])
-        self._modern_menu(um)
-        um.grid(row=row, column=1, sticky="w", padx=6)
-        self._round(um, 4, T["entry"], P)
         check("fen", _("Toujours au premier plan"), "topmost")
         check("fen", _("Se cacher quand WoW n'est pas la fenetre active"), "follow_wow")
         check("fen", _("Se cacher quand un menu du jeu s'ouvre (menu du tchat, clic droit)"), "hide_on_menu")
         check("fen", _("Se fermer quand WoW se ferme"), "autoclose")
-        check("fen", _("Lancer WoW Forever en m\u00eame temps (par Battle.net)"), "launch_wow")
         check("fen", _("Info-bulles au survol des boutons"), "hints")
         check("fen", _("Cacher la bande de cases color\u00e9es (cadre \u00ab ChatFR \u00bb par-dessus)"), "cover_band")
         check("fen", _("Image de fond dans le tchat"), "chat_bg")
@@ -7812,6 +7945,8 @@ class App:
             OWN_NAMES.add(author)
         if author:
             SEEN_NAME_WORDS.update(w for w in author.lower().split() if len(w) > 2)
+            if " " in author.strip():
+                SEEN_FULL_NAMES.add(author.strip().lower())
         low = text.lower()
         alert = False
         if not mine:
