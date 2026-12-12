@@ -186,8 +186,9 @@ local function AnnotateChunk(chunk, sub)
       if n == 1 and SLASHCAP[tk.w] and (chunk:sub(tk.e, tk.e) == "/" or chunk:sub(tk.s - 1, tk.s - 1) == "/") then
         t, kk = SLASHCAP[tk.w], key           -- 2.0.6 : "SW/IF/Darnassus", "NECK/OH" (en majuscules, colle a un /)
       elseif n == 1 and tk.w == "IF" and ((toks[i - 1] and IFNEAR[toks[i - 1].l]) or chunk:sub(tk.e, tk.e + 3):find(">")
-                                          or chunk:sub(math.max(1, tk.s - 4), tk.s - 1):find("[>@]")) then
-        t, kk = "Forgefer", key               -- "Port IF -->", "from IF", "IF > Darna"
+                                          or chunk:sub(math.max(1, tk.s - 4), tk.s - 1):find("[>@]")
+                                          or (chunk:sub(tk.s - 1, tk.s - 1) == "(" and chunk:sub(tk.e, tk.e) == ")")) then
+        t, kk = "Forgefer", key               -- "Port IF -->", "from IF", "IF > Darna", 2.0.9 : "(IF)" (pas "(si)")
       elseif n == 1 and key == "up" and #toks == 1 and chunk:find("^%s+[Uu][Pp][%s!.]*$") then
         t, kk = "dispo", key                  -- 2.0.7 : "[Transmutation d'arcanite] up" = dispo (pas "haut")
       elseif n == 1 and LOWERWORD[key] ~= nil and tk.w == key then

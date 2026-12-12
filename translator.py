@@ -3401,7 +3401,8 @@ def google_translate(text, target, source="auto", timeout=8):
 
 # Noms propres que Google prend pour des mots communs ("hogger" -> "porc"). Ils sont remplaces par
 # un code avant l'envoi a Google puis remis tels quels dans la traduction. Ajoute les tiens ici.
-LEX_NAMES = ["Hogger", "Kurzen"]       # "kurzen?" donnait "court?" (allemand)
+# "kurzen?" donnait "court?" (allemand) ; 2.0.9 : "anyone for bellygrub ?" donnait "le ventre"
+LEX_NAMES = ["Hogger", "Kurzen", "Bellygrub"]
 
 # Donjons, raids, zones et villes (repris du Dictionary.lua de ChatFR) : masques comme LEX_NAMES,
 # puis remplaces par leur nom francais (seulement quand la langue cible est le francais).
@@ -3538,6 +3539,11 @@ LEX_PROFS = {"leatherworker": "travailleur du cuir", "leatherworkers": "travaill
              # "morbant fell anyone?" : Morbent Fel (Google : "quelqu'un est tombe morbant ?")
              "morbent fel": "Morbent Fel", "morbant fel": "Morbent Fel", "morbent": "Morbent Fel"}
 LEX_ENCHANTS = {"fiery weapon": "Arme flamboyante", "fiery weapons": "Arme flamboyante", "crusader": "Croisé",
+                # 2.0.9 : "Fiery wep" (Google : "Arme flamboyante arme"), "Lesser block" (Google : "Bloc inferieur"),
+                # "insight" (Google : "perspicacite"), "SP" en majuscules laisse tel quel
+                "fiery wep": "Arme flamboyante", "fiery weap": "Arme flamboyante",
+                "lesser block": "Blocage inf\u00e9rieur", "insight": "Intuition",
+                "revelation": "R\u00e9v\u00e9lation", "sp": "puissance des sorts",
                 "cursader": "Crois\u00e9", "crusdaer": "Crois\u00e9", "fiery": "Arme flamboyante",
                 "firey weapon": "Arme flamboyante", "firey": "Arme flamboyante",   # Google : "arme a feu"
                 "stamina": "Endurance", "stam": "Endurance",
@@ -4632,7 +4638,7 @@ LEX_EXPAND = {
     # "is't" = it's ("is't just a wonderfull game" -> Google : "ce n'est pas seulement") ; "muraloc" = murloc
     "rq": "real quick", "rub": "rubies", "is't": "it's", "wonderfull": "wonderful", "muraloc": "murloc",
     "muralocs": "murlocs", "no1": "no one", "overpperforming": "overperforming",
-    "roque": "rogue",                                    # 2.0.9 : "LF roque sw" (faute de frappe)
+    "roque": "rogue", "buy'em": "buy them",                                    # 2.0.9 : "LF roque sw" (faute de frappe)
     "u": "you", "r": "are", "ur": "your", "bvn": "welcome",   # "Hello bvn" (bvn = bienvenue)
     "ty": "thank you", "thx": "thanks",
     "tyvm": "thank you very much", "pls": "please", "plz": "please", "ppl": "people",
@@ -4692,6 +4698,11 @@ LEX_PHRASES = [
     (r"\b(food|magewater)\s+(?:lvl|level)\s*(\d+)", r"level \2 \1"),
     # "...? Staying in Darnassus the next 5-10 min" (Google : "Rester dans Darnassus")
     (r"(^|[.!?]\s*)staying\s+in\b", r"\1I'm staying in"),
+    # --- 2.0.9 (journal du 12/12) ---
+    # "LF BS attach [Steel Weapon Chain]" (Google : "Cherche un forgeron, joignez")
+    (r"\b(bs|blacksmith)\s+attach\b", r"\1 to attach"),
+    # "place a sewing machine for me, playing 3g" = je paie 3 po (Google : "en jouant a 3g")
+    (r"\bplaying\s+(?=\d+\s*[gsc]\b)", "paying "),
     # --- 2.0.8 (journal du 4/12) ---
     # "LFM Princess run need tank and dps" (Google : "vous avez besoin de tank et DPS")
     (r"(?<=[a-z0-9])\s+need\s+(?:a\s+)?(tanks?|heals?|healers?|dps)\b", r", looking for \1"),
@@ -5192,7 +5203,12 @@ WORD_FIXES = [
     (r"(?i)\brecovery\b", "en", [(r"Recovery\b", "R\u00e9cup\u00e9ration")]),
     # "Tailor and Enchanter LFW!" (Google : "couturier et enchanteur vous proposent mes services")
     (r"(?i)\blfw\b", "en", [("vous proposent mes services", "proposent leurs services"),
+                             ("offrent mes services", "offrent leurs services"),
                              ("vous propose mes services", "propose ses services")]),
+    # 2.0.9 (12/12) : "SP on wrist" (Google : "bracelets") ; "Enchanting weapon crusader" (Google : "Arme enchantee")
+    (r"(?i)\bwrists?\b", "en", [("bracelets", "brassards"), ("bracelet", "brassards")]),
+    (r"(?i)\benchanting\s+weapon\b", "en", [("arme enchant\u00e9e", "enchantement d'arme")]),
+    (r"(?i)\blf\s+crafting\b", "en", [("\u00e0 la recherche de craft", "cherche le craft de")]),
     (r"(?i)\bunstuck\b", "en", [("d\u00e9coll", "d\u00e9bloqu")]),
     # "salty" (argot de joueur) = vexe, aigri ; Google : "sale" (le gout). Les plus longs d'abord.
     (r"(?i)\bsalty\b", "en", [("sal\u00e9es", "vex\u00e9es"), ("sal\u00e9e", "vex\u00e9e"),
